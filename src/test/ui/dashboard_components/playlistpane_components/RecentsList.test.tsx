@@ -2,7 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import RecentsList from "../../../../ui/dashboard_components/playlistpane_components/RecentsList";
-import type { LibraryContextType, MainListProps, TrackObject } from "../../../../utils/types";
+import type { MainListProps, TrackObject } from "../../../../utils/types";
+import type { LibraryContextType } from "../../../../utils/context_types";
 import { makeTracks } from "../../../fixtures";
 import { splitLibrary, withLibrary } from "../../../library";
 
