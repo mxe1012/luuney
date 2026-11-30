@@ -83,9 +83,8 @@ export function useQueue(track: TrackObject) {
         else setTrackQueue(updatedQueue);
     }
 
-    // only a queue started from the cleared list is emptied; the playing track still finishes
-    function clearQueue(source: string) {
-        if (source !== queueSource) return;
+    function clearQueue(source?: string) {
+        if (source !== undefined && source !== queueSource) return;
 
         setTrackQueue([]);
         setShuffleTrackQueue([]);
