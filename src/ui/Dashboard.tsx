@@ -204,7 +204,7 @@ export default function Dashboard() {
         else setTrackQueue(filteredQueue);
     }
 
-    function handlePlayNext(entry: TrackObject, mode: number) {
+    function handlePlayInQueue(entry: TrackObject, mode: number) {
         const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
         showSnackbar(`Playing next:\n${entry.title}\n${entry.handle}`);
 
@@ -305,7 +305,7 @@ export default function Dashboard() {
         onAddToFavorites: handleAddToFavorites,
         onHandleAddToPlaylist: handleAddToPlaylist,
         onHandleCreatePlaylist: handleCreatePlaylist,
-        onHandlePlayNext: handlePlayNext,
+        onHandlePlayInQueue: handlePlayInQueue,
         onHandleFetch: handleFetch,
         onIsPlaying: setIsPlaying,
         onSetTrackQueue: handleSetTrackQueue,
