@@ -1,0 +1,177 @@
+// @vitest-environment jsdom
+import { renderHook, act, cleanup } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { useQueue } from "../../hooks/useQueue";
+import SnackbarProvider from "../../hooks/SnackbarContext";
+import { makeTrack, makeTracks } from "../fixtures";
+
+const TRACKS = makeTracks(4);
+
+function setup(track = TRACKS[0]) {
+    return renderHook(() => useQueue(track), { wrapper: SnackbarProvider });
+}
+
+// starts a queue of Tracks 1-4 from the given source, playing the track at the given index
+function setupQueue(source: string | null = "favorites", index = 0) {
+    const hook = setup(TRACKS[index]);
+    act(() => {
+        hook.result.current.setQueue(TRACKS, source);
+        hook.result.current.setCurrentTrackIndex(index);
+    });
+    return hook;
+}
+
+function titles(queue: { title: string }[]) {
+    return queue.map((track) => track.title);
+}
+
+function snackbarText() {
+    return document.getElementById("snackbar")?.textContent;
+}
+
+describe("useQueue", () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    afterEach(() => {
+        cleanup();
+    });
+
+    it("starts empty, at the first position and unshuffled", () => {
+        const { result } = setup();
+
+        expect(result.current.trackQueue).toEqual([]);
+        expect(result.current.shuffleTrackQueue).toEqual([]);
+        expect(result.current.currentTrackIndex).toBe(0);
+        expect(result.current.isShuffle).toBe(false);
+    });
+
+    it("setQueue copies the list, so changing the queue leaves the list alone", () => {
+        const list = makeTracks(3);
+        const { result } = setup();
+
+        act(() => result.current.setQueue(list, "recents"));
+
+        expect(result.current.trackQueue).toEqual(list);
+        expect(result.current.trackQueue).not.toBe(list);
+    });
+
+    describe("playInQueue", () => {
+        it("next puts the track right after the playing one", () => {
+            const { result } = setupQueue("favorites", 1);
+
+            act(() => result.current.playInQueue(makeTrack(9), "next"));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 9", "Track 3", "Track 4"]);
+            expect(result.current.currentTrackIndex).toBe(1);
+            expect(snackbarText()).toBe("Playing next:\nTrack 9\nartist9");
+        });
+
+        it("last puts the track at the end", () => {
+            const { result } = setupQueue();
+
+            act(() => result.current.playInQueue(makeTrack(9), "last"));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4", "Track 9"]);
+            expect(snackbarText()).toBe("Playing last:\nTrack 9\nartist9");
+        });
+
+        it("moves a queued track instead of adding it twice, keeping the playing track", () => {
+            const { result } = setupQueue("favorites", 2);
+
+            act(() => result.current.playInQueue(TRACKS[0], "last"));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 2", "Track 3", "Track 4", "Track 1"]);
+            expect(result.current.trackQueue[result.current.currentTrackIndex].title).toBe("Track 3");
+        });
+
+        it("leaves the queue alone for the playing track", () => {
+            const { result } = setupQueue("favorites", 1);
+
+            act(() => result.current.playInQueue(TRACKS[1], "next"));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4"]);
+        });
+
+        it("starts a queue from the playing track when there is none", () => {
+            const { result } = setup(makeTrack(1));
+
+            act(() => result.current.playInQueue(makeTrack(5), "last"));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 5"]);
+            expect(result.current.currentTrackIndex).toBe(0);
+            expect(snackbarText()).toBe("Added to queue:\nTrack 5\nartist5");
+        });
+
+        it("while shuffled, only changes the shuffled order", () => {
+            const { result } = setupQueue();
+            act(() => {
+                result.current.setIsShuffle(true);
+                result.current.setShuffleTrackQueue([TRACKS[0], TRACKS[3], TRACKS[2], TRACKS[1]]);
+            });
+
+            act(() => result.current.playInQueue(TRACKS[1], "next"));
+
+            expect(titles(result.current.shuffleTrackQueue)).toEqual(["Track 1", "Track 2", "Track 4", "Track 3"]);
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4"]);
+        });
+    });
+
+    describe("removeFromQueue", () => {
+        it("removes the track and keeps the position on the playing track", () => {
+            const { result } = setupQueue("favorites", 2);
+
+            act(() => result.current.removeFromQueue(TRACKS[0]));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 2", "Track 3", "Track 4"]);
+            expect(result.current.trackQueue[result.current.currentTrackIndex].title).toBe("Track 3");
+        });
+
+        it("does nothing for a track that isn't queued", () => {
+            const { result } = setupQueue();
+
+            act(() => result.current.removeFromQueue(makeTrack(9)));
+
+            expect(result.current.trackQueue).toHaveLength(4);
+        });
+    });
+
+    describe("removeFromSource", () => {
+        it("removes the track when the queue came from that list", () => {
+            const { result } = setupQueue("favorites");
+
+            act(() => result.current.removeFromSource("favorites", TRACKS[3]));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3"]);
+        });
+
+        it("leaves a queue from another list alone", () => {
+            const { result } = setupQueue("favorites");
+
+            act(() => result.current.removeFromSource("recents", TRACKS[3]));
+
+            expect(result.current.trackQueue).toHaveLength(4);
+        });
+    });
+
+    describe("clearQueue", () => {
+        it("empties a queue that came from the cleared list", () => {
+            const { result } = setupQueue("p1", 2);
+
+            act(() => result.current.clearQueue("p1"));
+
+            expect(result.current.trackQueue).toEqual([]);
+            expect(result.current.shuffleTrackQueue).toEqual([]);
+            expect(result.current.currentTrackIndex).toBe(0);
+        });
+
+        it("leaves a queue from another list alone", () => {
+            const { result } = setupQueue("p1");
+
+            act(() => result.current.clearQueue("p2"));
+
+            expect(result.current.trackQueue).toHaveLength(4);
+        });
+    });
+});
