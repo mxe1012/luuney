@@ -74,9 +74,7 @@ export default function MainAudioPlayer({
                         <div
                         ref={playlistWrapperRef} 
                         className={isPlaylistMenuVisible ? "PlaylistMenu" : "PlaylistMenu hidden"}>
-                            <AddToPlaylist
-                                track={track}
-                            />
+                            <AddToPlaylist track={track} />
                         </div>
                     </div>
                     <button className="ActionBtn" onClick={() => onAddToFavorites(track)} aria-label="favorite">
