@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useRef } from "react";
-import { formatTime, switchVolumeIcon } from "../../../../utils/helpers";
-import type { AudioPlayerUIProps } from "../../../../utils/types";
-import CoverImage from "../../../CoverImage";
-import AudioPlayerButton from "../AudioPlayerButton";
-import AudioPlayerModeButton from "../AudioPlayerModeButton";
-import AddToPlaylist from "../../../AddToPlaylist";
-import { useAudioPlayerControls } from "../../../../hooks/AudioPlayerControlsContext";
+import { formatTime, switchVolumeIcon } from "../../../utils/helpers";
+import type { AudioPlayerUIProps } from "../../../utils/types";
+import CoverImage from "../../CoverImage";
+import AudioPlayerButton from "./AudioPlayerButton";
+import AudioPlayerModeButton from "./AudioPlayerModeButton";
+import AddToPlaylist from "../../AddToPlaylist";
+import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
 
 export default function MainAudioPlayer({
     track,

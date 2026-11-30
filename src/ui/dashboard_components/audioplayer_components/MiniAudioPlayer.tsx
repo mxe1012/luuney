@@ -1,8 +1,8 @@
-import { useAudioPlayerControls } from "../../../../hooks/AudioPlayerControlsContext";
-import { switchVolumeIcon } from "../../../../utils/helpers";
-import type { AudioPlayerUIProps } from "../../../../utils/types";
-import CoverImage from "../../../CoverImage";
-import AudioPlayerButton from "../AudioPlayerButton";
+import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
+import { switchVolumeIcon } from "../../../utils/helpers";
+import type { AudioPlayerUIProps } from "../../../utils/types";
+import CoverImage from "../../CoverImage";
+import AudioPlayerButton from "./AudioPlayerButton";
 
 // Roughly how many characters fit under the 100px cover; longer titles scroll.
 const MINI_TITLE_SCROLL_LENGTH = 14;
