@@ -138,7 +138,7 @@ export interface LibraryContextType {
     onAddToFavorites: (entry: TrackObject) => void;
     onHandleAddToPlaylist: (playlistId: string, entry: TrackObject) => void;
     onHandleCreatePlaylist: (name: string, entry?: TrackObject) => void;
-    onHandlePlayNext: (entry: TrackObject, mode: number) => void;
+    onHandlePlayInQueue: (entry: TrackObject, mode: number) => void;
     onHandleFetch: (id: number) => Promise<void>;
     onIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
     onSetTrackQueue: (list: TrackObject[]) => void;
