@@ -224,7 +224,7 @@ export default function Dashboard() {
 
         const updatedQueue = mode === 0 
             ? queue.toSpliced(playingIndex + 1, 0, entry) // play next after current track
-            : [...activeQueue, entry]; // play last at the end of the queue
+            : [...queue, entry]; // play last at the end of the queue
 
         setCurrentTrackIndex(playingIndex);
 
