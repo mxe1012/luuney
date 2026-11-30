@@ -7,7 +7,7 @@ export const AudioPlayerControlsContext = createContext<AudioPlayerControlsConte
 export function useAudioPlayerControls() {
     const context = useContext(AudioPlayerControlsContext);
     if (!context) {
-        throw new Error("useAudioPlayerControls must be used within a AudioPlayerControlsContext provider");
+        throw new Error("useAudioPlayerControls must be used within an AudioPlayerControlsContext provider");
     }
     return context;
 }
