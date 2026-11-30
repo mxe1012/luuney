@@ -902,6 +902,28 @@ describe("Dashboard", () => {
             fireEvent.click(within(mainPlayer()).getByRole("button", { name: "Shuffle On" }));
             expect(stored<boolean>("is_shuffle")).toBe(false);
         });
+
+        it("keeps a saved shuffled queue's order and playing track after a reload", async () => {
+            const [t1, t2, t3, t4] = makeTracks(4);
+            localStorage.setItem("is_shuffle", "true");
+            localStorage.setItem("track_queue", JSON.stringify([t1, t2, t3, t4]));
+            localStorage.setItem("shuffle_track_queue", JSON.stringify([t4, t2, t1, t3]));
+            localStorage.setItem("current_track_index", "1");
+            localStorage.setItem("current_track", JSON.stringify(t2));
+            const random = vi.spyOn(Math, "random");
+
+            render_();
+            await flushInitialFetch();
+
+            expect(random).not.toHaveBeenCalled();
+            expect(stored<number>("current_track_index")).toBe(1);
+            expect(upNextTitles()).toEqual(["Track 1", "Track 3"]);
+
+            await act(async () => {
+                fireEvent.ended(document.querySelector("audio") as HTMLAudioElement);
+            });
+            expect(mockFetchTrackById).toHaveBeenLastCalledWith(1);
+        });
     });
 
     describe("connectivity", () => {
