@@ -162,6 +162,7 @@ export default function Dashboard() {
                 tracks: entry ? [entry] : [],
             },
         ]);
+        showSnackbar(`Playlist created!\n(${trimmed})`)
     }
 
     function handleRenamePlaylist(playlistId: string, newName: string) {
@@ -169,7 +170,7 @@ export default function Dashboard() {
             prev.map(playlist => 
                 playlist.id !== playlistId 
                 ? playlist
-                : { ...playlist, name: newName}
+                : { ...playlist, name: newName.trim()}
             )
         )
         showSnackbar("Playlist renamed!")

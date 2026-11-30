@@ -147,7 +147,7 @@ describe("PlaylistSelectionList", () => {
             expect((screen.getByPlaceholderText("Playlist name") as HTMLInputElement).value).toBe("");
         });
 
-        it("creates a playlist with the trimmed name", () => {
+        it("creates a playlist with the typed name", () => {
             const onHandleCreatePlaylist = vi.fn();
             setup(PLAYLISTS, { onHandleCreatePlaylist });
             fireEvent.click(screen.getByLabelText("create playlist"));
@@ -155,7 +155,7 @@ describe("PlaylistSelectionList", () => {
             fireEvent.change(screen.getByPlaceholderText("Playlist name"), { target: { value: "  Road Trip  " } });
             fireEvent.click(document.querySelector(".PlaylistMenu.OpensDown button") as HTMLButtonElement);
 
-            expect(onHandleCreatePlaylist).toHaveBeenCalledWith("Road Trip");
+            expect(onHandleCreatePlaylist).toHaveBeenCalledWith("  Road Trip  ");
         });
 
         it("closes the menu once the playlist is created", () => {
@@ -197,7 +197,7 @@ describe("PlaylistSelectionList", () => {
             expect(menu().classList.contains("hidden")).toBe(true);
         });
 
-        it("saves the trimmed name for the open playlist", () => {
+        it("saves the typed name for the open playlist", () => {
             const onHandleRenamePlaylist = vi.fn();
             setup(PLAYLISTS, { onHandleRenamePlaylist });
             openRenameMenu("Chill");
@@ -205,7 +205,7 @@ describe("PlaylistSelectionList", () => {
             fireEvent.change(input(), { target: { value: "  Late Night  " } });
             fireEvent.click(saveButton());
 
-            expect(onHandleRenamePlaylist).toHaveBeenCalledWith("a", "Late Night");
+            expect(onHandleRenamePlaylist).toHaveBeenCalledWith("a", "  Late Night  ");
         });
 
         it("shows the new name once saved", () => {

@@ -21,10 +21,9 @@ export default function PillTitle({heading, actionIcon, actionLabel, initialValu
     function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
-        const name = value.trim();
-        if (name.length === 0) return;
+        if (value.trim().length === 0) return;
 
-        onSubmit(name);
+        onSubmit(value);
         setIsMenuVisible(false);
     }
 

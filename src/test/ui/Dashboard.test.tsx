@@ -337,6 +337,7 @@ describe("Dashboard", () => {
             expect(playlists[0].name).toBe("Mix");
             expect(playlists[0].tracks.map((t) => t.track_id)).toEqual([1]);
             expect(typeof playlists[0].id).toBe("string");
+            expect(snackbarText()).toBe("Playlist created!\n(Mix)");
         });
 
         it("adds the current track to an existing playlist only once", async () => {
