@@ -122,4 +122,16 @@ describe("useLocalStorage", () => {
         expect(result.current[0]).toEqual(["still works"]);
         expect(errorSpy).toHaveBeenCalled();
     });
+
+    it("falls back instead of crashing when storage reads throw, e.g. when site storage is blocked", () => {
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+            throw new Error("SecurityError");
+        });
+
+        const { result } = renderHook(() => useLocalStorage<string[]>(KEY, ["default"]));
+
+        expect(result.current[0]).toEqual(["default"]);
+        expect(errorSpy).toHaveBeenCalled();
+    });
 });
