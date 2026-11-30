@@ -211,6 +211,7 @@ export default function Dashboard() {
         if (activeQueue.length === 0) {
             setTrackQueue([track, entry]);
             setCurrentTrackIndex(0);
+            showSnackbar(`Added to queue:\n${entry.title}\n${entry.handle}`)
             return;
         }
 
@@ -223,7 +224,8 @@ export default function Dashboard() {
 
         const updatedQueue = mode === "next"
             ? queue.toSpliced(playingIndex + 1, 0, entry) // play next after current track
-            : [...queue, entry]; // play last at the end of the queue
+            : [...queue, entry] // play last at the end of the queue
+        ;
 
         showSnackbar(mode === "next"
             ? `Playing next:\n${entry.title}\n${entry.handle}`
