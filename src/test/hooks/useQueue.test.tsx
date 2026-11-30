@@ -173,5 +173,19 @@ describe("useQueue", () => {
 
             expect(result.current.trackQueue).toHaveLength(4);
         });
+
+        it("empties any queue when no list is given, including the shuffled order", () => {
+            const { result } = setupQueue("favorites", 2);
+            act(() => {
+                result.current.setIsShuffle(true);
+                result.current.setShuffleTrackQueue([TRACKS[2], TRACKS[0], TRACKS[3], TRACKS[1]]);
+            });
+
+            act(() => result.current.clearQueue());
+
+            expect(result.current.trackQueue).toEqual([]);
+            expect(result.current.shuffleTrackQueue).toEqual([]);
+            expect(result.current.currentTrackIndex).toBe(0);
+        });
     });
 });
