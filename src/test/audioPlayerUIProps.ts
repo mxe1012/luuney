@@ -1,10 +1,10 @@
 import { vi } from "vitest";
-import type { AudioPlayerUIProps } from "../utils/types";
+import type { AudioPlayerStateProps } from "../utils/types";
 import type { AudioPlayerControlsContextType } from "../utils/context_types";
 import { makeTrack } from "./fixtures";
 
 // Default props for MainAudioPlayer / MiniAudioPlayer tests.
-export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerUIProps> = {}): AudioPlayerUIProps {
+export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerStateProps> = {}): AudioPlayerStateProps {
     return {
         track: makeTrack(1),
         duration: 200,
