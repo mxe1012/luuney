@@ -1,10 +1,11 @@
-import type { AudioPlayerProps } from "../../utils/types";
+import type { AudioPlayerProps, AudioPlayerUIProps } from "../../utils/types";
 
 import { useRef, useState, useEffect, type ChangeEvent } from "react";
 
 import { useSnackbar } from "../../hooks/SnackbarContext";
 import { shuffleWithPlayingFirst } from "../../utils/helpers";
-import AudioPlayerUI from "./audioplayer_components/AudioPlayerUI";
+import MainAudioPlayer from "./audioplayer_components/MainAudioPlayer";
+import MiniAudioPlayer from "./audioplayer_components/MiniAudioPlayer";
 import Visualizer from "./audioplayer_components/Visualizer";
 import UpNextList from "./audioplayer_components/UpNextList";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
@@ -379,6 +380,24 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
         onCycleRepeatMode: cycleRepeatMode
     }
 
+    const uiProps: AudioPlayerUIProps = {
+        track,
+        duration,
+        currentTime,
+        isPlaying,
+        isFavorited,
+        isShuffle,
+        isScrolled,
+        isMuted,
+        volume,
+        repeatMode,
+        REPEAT_MODES,
+        progressTrack,
+        progressVolume,
+        onAddToFavorites,
+        onHandleUpNextVisibility: handleUpNextVisibility,
+    }
+
     return (
         <>
             <audio
@@ -397,23 +416,8 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
                 onError={handleError}
             />
             <AudioPlayerControlsContext value={controls}>
-                <AudioPlayerUI 
-                    track={track}
-                    duration={duration}
-                    currentTime={currentTime}
-                    isPlaying={isPlaying}
-                    isFavorited={isFavorited}
-                    isShuffle={isShuffle}
-                    isScrolled={isScrolled}
-                    isMuted={isMuted}
-                    volume={volume}
-                    repeatMode={repeatMode}
-                    REPEAT_MODES={REPEAT_MODES}
-                    progressTrack={progressTrack}
-                    progressVolume={progressVolume}
-                    onAddToFavorites={onAddToFavorites}
-                    onHandleUpNextVisibility={handleUpNextVisibility}
-                />
+                <MainAudioPlayer {...uiProps} />
+                <MiniAudioPlayer {...uiProps} />
             </AudioPlayerControlsContext>
             <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
             <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue}/>
