@@ -1,7 +1,5 @@
 import type React from "react";
 
-import type { ChangeEvent } from "react";
-
 export interface ChildrenProps {
     children: React.ReactNode;
 }
@@ -126,25 +124,6 @@ export interface CoverImageProps {
     placeholderSrc?: string;
 }
 
-export interface SnackbarContextType {
-    showSnackbar: (message: string, duration?: number, isPersist?: boolean) => void;
-    hideSnackbar: () => void;
-}
-
-// the library actions that the lists, their items and the player's playlist menu all need, provided by Dashboard
-export interface LibraryContextType {
-    playlists: Playlist[];
-    isFavorited: (entry: TrackObject) => boolean;
-    onAddToFavorites: (entry: TrackObject) => void;
-    onHandleAddToPlaylist: (playlistId: string, entry: TrackObject) => void;
-    onHandleCreatePlaylist: (name: string, entry?: TrackObject) => void;
-    onHandlePlayInQueue: (entry: TrackObject, mode: "next" | "last") => void;
-    onHandleFetch: (id: number) => Promise<void>;
-    onIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
-    onSetTrackQueue: (list: TrackObject[]) => void;
-    onSetCurrentTrackIndex: React.Dispatch<React.SetStateAction<number>>;
-}
-
 export interface Playlist {
     id: string;
     name: string;
@@ -219,16 +198,6 @@ export interface AudioPlayerUIProps {
     REPEAT_MODES: readonly ["off", "one", "all"];
     progressTrack: number;
     progressVolume: number;
-    onHandleSeek: (e: ChangeEvent<HTMLInputElement, Element>) => void;
-    onHandleShuffle:  () => void
-    onHandleRewind:  () => void
-    onHandleSkipNext: () => void;
-    onHandleSkipPrev: () => void;
-    onHandleTogglePlay: () => Promise<void>
-    onHandleFastForward:  () => void
-    onHandleToggleMute: () => void;
-    onHandleVolumeChange: (e: ChangeEvent<HTMLInputElement, Element>) => void;
-    onCycleRepeatMode: () => void;
     onAddToFavorites: (entry: TrackObject) => void;
     onHandleUpNextVisibility: () => void;
 }

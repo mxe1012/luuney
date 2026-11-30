@@ -103,8 +103,8 @@ src/test/ui/dashboard_components/AudioPlayer.test.tsx
 Shared test helpers live at the top of `src/test/`:
 
 - `fixtures.ts`: builders for tracks, artists, playlists, and Audius API responses
-- `audioPlayerUIProps.ts`: default props for the player UI components
-- `library.tsx`: a default `LibraryContext` value and a wrapper that provides it, for components that read from the context
+- `audioPlayerUIProps.ts`: default props and control handlers for the player UI components
+- `library.tsx`: a default `LibraryContext` value and a wrapper that provides it, and the player's controls when given, for components that read from those contexts
 
 A few conventions:
 
@@ -126,11 +126,12 @@ Every push to `main` and every pull request runs the [CI workflow](.github/workf
 src/
 ├── index.tsx              # entry point
 ├── App.tsx                # app shell: dashboard, snackbar provider, footer
-├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, SnackbarContext, LibraryContext
+├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, SnackbarContext, LibraryContext, AudioPlayerControlsContext
 ├── utils/
 │   ├── data.ts            # Audius API requests
 │   ├── helpers.ts         # formatting and small utilities
-│   └── types.ts           # shared types and component props
+│   ├── types.ts           # shared types and component props
+│   └── context_types.ts   # the context value types
 ├── ui/
 │   ├── Dashboard.tsx      # app state: player, queue, favorites, recents, playlists
 │   ├── dashboard_components/

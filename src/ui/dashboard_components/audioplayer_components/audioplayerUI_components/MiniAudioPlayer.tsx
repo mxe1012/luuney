@@ -1,3 +1,4 @@
+import { useAudioPlayerControls } from "../../../../hooks/AudioPlayerControlsContext";
 import { switchVolumeIcon } from "../../../../utils/helpers";
 import type { AudioPlayerUIProps } from "../../../../utils/types";
 import CoverImage from "../../../CoverImage";
@@ -16,12 +17,16 @@ export default function MiniAudioPlayer({
     isScrolled,
     progressTrack,
     progressVolume,
-    onHandleVolumeChange,
-    onHandleSeek,
-    onHandleSkipPrev,
-    onHandleTogglePlay,
-    onHandleSkipNext,
-    onHandleToggleMute }: AudioPlayerUIProps) {
+  }: AudioPlayerUIProps) {
+
+    const { 
+        onHandleSeek,
+        onHandleSkipNext,
+        onHandleSkipPrev,
+        onHandleTogglePlay,
+        onHandleToggleMute,
+        onHandleVolumeChange,
+    } = useAudioPlayerControls();
 
     const isLongTitle = track.title.length > MINI_TITLE_SCROLL_LENGTH;
 

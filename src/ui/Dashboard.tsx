@@ -4,7 +4,8 @@ import { fetchTrackById, fetchTrackLatest, fetchTrackTrending } from "../utils/d
 
 import AudioPlayer from "./dashboard_components/AudioPlayer";
 
-import type { LibraryContextType, Playlist, TrackObject } from "../utils/types";
+import type { Playlist, TrackObject } from "../utils/types";
+import type { LibraryContextType } from "../utils/context_types";
 
 import { LibraryContext } from "../hooks/LibraryContext";
 

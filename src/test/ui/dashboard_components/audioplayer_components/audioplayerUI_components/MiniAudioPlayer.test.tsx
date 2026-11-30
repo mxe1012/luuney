@@ -3,13 +3,17 @@ import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import MiniAudioPlayer from "../../../../../ui/dashboard_components/audioplayer_components/audioplayerUI_components/MiniAudioPlayer";
 import type { AudioPlayerUIProps } from "../../../../../utils/types";
-import { makeAudioPlayerUIProps } from "../../../../audioPlayerUIProps";
+import type { AudioPlayerControlsContextType } from "../../../../../utils/context_types";
+import { makeAudioPlayerUIProps, splitControls } from "../../../../audioPlayerUIProps";
+import { makeLibrary, withLibrary } from "../../../../library";
 import { makeTrack } from "../../../../fixtures";
 
-function setup(overrides: Partial<AudioPlayerUIProps> = {}) {
-    const props = makeAudioPlayerUIProps(overrides);
-    const utils = render(<MiniAudioPlayer {...props} />);
-    return { ...utils, props };
+// the controls come from AudioPlayerControlsContext
+function setup(overrides: Partial<AudioPlayerUIProps & AudioPlayerControlsContextType> = {}) {
+    const { controls, rest } = splitControls<AudioPlayerUIProps>(overrides);
+    const props = makeAudioPlayerUIProps(rest);
+    const utils = render(<MiniAudioPlayer {...props} />, { wrapper: withLibrary(makeLibrary(), controls) });
+    return { ...utils, props: { ...props, ...controls } };
 }
 
 function root(container: HTMLElement) {

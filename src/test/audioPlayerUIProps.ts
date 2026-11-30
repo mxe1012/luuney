@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { AudioPlayerUIProps } from "../utils/types";
+import type { AudioPlayerControlsContextType } from "../utils/context_types";
 import { makeTrack } from "./fixtures";
 
 // Default props for MainAudioPlayer / MiniAudioPlayer tests.
@@ -18,6 +19,15 @@ export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerUIProps> = 
         REPEAT_MODES: ["off", "one", "all"] as const,
         progressTrack: 32.5,
         progressVolume: 80,
+        onAddToFavorites: vi.fn(),
+        onHandleUpNextVisibility: vi.fn(),
+        ...overrides,
+    };
+}
+
+// Default control handlers for components that read from AudioPlayerControlsContext.
+export function makeAudioPlayerControls(overrides: Partial<AudioPlayerControlsContextType> = {}): AudioPlayerControlsContextType {
+    return {
         onHandleSeek: vi.fn(),
         onHandleShuffle: vi.fn(),
         onHandleRewind: vi.fn(),
@@ -28,8 +38,21 @@ export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerUIProps> = 
         onHandleToggleMute: vi.fn(),
         onHandleVolumeChange: vi.fn(),
         onCycleRepeatMode: vi.fn(),
-        onAddToFavorites: vi.fn(),
-        onHandleUpNextVisibility: vi.fn(),
         ...overrides,
     };
+}
+
+// Splits a test's overrides into the player's control handlers and the rest,
+// so a setup() can keep taking both in one object.
+export function splitControls<P>(overrides: Partial<P & AudioPlayerControlsContextType>) {
+    const keys = Object.keys(makeAudioPlayerControls());
+    const controls: Partial<AudioPlayerControlsContextType> = {};
+    const rest: Partial<P> = {};
+
+    for (const [key, value] of Object.entries(overrides)) {
+        if (keys.includes(key)) Object.assign(controls, { [key]: value });
+        else Object.assign(rest, { [key]: value });
+    }
+
+    return { controls: makeAudioPlayerControls(controls), rest };
 }

@@ -1,0 +1,34 @@
+import type React from "react";
+import type { TrackObject, Playlist } from "./types";
+import type { ChangeEvent } from "react";
+
+export interface SnackbarContextType {
+    showSnackbar: (message: string, duration?: number, isPersist?: boolean) => void;
+    hideSnackbar: () => void;
+}
+
+export interface LibraryContextType {
+    playlists: Playlist[];
+    isFavorited: (entry: TrackObject) => boolean;
+    onAddToFavorites: (entry: TrackObject) => void;
+    onHandleAddToPlaylist: (playlistId: string, entry: TrackObject) => void;
+    onHandleCreatePlaylist: (name: string, entry?: TrackObject) => void;
+    onHandlePlayInQueue: (entry: TrackObject, mode: "next" | "last") => void;
+    onHandleFetch: (id: number) => Promise<void>;
+    onIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
+    onSetTrackQueue: (list: TrackObject[]) => void;
+    onSetCurrentTrackIndex: React.Dispatch<React.SetStateAction<number>>;
+}
+
+export interface AudioPlayerControlsContextType {
+    onHandleSeek: (e: ChangeEvent<HTMLInputElement, Element>) => void;
+    onHandleShuffle:  () => void
+    onHandleRewind:  () => void
+    onHandleSkipNext: () => void;
+    onHandleSkipPrev: () => void;
+    onHandleTogglePlay: () => Promise<void>
+    onHandleFastForward:  () => void
+    onHandleToggleMute: () => void;
+    onHandleVolumeChange: (e: ChangeEvent<HTMLInputElement, Element>) => void;
+    onCycleRepeatMode: () => void;
+}
