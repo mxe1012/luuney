@@ -204,7 +204,7 @@ export default function Dashboard() {
         else setTrackQueue(filteredQueue);
     }
 
-    function handlePlayInQueue(entry: TrackObject, mode: number) {
+    function handlePlayInQueue(entry: TrackObject, mode: "next" | "last") {
         const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
 
         // with no queue, e.g. after a reload, the playing track starts one so the entry has a place after it
@@ -221,11 +221,11 @@ export default function Dashboard() {
         const queue = existingIndex === -1 ? activeQueue : activeQueue.filter((_, index) => index !== existingIndex);
         const playingIndex = existingIndex !== -1 && existingIndex < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex;
 
-        const updatedQueue = mode === 0 
+        const updatedQueue = mode === "next"
             ? queue.toSpliced(playingIndex + 1, 0, entry) // play next after current track
             : [...queue, entry]; // play last at the end of the queue
 
-        showSnackbar(mode === 0 
+        showSnackbar(mode === "next"
             ? `Playing next:\n${entry.title}\n${entry.handle}`
             : `Playing last:\n${entry.title}\n${entry.handle}`
         );
