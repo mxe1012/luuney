@@ -204,7 +204,7 @@ export default function Dashboard() {
         else setTrackQueue(filteredQueue);
     }
 
-    function handlePlayNext(entry: TrackObject) {
+    function handlePlayNext(entry: TrackObject, mode: number) {
         const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
         showSnackbar(`Playing next:\n${entry.title}\n${entry.handle}`);
 
@@ -222,7 +222,10 @@ export default function Dashboard() {
         const queue = existingIndex === -1 ? activeQueue : activeQueue.filter((_, index) => index !== existingIndex);
         const playingIndex = existingIndex !== -1 && existingIndex < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex;
 
-        const updatedQueue = queue.toSpliced(playingIndex + 1, 0, entry);
+        const updatedQueue = mode === 0 
+            ? queue.toSpliced(playingIndex + 1, 0, entry)
+            : [...activeQueue, entry];
+
         setCurrentTrackIndex(playingIndex);
 
         // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it

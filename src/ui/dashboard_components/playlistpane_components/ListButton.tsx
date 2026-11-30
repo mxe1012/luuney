@@ -65,7 +65,12 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
     }
 
     function handlePlayNext() {
-        onHandlePlayNext(track);
+        onHandlePlayNext(track, 0);
+        setIsActionMenuVisible(false);
+    }
+
+    function handlePlayLast() {
+        onHandlePlayNext(track, 1);
         setIsActionMenuVisible(false);
     }
 
@@ -129,6 +134,9 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
                     />
                     <button className="PlaylistMenuItem" onClick={handlePlayNext}>
                         Play Next
+                    </button>
+                    <button className="PlaylistMenuItem" onClick={handlePlayLast}>
+                        Play Last
                     </button>
                     {hasDeleteButton && 
                         <button className="PlaylistMenuItem" onClick={handleRemove}>
