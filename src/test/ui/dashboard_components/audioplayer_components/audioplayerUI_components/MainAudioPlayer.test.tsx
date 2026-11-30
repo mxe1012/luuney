@@ -2,24 +2,27 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import MainAudioPlayer from "../../../../../ui/dashboard_components/audioplayer_components/audioplayerUI_components/MainAudioPlayer";
-import type { AudioPlayerUIProps, LibraryContextType } from "../../../../../utils/types";
-import { makeAudioPlayerUIProps } from "../../../../audioPlayerUIProps";
+import type { AudioPlayerUIProps } from "../../../../../utils/types";
+import type { AudioPlayerControlsContextType, LibraryContextType } from "../../../../../utils/context_types";
+import { makeAudioPlayerUIProps, splitControls } from "../../../../audioPlayerUIProps";
 import { makePlaylist, makeTrack } from "../../../../fixtures";
 import { makeLibrary, withLibrary } from "../../../../library";
 
 type PlaylistMenuValues = Pick<LibraryContextType, "playlists" | "onHandleAddToPlaylist" | "onHandleCreatePlaylist">;
 
 // the playlist menu reads its values from LibraryContext, while the favorite button still uses the player's own onAddToFavorites
-function setup(overrides: Partial<AudioPlayerUIProps & PlaylistMenuValues> = {}) {
-    const { playlists, onHandleAddToPlaylist, onHandleCreatePlaylist, ...own } = overrides;
+// the controls come from AudioPlayerControlsContext
+function setup(overrides: Partial<AudioPlayerUIProps & PlaylistMenuValues & AudioPlayerControlsContextType> = {}) {
+    const { controls, rest } = splitControls<AudioPlayerUIProps & PlaylistMenuValues>(overrides);
+    const { playlists, onHandleAddToPlaylist, onHandleCreatePlaylist, ...own } = rest;
     const library = makeLibrary({
         ...(playlists && { playlists }),
         ...(onHandleAddToPlaylist && { onHandleAddToPlaylist }),
         ...(onHandleCreatePlaylist && { onHandleCreatePlaylist }),
     });
     const props = makeAudioPlayerUIProps(own);
-    const utils = render(<MainAudioPlayer {...props} />, { wrapper: withLibrary(library) });
-    return { ...utils, props: { ...props, playlists: library.playlists, onHandleAddToPlaylist: library.onHandleAddToPlaylist, onHandleCreatePlaylist: library.onHandleCreatePlaylist } };
+    const utils = render(<MainAudioPlayer {...props} />, { wrapper: withLibrary(library, controls) });
+    return { ...utils, props: { ...props, ...controls, playlists: library.playlists, onHandleAddToPlaylist: library.onHandleAddToPlaylist, onHandleCreatePlaylist: library.onHandleCreatePlaylist } };
 }
 
 function playerRoot(container: HTMLElement) {
