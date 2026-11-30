@@ -204,14 +204,14 @@ export default function Dashboard() {
         else setTrackQueue(filteredQueue);
     }
 
-    function handlePlayNext(entry: TrackObject) {
+    function handlePlayInQueue(entry: TrackObject, mode: "next" | "last") {
         const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
-        showSnackbar(`Playing next:\n${entry.title}\n${entry.handle}`);
 
         // with no queue, e.g. after a reload, the playing track starts one so the entry has a place after it
         if (activeQueue.length === 0) {
             setTrackQueue([track, entry]);
             setCurrentTrackIndex(0);
+            showSnackbar(`Added to queue:\n${entry.title}\n${entry.handle}`)
             return;
         }
 
@@ -222,7 +222,16 @@ export default function Dashboard() {
         const queue = existingIndex === -1 ? activeQueue : activeQueue.filter((_, index) => index !== existingIndex);
         const playingIndex = existingIndex !== -1 && existingIndex < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex;
 
-        const updatedQueue = queue.toSpliced(playingIndex + 1, 0, entry);
+        const updatedQueue = mode === "next"
+            ? queue.toSpliced(playingIndex + 1, 0, entry) // play next after current track
+            : [...queue, entry] // play last at the end of the queue
+        ;
+
+        showSnackbar(mode === "next"
+            ? `Playing next:\n${entry.title}\n${entry.handle}`
+            : `Playing last:\n${entry.title}\n${entry.handle}`
+        );
+
         setCurrentTrackIndex(playingIndex);
 
         // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
@@ -302,7 +311,7 @@ export default function Dashboard() {
         onAddToFavorites: handleAddToFavorites,
         onHandleAddToPlaylist: handleAddToPlaylist,
         onHandleCreatePlaylist: handleCreatePlaylist,
-        onHandlePlayNext: handlePlayNext,
+        onHandlePlayInQueue: handlePlayInQueue,
         onHandleFetch: handleFetch,
         onIsPlaying: setIsPlaying,
         onSetTrackQueue: handleSetTrackQueue,

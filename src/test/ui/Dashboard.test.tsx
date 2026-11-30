@@ -768,6 +768,44 @@ describe("Dashboard", () => {
             });
         });
 
+        describe("playing a track last", () => {
+            function playLastFromPane(title: string) {
+                fireEvent.click(within(shownRow(title)).getByLabelText(/^More actions for/));
+                fireEvent.click(screen.getByText("Play Last"));
+            }
+
+            it("adds a track from another list to the end of the queue", async () => {
+                localStorage.setItem("user_playlists", JSON.stringify([makePlaylist("p1", [makeTrack(9)], "Chill")]));
+                await playFromFavorites("Track 1");
+                fireEvent.click(screen.getByText("Playlists"));
+                fireEvent.click(playlistPane().getByText("Chill").closest("button")!);
+
+                playLastFromPane("Track 9");
+
+                expect(upNextTitles()).toEqual(["Track 2", "Track 3", "Track 4", "Track 9"]);
+                expect(snackbarText()).toBe("Playing last:\nTrack 9\nartist9");
+            });
+
+            it("moves a queued track to the end instead of adding it twice", async () => {
+                await playFromFavorites("Track 1");
+
+                playLastFromPane("Track 2");
+
+                expect(upNextTitles()).toEqual(["Track 3", "Track 4", "Track 2"]);
+            });
+
+            it("keeps the playing track when a track before it moves to the end", async () => {
+                await playFromFavorites("Track 2");
+
+                playLastFromPane("Track 1");
+
+                expect(upNextTitles()).toEqual(["Track 3", "Track 4", "Track 1"]);
+
+                await endTrack();
+                expect(mockFetchTrackById).toHaveBeenLastCalledWith(3);
+            });
+        });
+
         describe("while shuffled", () => {
             it("keeps the shuffled order and the playing track", async () => {
                 await playFromFavorites("Track 1");

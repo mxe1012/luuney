@@ -185,22 +185,33 @@ describe("ListButton", () => {
         });
 
         it("plays the track next and closes the menu", () => {
-            const onHandlePlayNext = vi.fn();
-            const { props } = setup({ onHandlePlayNext });
+            const onHandlePlayInQueue = vi.fn();
+            const { props } = setup({ onHandlePlayInQueue });
             openActionMenu();
 
             fireEvent.click(screen.getByText("Play Next"));
 
-            expect(onHandlePlayNext).toHaveBeenCalledWith(props.track);
+            expect(onHandlePlayInQueue).toHaveBeenCalledWith(props.track, "next");
             expect(actionMenu()).toBeNull();
         });
 
-        it("lists Play Next before Remove", () => {
+        it("plays the track last and closes the menu", () => {
+            const onHandlePlayInQueue = vi.fn();
+            const { props } = setup({ onHandlePlayInQueue });
+            openActionMenu();
+
+            fireEvent.click(screen.getByText("Play Last"));
+
+            expect(onHandlePlayInQueue).toHaveBeenCalledWith(props.track, "last");
+            expect(actionMenu()).toBeNull();
+        });
+
+        it("lists Play Next and Play Last before Remove", () => {
             setup({ hasDeleteButton: true });
             openActionMenu();
 
             const items = Array.from(actionMenu()!.querySelectorAll(":scope > .PlaylistMenuItem")).map((item) => item.textContent?.trim());
-            expect(items).toEqual(["Play Next", "Remove"]);
+            expect(items).toEqual(["Play Next", "Play Last", "Remove"]);
         });
 
         it("removes the entry from a list via onDeleteEntry + onListDeleteEntry", () => {

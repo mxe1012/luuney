@@ -15,7 +15,7 @@ const MENU_GAP = 10;
 
 export default function ListButton({list, track, playlist, index, onListDeleteEntry, onDeleteEntry, onDeletePlaylistEntry, hasDeleteButton, hasFavoriteButton}: ListButtonProps) {
 
-    const { onHandleFetch, onIsPlaying, onAddToFavorites, isFavorited, onSetTrackQueue, onSetCurrentTrackIndex, onHandlePlayNext } = useLibrary();
+    const { onHandleFetch, onIsPlaying, onAddToFavorites, isFavorited, onSetTrackQueue, onSetCurrentTrackIndex, onHandlePlayInQueue } = useLibrary();
 
     const [isActionMenuVisible, setIsActionMenuVisible] = useState(false);
     const [menuPosition, setMenuPosition] = useState<CSSProperties>({});
@@ -65,7 +65,12 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
     }
 
     function handlePlayNext() {
-        onHandlePlayNext(track);
+        onHandlePlayInQueue(track, "next");
+        setIsActionMenuVisible(false);
+    }
+
+    function handlePlayLast() {
+        onHandlePlayInQueue(track, "last");
         setIsActionMenuVisible(false);
     }
 
@@ -129,6 +134,9 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
                     />
                     <button className="PlaylistMenuItem" onClick={handlePlayNext}>
                         Play Next
+                    </button>
+                    <button className="PlaylistMenuItem" onClick={handlePlayLast}>
+                        Play Last
                     </button>
                     {hasDeleteButton && 
                         <button className="PlaylistMenuItem" onClick={handleRemove}>

@@ -11,7 +11,7 @@ export function makeLibrary(overrides: Partial<LibraryContextType> = {}): Librar
         onAddToFavorites: vi.fn(),
         onHandleAddToPlaylist: vi.fn(),
         onHandleCreatePlaylist: vi.fn(),
-        onHandlePlayNext: vi.fn(),
+        onHandlePlayInQueue: vi.fn(),
         onHandleFetch: vi.fn().mockResolvedValue(undefined),
         onIsPlaying: vi.fn(),
         onSetTrackQueue: vi.fn(),
