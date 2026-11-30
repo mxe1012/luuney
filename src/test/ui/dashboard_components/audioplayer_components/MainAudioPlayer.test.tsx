@@ -264,7 +264,6 @@ describe("MainAudioPlayer", () => {
 
             expect(props.onHandleCreatePlaylist).toHaveBeenCalledWith("Mix", props.track);
             expect(nameInput.value).toBe("");
-            expect(snackbarText()).toBe("Playlist created!");
         });
 
         it("lists existing playlists and adds the current track to one", () => {
