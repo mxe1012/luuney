@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import type { TrackObject } from "../utils/types";
 
 import { useLocalStorage } from "./useLocalStorage";
@@ -8,16 +6,16 @@ import { useSnackbar } from "./SnackbarContext";
 // the play queue: its tracks, the shuffled order, the playing position, and the list it was started from
 export function useQueue(track: TrackObject) {
 
-    const [trackQueue, setTrackQueue] = useState<TrackObject[]>([]);
+    const [trackQueue, setTrackQueue] = useLocalStorage<TrackObject[]>("track_queue", []);
 
-    const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+    const [currentTrackIndex, setCurrentTrackIndex] = useLocalStorage("current_track_index", 0);
 
     const [isShuffle, setIsShuffle] = useLocalStorage<boolean>("is_shuffle", false);
 
-    const [shuffleTrackQueue, setShuffleTrackQueue] = useState<TrackObject[]>([]);
+    const [shuffleTrackQueue, setShuffleTrackQueue] = useLocalStorage<TrackObject[]>("shuffle_track_queue", []);
 
     // the list the queue was started from: "recents", "favorites", a playlist id, or null for any other list
-    const [queueSource, setQueueSource] = useState<string | null>(null);
+    const [queueSource, setQueueSource] = useLocalStorage<string | null>("queue_source", null)
 
     const { showSnackbar } = useSnackbar();
 
