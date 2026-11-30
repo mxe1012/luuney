@@ -1,6 +1,8 @@
 import { vi } from "vitest";
-import type { ChildrenProps, LibraryContextType } from "../utils/types";
+import type { ChildrenProps } from "../utils/types";
+import type { AudioPlayerControlsContextType, LibraryContextType } from "../utils/context_types";
 import { LibraryContext } from "../hooks/LibraryContext";
+import { AudioPlayerControlsContext } from "../hooks/AudioPlayerControlsContext";
 import SnackbarProvider from "../hooks/SnackbarContext";
 
 // Default library values for components that read from LibraryContext.
@@ -35,12 +37,15 @@ export function splitLibrary<P>(overrides: Partial<P & LibraryContextType>) {
     return { library: makeLibrary(library), props };
 }
 
-// Wraps a component in the snackbar and the given library, the way Dashboard does.
-export function withLibrary(library: LibraryContextType) {
+// Wraps a component in the snackbar and the given library, the way Dashboard does,
+// and in the player's control handlers when given, the way AudioPlayer does.
+export function withLibrary(library: LibraryContextType, controls?: AudioPlayerControlsContextType) {
     return function LibraryWrapper({ children }: ChildrenProps) {
         return (
             <SnackbarProvider>
-                <LibraryContext value={library}>{children}</LibraryContext>
+                <LibraryContext value={library}>
+                    {controls ? <AudioPlayerControlsContext value={controls}>{children}</AudioPlayerControlsContext> : children}
+                </LibraryContext>
             </SnackbarProvider>
         );
     };
