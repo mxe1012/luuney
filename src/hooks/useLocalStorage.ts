@@ -3,14 +3,15 @@ import { useState, useEffect } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 function readStored<T>(key: string, fallback: T): T {
-    
-    const item = localStorage.getItem(key);
 
-    if(!item) {
-        return fallback
-    }
-
+    // reading can throw too, e.g. when the browser blocks site storage, so it is caught along with invalid JSON
     try {
+        const item = localStorage.getItem(key);
+
+        if(!item) {
+            return fallback
+        }
+
         return JSON.parse(item);
     }
     catch(e) {
