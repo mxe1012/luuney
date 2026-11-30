@@ -19,7 +19,7 @@ const SKIP_PREV_THRESHOLD = 3;
 const STREAM_ERROR_SKIP_DELAY = 1500; // long enough to read the error before the next track's "Loading track..." replaces it
 const SEEK_STEP = 10;
 
-export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurrentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onHandleFetch, onAddToFavorites, onRemoveFromQueue, onIsPlaying}: AudioPlayerProps) {
+export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurrentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onHandleFetch, onAddToFavorites, onRemoveFromQueue, onClearQueue, onIsPlaying}: AudioPlayerProps) {
     
     const [currentTime, setCurrentTime] = useLocalStorage<number>("current_track_time", 0);
     const [duration, setDuration] = useState(0);
@@ -51,6 +51,10 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
     const restoredTime = useRef(currentTime);
     // with no saved track there is nothing to restore, so the first track picked still autoplays
     const hasRestoredPosition = useRef(!track.url);
+
+    // a saved queue is already in place on the first render, with its own shuffled order,
+    // so it is only reshuffled once the queue actually changes
+    const previousTracksRef = useRef(tracks);
 
     const cycleRepeatMode = () => {
         const nextMode = REPEAT_MODES[(REPEAT_MODES.indexOf(repeatMode) + 1) % REPEAT_MODES.length];
@@ -325,6 +329,9 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
     }, [track]);
 
     useEffect(() => {
+        if (previousTracksRef.current === tracks) return;
+        previousTracksRef.current = tracks;
+
         if (!isShuffle) return;
 
         onSetShuffleTrackQueue(shuffleWithPlayingFirst(tracks, tracks[currentTrackIndex]));
@@ -420,7 +427,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
                 <MiniAudioPlayer {...uiProps} />
             </AudioPlayerControlsContext>
             <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
-            <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue}/>
+            <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue} onClearQueue={onClearQueue}/>
         </>
     )
 }

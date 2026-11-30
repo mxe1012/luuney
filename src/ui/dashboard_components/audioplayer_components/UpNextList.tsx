@@ -6,7 +6,7 @@ import PaginationController from "../../PaginationController";
 import CoverImage from "../../CoverImage";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 
-export default function UpNextList({queue, isUpNextVisible, onRemoveFromQueue}: UpNextListProps) {
+export default function UpNextList({queue, isUpNextVisible, onRemoveFromQueue, onClearQueue}: UpNextListProps) {
 
     const { pageItems, page, pageCount, hasPrev, hasNext, next, prev } = usePagination(queue, 5);
 
@@ -46,19 +46,24 @@ export default function UpNextList({queue, isUpNextVisible, onRemoveFromQueue}: 
                                 </li>
                             ))}
                         </ul>
-                        <div className="RowCenter">
-                        <div>
-                            <PaginationController 
-                                className="Pagination"
-                                page={page} 
-                                pageCount={pageCount} 
-                                prev={prev} 
-                                hasPrev={hasPrev} 
-                                next={next} 
-                                hasNext={hasNext} 
-                            />
+                        <div className="RowBetween">
+                            <div>
+                                <PaginationController 
+                                    className="Pagination"
+                                    page={page} 
+                                    pageCount={pageCount} 
+                                    prev={prev} 
+                                    hasPrev={hasPrev} 
+                                    next={next} 
+                                    hasNext={hasNext} 
+                                />
+                            </div>
+                            <div>
+                                <button className="PlaylistPaneControllerButton" onClick={() => {showSnackbar("Queue cleared!"); onClearQueue()}}>
+                                    Clear
+                                </button>
+                            </div>
                         </div>
-                    </div>
                 </>
                 )}
             </div>

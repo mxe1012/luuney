@@ -295,6 +295,7 @@ export default function Dashboard() {
                         onAddToFavorites={handleAddToFavorites}
                         onIsPlaying={setIsPlaying}
                         onRemoveFromQueue={removeFromQueue}
+                        onClearQueue={clearQueue}
                     />
                 </div>
                 <div>
