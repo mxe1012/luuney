@@ -65,12 +65,12 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
     }
 
     function handlePlayNext() {
-        onHandlePlayInQueue(track, 0);
+        onHandlePlayInQueue(track, "next");
         setIsActionMenuVisible(false);
     }
 
     function handlePlayLast() {
-        onHandlePlayInQueue(track, 1);
+        onHandlePlayInQueue(track, "last");
         setIsActionMenuVisible(false);
     }
 
