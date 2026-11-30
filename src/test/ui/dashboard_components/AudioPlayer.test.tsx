@@ -38,6 +38,7 @@ function Harness({ initialIndex = 0, spies, ...rest }: HarnessProps) {
             isFavorited={false}
             onAddToFavorites={vi.fn()}
             onRemoveFromQueue={vi.fn()}
+            onClearQueue={vi.fn()}
             {...rest}
             currentTrackIndex={index}
             onSetCurrentTrackIndex={(v) => {
