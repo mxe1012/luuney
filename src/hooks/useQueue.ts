@@ -1,0 +1,110 @@
+import { useState } from "react";
+
+import type { TrackObject } from "../utils/types";
+
+import { useLocalStorage } from "./useLocalStorage";
+import { useSnackbar } from "./SnackbarContext";
+
+// the play queue: its tracks, the shuffled order, the playing position, and the list it was started from
+export function useQueue(track: TrackObject) {
+
+    const [trackQueue, setTrackQueue] = useState<TrackObject[]>([]);
+
+    const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+
+    const [isShuffle, setIsShuffle] = useLocalStorage<boolean>("is_shuffle", false);
+
+    const [shuffleTrackQueue, setShuffleTrackQueue] = useState<TrackObject[]>([]);
+
+    // the list the queue was started from: "recents", "favorites", a playlist id, or null for any other list
+    const [queueSource, setQueueSource] = useState<string | null>(null);
+
+    const { showSnackbar } = useSnackbar();
+
+    function setQueue(list: TrackObject[], source: string | null) {
+        setQueueSource(source);
+        setTrackQueue([...list]);
+    }
+
+    function removeFromQueue(entry: TrackObject) {
+        const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
+        const removedIndex = activeQueue.findIndex((element) => element.track_id === entry.track_id);
+
+        if (removedIndex === -1) return;
+
+        // keep the index on the playing track; if the playing track itself is removed,
+        // it finishes and playback continues with the track that followed it
+        if (removedIndex <= currentTrackIndex) setCurrentTrackIndex(currentTrackIndex - 1);
+
+        const filteredQueue = activeQueue.filter((element) => element.track_id !== entry.track_id);
+
+        // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
+        if (isShuffle) setShuffleTrackQueue(filteredQueue);
+        else setTrackQueue(filteredQueue);
+    }
+
+    // only a queue started from the same list is affected when a track is removed from that list
+    function removeFromSource(source: string, entry: TrackObject) {
+        if (source === queueSource) removeFromQueue(entry);
+    }
+
+    function playInQueue(entry: TrackObject, mode: "next" | "last") {
+        const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
+
+        // with no queue, e.g. after a reload, the playing track starts one so the entry has a place after it
+        if (activeQueue.length === 0) {
+            setTrackQueue([track, entry]);
+            setCurrentTrackIndex(0);
+            showSnackbar(`Added to queue:\n${entry.title}\n${entry.handle}`)
+            return;
+        }
+
+        // a track already in the queue moves instead of appearing twice; the playing track stays where it is
+        const existingIndex = activeQueue.findIndex((element) => element.track_id === entry.track_id);
+        if (existingIndex === currentTrackIndex) return;
+
+        const queue = existingIndex === -1 ? activeQueue : activeQueue.filter((_, index) => index !== existingIndex);
+        const playingIndex = existingIndex !== -1 && existingIndex < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex;
+
+        const updatedQueue = mode === "next"
+            ? queue.toSpliced(playingIndex + 1, 0, entry) // play next after current track
+            : [...queue, entry] // play last at the end of the queue
+        ;
+
+        showSnackbar(mode === "next"
+            ? `Playing next:\n${entry.title}\n${entry.handle}`
+            : `Playing last:\n${entry.title}\n${entry.handle}`
+        );
+
+        setCurrentTrackIndex(playingIndex);
+
+        // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
+        if (isShuffle) setShuffleTrackQueue(updatedQueue);
+        else setTrackQueue(updatedQueue);
+    }
+
+    // only a queue started from the cleared list is emptied; the playing track still finishes
+    function clearQueue(source: string) {
+        if (source !== queueSource) return;
+
+        setTrackQueue([]);
+        setShuffleTrackQueue([]);
+        setCurrentTrackIndex(0);
+    }
+
+    return {
+        trackQueue,
+        setTrackQueue,
+        shuffleTrackQueue,
+        setShuffleTrackQueue,
+        currentTrackIndex,
+        setCurrentTrackIndex,
+        isShuffle,
+        setIsShuffle,
+        setQueue,
+        removeFromQueue,
+        removeFromSource,
+        playInQueue,
+        clearQueue,
+    };
+}
