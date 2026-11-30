@@ -1,6 +1,6 @@
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
 import { switchVolumeIcon } from "../../../utils/helpers";
-import type { AudioPlayerUIProps } from "../../../utils/types";
+import type { AudioPlayerStateProps } from "../../../utils/types";
 import CoverImage from "../../CoverImage";
 import AudioPlayerButton from "./AudioPlayerButton";
 
@@ -17,7 +17,7 @@ export default function MiniAudioPlayer({
     isScrolled,
     progressTrack,
     progressVolume,
-  }: AudioPlayerUIProps) {
+  }: AudioPlayerStateProps) {
 
     const { 
         onHandleSeek,
