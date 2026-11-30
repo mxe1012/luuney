@@ -16,6 +16,7 @@ import { useSnackbar } from "../hooks/SnackbarContext";
 import PlaylistPane from "./dashboard_components/PlaylistPane";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useQueue } from "../hooks/useQueue";
 import ExtraListPane from "./dashboard_components/ExtraListPane";
 import { isOnline, isSameEntry, toTrackObject, toTrackObjects } from "../utils/helpers";
 
@@ -52,16 +53,21 @@ export default function Dashboard() {
     const [isLoadedTrending, setIsLoadedTrending] = useState(false);
     const [isLoadedLatest, setIsLoadedLatest] = useState(false);
 
-    const [trackQueue, setTrackQueue] = useState<TrackObject[]>([]);
-    
-    const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-
-    const [isShuffle, setIsShuffle] = useLocalStorage<boolean>("is_shuffle", false);
-
-    const [shuffleTrackQueue, setShuffleTrackQueue] = useState<TrackObject[]>([]);
-
-    // the list the queue was started from: "recents", "favorites", a playlist id, or null for any other list
-    const [queueSource, setQueueSource] = useState<string | null>(null);
+    const {
+        trackQueue,
+        setTrackQueue,
+        shuffleTrackQueue,
+        setShuffleTrackQueue,
+        currentTrackIndex,
+        setCurrentTrackIndex,
+        isShuffle,
+        setIsShuffle,
+        setQueue,
+        removeFromQueue,
+        removeFromSource,
+        playInQueue,
+        clearQueue,
+    } = useQueue(track);
 
     const latestTrackRequestId = useRef(0);
 
@@ -180,86 +186,22 @@ export default function Dashboard() {
     }
 
     function handleSetTrackQueue(list: TrackObject[]) {
-        // lists are passed by reference, so the queue's source can be found before copying it
-        if (list === recents) setQueueSource("recents");
-        else if (list === favorites) setQueueSource("favorites");
-        else setQueueSource(playlists.find((playlist) => playlist.tracks === list)?.id ?? null);
-
-        setTrackQueue([...list]);
-    }
-
-    function removeFromQueue(entry: TrackObject) {
-        const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
-        const removedIndex = activeQueue.findIndex((element) => element.track_id === entry.track_id);
-
-        if (removedIndex === -1) return;
-
-        // keep the index on the playing track; if the playing track itself is removed,
-        // it finishes and playback continues with the track that followed it
-        if (removedIndex <= currentTrackIndex) setCurrentTrackIndex(currentTrackIndex - 1);
-
-        const filteredQueue = activeQueue.filter((element) => element.track_id !== entry.track_id);
-
-        // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
-        if (isShuffle) setShuffleTrackQueue(filteredQueue);
-        else setTrackQueue(filteredQueue);
-    }
-
-    function handlePlayInQueue(entry: TrackObject, mode: "next" | "last") {
-        const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
-
-        // with no queue, e.g. after a reload, the playing track starts one so the entry has a place after it
-        if (activeQueue.length === 0) {
-            setTrackQueue([track, entry]);
-            setCurrentTrackIndex(0);
-            showSnackbar(`Added to queue:\n${entry.title}\n${entry.handle}`)
-            return;
-        }
-
-        // a track already in the queue moves up instead of appearing twice; the playing track stays where it is
-        const existingIndex = activeQueue.findIndex((element) => element.track_id === entry.track_id);
-        if (existingIndex === currentTrackIndex) return;
-
-        const queue = existingIndex === -1 ? activeQueue : activeQueue.filter((_, index) => index !== existingIndex);
-        const playingIndex = existingIndex !== -1 && existingIndex < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex;
-
-        const updatedQueue = mode === "next"
-            ? queue.toSpliced(playingIndex + 1, 0, entry) // play next after current track
-            : [...queue, entry] // play last at the end of the queue
-        ;
-
-        showSnackbar(mode === "next"
-            ? `Playing next:\n${entry.title}\n${entry.handle}`
-            : `Playing last:\n${entry.title}\n${entry.handle}`
-        );
-
-        setCurrentTrackIndex(playingIndex);
-
-        // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
-        if (isShuffle) setShuffleTrackQueue(updatedQueue);
-        else setTrackQueue(updatedQueue);
+        // lists are passed by reference, so the queue's source can be found from the list itself
+        if (list === recents) setQueue(list, "recents");
+        else if (list === favorites) setQueue(list, "favorites");
+        else setQueue(list, playlists.find((playlist) => playlist.tracks === list)?.id ?? null);
     }
 
     function handleDeleteEntry(list: TrackObject[], entry: TrackObject) {
         showSnackbar("Removed track from list.");
-        const source = list === recents ? "recents" : list === favorites ? "favorites" : null;
-        // only a queue started from the same list is affected
-        if (source !== null && source === queueSource) removeFromQueue(entry);
+        if (list === recents) removeFromSource("recents", entry);
+        else if (list === favorites) removeFromSource("favorites", entry);
         // returns an updater so the caller's setter filters the latest list, not this render's copy
         return (prev: TrackObject[]) => prev.filter((element) => element.track_id !== entry.track_id);
     }
 
-    function handleClearQueue(source: string) {
-        // only a queue started from the cleared list is emptied; the playing track still finishes
-        if (source !== queueSource) return;
-
-        setTrackQueue([]);
-        setShuffleTrackQueue([]);
-        setCurrentTrackIndex(0);
-    }
-
     function handleDeletePlaylist(entry: Playlist) {
-        handleClearQueue(entry.id);
+        clearQueue(entry.id);
         showSnackbar("Removed playlist.")
         // returns an updater so the caller's setter filters the latest playlists, not this render's copy
         return (prev: Playlist[]) => prev.filter((element) => element.id !== entry.id);
@@ -276,8 +218,7 @@ export default function Dashboard() {
                 : playlist
             )
         );
-        // only a queue started from the same playlist is affected
-        if (playlistId === queueSource) removeFromQueue(entry);
+        removeFromSource(playlistId, entry);
         showSnackbar("Removed track from playlist.")
     }
 
@@ -312,7 +253,7 @@ export default function Dashboard() {
         onAddToFavorites: handleAddToFavorites,
         onHandleAddToPlaylist: handleAddToPlaylist,
         onHandleCreatePlaylist: handleCreatePlaylist,
-        onHandlePlayInQueue: handlePlayInQueue,
+        onHandlePlayInQueue: playInQueue,
         onHandleFetch: handleFetch,
         onIsPlaying: setIsPlaying,
         onSetTrackQueue: handleSetTrackQueue,
@@ -334,7 +275,7 @@ export default function Dashboard() {
                         onDeletePlaylist={handleDeletePlaylist}
                         onDeletePlaylistEntry={handleDeletePlaylistEntry}
                         onDeleteEntry={handleDeleteEntry}
-                        onClearQueue={handleClearQueue}
+                        onClearQueue={clearQueue}
                     />
                 </div>
                 <div>
