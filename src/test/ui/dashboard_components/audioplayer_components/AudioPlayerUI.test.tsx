@@ -3,7 +3,7 @@ import { render, cleanup } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import AudioPlayerUI from "../../../../ui/dashboard_components/audioplayer_components/AudioPlayerUI";
 import { makeLibrary, withLibrary } from "../../../library";
-import { makeAudioPlayerUIProps } from "../../../audioPlayerUIProps";
+import { makeAudioPlayerControls, makeAudioPlayerUIProps } from "../../../audioPlayerUIProps";
 
 describe("AudioPlayerUI", () => {
     afterEach(() => {
@@ -11,7 +11,7 @@ describe("AudioPlayerUI", () => {
     });
 
     it("renders both the main and mini players", () => {
-        const { container } = render(<AudioPlayerUI {...makeAudioPlayerUIProps()} />, { wrapper: withLibrary(makeLibrary()) });
+        const { container } = render(<AudioPlayerUI {...makeAudioPlayerUIProps()} />, { wrapper: withLibrary(makeLibrary(), makeAudioPlayerControls()) });
 
         expect(container.querySelector(".AudioPlayer")).not.toBeNull();
         expect(container.querySelector(".MiniAudioPlayer")).not.toBeNull();
@@ -19,7 +19,7 @@ describe("AudioPlayerUI", () => {
 
     it("shows exactly one of them depending on scroll position", () => {
         const { container, rerender } = render(<AudioPlayerUI {...makeAudioPlayerUIProps({ isScrolled: false })} />, {
-            wrapper: withLibrary(makeLibrary()),
+            wrapper: withLibrary(makeLibrary(), makeAudioPlayerControls()),
         });
 
         expect(container.querySelector(".AudioPlayer")?.className).toBe("GlassCard AudioPlayer");
