@@ -52,6 +52,10 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
     // with no saved track there is nothing to restore, so the first track picked still autoplays
     const hasRestoredPosition = useRef(!track.url);
 
+    // a saved queue is already in place on the first render, with its own shuffled order,
+    // so it is only reshuffled once the queue actually changes
+    const previousTracksRef = useRef(tracks);
+
     const cycleRepeatMode = () => {
         const nextMode = REPEAT_MODES[(REPEAT_MODES.indexOf(repeatMode) + 1) % REPEAT_MODES.length];
         
@@ -325,6 +329,9 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
     }, [track]);
 
     useEffect(() => {
+        if (previousTracksRef.current === tracks) return;
+        previousTracksRef.current = tracks;
+
         if (!isShuffle) return;
 
         onSetShuffleTrackQueue(shuffleWithPlayingFirst(tracks, tracks[currentTrackIndex]));
