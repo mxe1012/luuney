@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
-import MainAudioPlayer from "../../../../../ui/dashboard_components/audioplayer_components/audioplayerUI_components/MainAudioPlayer";
-import type { AudioPlayerUIProps } from "../../../../../utils/types";
-import type { AudioPlayerControlsContextType, LibraryContextType } from "../../../../../utils/context_types";
-import { makeAudioPlayerUIProps, splitControls } from "../../../../audioPlayerUIProps";
-import { makePlaylist, makeTrack } from "../../../../fixtures";
-import { makeLibrary, withLibrary } from "../../../../library";
+import MainAudioPlayer from "../../../../ui/dashboard_components/audioplayer_components/MainAudioPlayer";
+import type { AudioPlayerUIProps } from "../../../../utils/types";
+import type { AudioPlayerControlsContextType, LibraryContextType } from "../../../../utils/context_types";
+import { makeAudioPlayerUIProps, splitControls } from "../../../audioPlayerUIProps";
+import { makePlaylist, makeTrack } from "../../../fixtures";
+import { makeLibrary, withLibrary } from "../../../library";
 
 type PlaylistMenuValues = Pick<LibraryContextType, "playlists" | "onHandleAddToPlaylist" | "onHandleCreatePlaylist">;
 
