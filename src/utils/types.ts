@@ -184,7 +184,7 @@ export interface SearchControllerProps {
     onHandleSearchType: (e: React.ChangeEvent<HTMLSelectElement, Element>) => void;
 }
 
-export interface AudioPlayerUIProps {
+export interface AudioPlayerStateProps {
     track: TrackObject;
     duration: number;
     currentTime: number;

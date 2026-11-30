@@ -1,4 +1,4 @@
-import type { AudioPlayerProps, AudioPlayerUIProps } from "../../utils/types";
+import type { AudioPlayerProps, AudioPlayerStateProps } from "../../utils/types";
 
 import { useRef, useState, useEffect, type ChangeEvent } from "react";
 
@@ -380,7 +380,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
         onCycleRepeatMode: cycleRepeatMode
     }
 
-    const uiProps: AudioPlayerUIProps = {
+    const uiProps: AudioPlayerStateProps = {
         track,
         duration,
         currentTime,
