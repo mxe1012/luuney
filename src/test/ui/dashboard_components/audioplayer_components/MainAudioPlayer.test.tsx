@@ -2,7 +2,7 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import MainAudioPlayer from "../../../../ui/dashboard_components/audioplayer_components/MainAudioPlayer";
-import type { AudioPlayerUIProps } from "../../../../utils/types";
+import type { AudioPlayerStateProps } from "../../../../utils/types";
 import type { AudioPlayerControlsContextType, LibraryContextType } from "../../../../utils/context_types";
 import { makeAudioPlayerUIProps, splitControls } from "../../../audioPlayerUIProps";
 import { makePlaylist, makeTrack } from "../../../fixtures";
@@ -12,8 +12,8 @@ type PlaylistMenuValues = Pick<LibraryContextType, "playlists" | "onHandleAddToP
 
 // the playlist menu reads its values from LibraryContext, while the favorite button still uses the player's own onAddToFavorites
 // the controls come from AudioPlayerControlsContext
-function setup(overrides: Partial<AudioPlayerUIProps & PlaylistMenuValues & AudioPlayerControlsContextType> = {}) {
-    const { controls, rest } = splitControls<AudioPlayerUIProps & PlaylistMenuValues>(overrides);
+function setup(overrides: Partial<AudioPlayerStateProps & PlaylistMenuValues & AudioPlayerControlsContextType> = {}) {
+    const { controls, rest } = splitControls<AudioPlayerStateProps & PlaylistMenuValues>(overrides);
     const { playlists, onHandleAddToPlaylist, onHandleCreatePlaylist, ...own } = rest;
     const library = makeLibrary({
         ...(playlists && { playlists }),
