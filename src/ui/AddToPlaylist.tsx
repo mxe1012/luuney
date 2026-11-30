@@ -25,7 +25,6 @@ export default function AddToPlaylist({track}: AddToPlaylistProps) {
                     onClick={() => { 
                         onHandleCreatePlaylist(playlistName, track);
                         setPlaylistName("");
-                        showSnackbar("Playlist created!");
                     }}>
                         +
                 </button>
