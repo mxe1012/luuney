@@ -2,7 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import PlaylistPane from "../../../ui/dashboard_components/PlaylistPane";
-import type { LibraryContextType, PlaylistPaneProps, TrackObject } from "../../../utils/types";
+import type { PlaylistPaneProps, TrackObject } from "../../../utils/types";
+import type { LibraryContextType } from "../../../utils/context_types";
 import { makePlaylist, makeTrack } from "../../fixtures";
 import { splitLibrary, withLibrary } from "../../library";
 
