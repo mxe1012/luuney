@@ -47,6 +47,7 @@ export interface AudioPlayerProps {
     onAddToFavorites: (entry: TrackObject) => void;
     onIsPlaying:  React.Dispatch<React.SetStateAction<boolean>>;
     onRemoveFromQueue: (entry: TrackObject) => void;
+    onClearQueue: (source?: string) => void;
 }
 
 export interface PlaylistPaneProps {
@@ -217,6 +218,7 @@ export interface UpNextListProps {
     queue: TrackObject[]
     isUpNextVisible: boolean;
     onRemoveFromQueue: (entry: TrackObject) => void;
+    onClearQueue: (source?: string) => void;
 }
 
 export interface PillTitleProps {
