@@ -2,7 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import ListButton from "../../../../ui/dashboard_components/playlistpane_components/ListButton";
-import type { LibraryContextType, ListButtonProps } from "../../../../utils/types";
+import type { ListButtonProps } from "../../../../utils/types";
+import type { LibraryContextType } from "../../../../utils/context_types";
 import { makePlaylist, makeTrack, makeTracks } from "../../../fixtures";
 import { splitLibrary, withLibrary } from "../../../library";
 
