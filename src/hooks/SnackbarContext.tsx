@@ -1,6 +1,7 @@
 import { createContext, useState, useRef, useContext, useCallback } from "react";
 
-import type { ChildrenProps, SnackbarContextType } from "../utils/types";
+import type { ChildrenProps } from "../utils/types";
+import type { SnackbarContextType } from "../utils/context_types";
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
