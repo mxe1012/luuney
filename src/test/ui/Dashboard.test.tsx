@@ -806,6 +806,32 @@ describe("Dashboard", () => {
             });
         });
 
+        describe("clearing the queue", () => {
+            function clearQueue() {
+                fireEvent.click(within(document.querySelector(".UpNextList") as HTMLElement).getByRole("button", { name: "Clear" }));
+            }
+
+            it("empties the queue but keeps the list it came from", async () => {
+                await playFromFavorites("Track 1");
+
+                clearQueue();
+
+                expect(upNextTitles()).toEqual([]);
+                expect(screen.getByText("Nothing in the queue.")).toBeTruthy();
+                expect(shownRow("Track 2")).toBeTruthy();
+            });
+
+            it("lets the playing track finish without playing anything after it", async () => {
+                await playFromFavorites("Track 1");
+                const fetches = mockFetchTrackById.mock.calls.length;
+
+                clearQueue();
+                await endTrack();
+
+                expect(mockFetchTrackById).toHaveBeenCalledTimes(fetches);
+            });
+        });
+
         describe("while shuffled", () => {
             it("keeps the shuffled order and the playing track", async () => {
                 await playFromFavorites("Track 1");
