@@ -1228,6 +1228,13 @@ describe("AudioPlayer", () => {
             fireEvent.scroll(window);
         }
 
+        it("renders both players, showing only the main one before scrolling", () => {
+            const { container } = setup({ tracks: [makeTrack(1)] });
+
+            expect(container.querySelector(".AudioPlayer")?.className).toBe("GlassCard AudioPlayer");
+            expect(container.querySelector(".MiniAudioPlayer")?.className).toBe("GlassCard NoBg MiniAudioPlayer hidden");
+        });
+
         it("switches to the mini player after scrolling past the threshold", () => {
             const { container } = setup({ tracks: [makeTrack(1)] });
 
@@ -1237,6 +1244,7 @@ describe("AudioPlayer", () => {
 
             scrollTo(555);
             expect(container.querySelector(".AudioPlayer")?.className).toBe("GlassCard AudioPlayer");
+            expect(container.querySelector(".MiniAudioPlayer")?.className).toBe("GlassCard NoBg MiniAudioPlayer hidden");
         });
 
         it("removes the scroll listener on unmount", () => {
