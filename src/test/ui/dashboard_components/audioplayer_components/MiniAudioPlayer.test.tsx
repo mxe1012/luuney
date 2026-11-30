@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
-import MiniAudioPlayer from "../../../../../ui/dashboard_components/audioplayer_components/audioplayerUI_components/MiniAudioPlayer";
-import type { AudioPlayerUIProps } from "../../../../../utils/types";
-import type { AudioPlayerControlsContextType } from "../../../../../utils/context_types";
-import { makeAudioPlayerUIProps, splitControls } from "../../../../audioPlayerUIProps";
-import { makeLibrary, withLibrary } from "../../../../library";
-import { makeTrack } from "../../../../fixtures";
+import MiniAudioPlayer from "../../../../ui/dashboard_components/audioplayer_components/MiniAudioPlayer";
+import type { AudioPlayerUIProps } from "../../../../utils/types";
+import type { AudioPlayerControlsContextType } from "../../../../utils/context_types";
+import { makeAudioPlayerUIProps, splitControls } from "../../../audioPlayerUIProps";
+import { makeLibrary, withLibrary } from "../../../library";
+import { makeTrack } from "../../../fixtures";
 
 // the controls come from AudioPlayerControlsContext
 function setup(overrides: Partial<AudioPlayerUIProps & AudioPlayerControlsContextType> = {}) {
