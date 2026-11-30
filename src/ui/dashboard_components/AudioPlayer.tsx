@@ -10,6 +10,8 @@ import UpNextList from "./audioplayer_components/UpNextList";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useMediaSession } from "../../hooks/useMediaSession";
 import { usePlayerShortcuts } from "../../hooks/usePlayerShortcuts";
+import type { AudioPlayerControlsContextType } from "../../utils/context_types";
+import { AudioPlayerControlsContext } from "../../hooks/AudioPlayerControlsContext";
 
 const SCROLL_THRESHOLD = 555; 
 const SKIP_PREV_THRESHOLD = 3;
@@ -364,6 +366,19 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
         onFastForward: handleFastForward,
     });
 
+    const controls: AudioPlayerControlsContextType = {
+        onHandleSeek: handleSeek,
+        onHandleShuffle:  handleShuffle,
+        onHandleRewind:  handleRewind,
+        onHandleSkipNext: handleSkipNext,
+        onHandleSkipPrev: handleSkipPrev,
+        onHandleTogglePlay: handleTogglePlay,
+        onHandleFastForward:  handleFastForward,
+        onHandleToggleMute: handleToggleMute,
+        onHandleVolumeChange: handleVolumeChange,
+        onCycleRepeatMode: cycleRepeatMode
+    }
+
     return (
         <>
             <audio
@@ -381,33 +396,25 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
                 onVolumeChange={handleElementVolumeChange} 
                 onError={handleError}
             />
-            <AudioPlayerUI 
-                track={track}
-                duration={duration}
-                currentTime={currentTime}
-                isPlaying={isPlaying}
-                isFavorited={isFavorited}
-                isShuffle={isShuffle}
-                isScrolled={isScrolled}
-                isMuted={isMuted}
-                volume={volume}
-                repeatMode={repeatMode}
-                REPEAT_MODES={REPEAT_MODES}
-                progressTrack={progressTrack}
-                progressVolume={progressVolume}
-                onHandleSeek={handleSeek}
-                onHandleShuffle={handleShuffle}
-                onHandleRewind={handleRewind}
-                onHandleSkipNext={handleSkipNext}
-                onHandleSkipPrev={handleSkipPrev}
-                onHandleTogglePlay={handleTogglePlay}
-                onHandleFastForward={handleFastForward}
-                onHandleToggleMute={handleToggleMute}
-                onHandleVolumeChange={handleVolumeChange}
-                onCycleRepeatMode={cycleRepeatMode}
-                onAddToFavorites={onAddToFavorites}
-                onHandleUpNextVisibility={handleUpNextVisibility}
-            />
+            <AudioPlayerControlsContext value={controls}>
+                <AudioPlayerUI 
+                    track={track}
+                    duration={duration}
+                    currentTime={currentTime}
+                    isPlaying={isPlaying}
+                    isFavorited={isFavorited}
+                    isShuffle={isShuffle}
+                    isScrolled={isScrolled}
+                    isMuted={isMuted}
+                    volume={volume}
+                    repeatMode={repeatMode}
+                    REPEAT_MODES={REPEAT_MODES}
+                    progressTrack={progressTrack}
+                    progressVolume={progressVolume}
+                    onAddToFavorites={onAddToFavorites}
+                    onHandleUpNextVisibility={handleUpNextVisibility}
+                />
+            </AudioPlayerControlsContext>
             <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
             <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue}/>
         </>
