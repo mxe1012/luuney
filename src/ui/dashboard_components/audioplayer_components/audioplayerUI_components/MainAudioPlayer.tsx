@@ -6,6 +6,7 @@ import CoverImage from "../../../CoverImage";
 import AudioPlayerButton from "../AudioPlayerButton";
 import AudioPlayerModeButton from "../AudioPlayerModeButton";
 import AddToPlaylist from "../../../AddToPlaylist";
+import { useAudioPlayerControls } from "../../../../hooks/AudioPlayerControlsContext";
 
 export default function MainAudioPlayer({
     track,
@@ -21,19 +22,22 @@ export default function MainAudioPlayer({
     REPEAT_MODES,
     progressTrack,
     progressVolume,
-    onHandleSeek,
-    onHandleShuffle,
-    onHandleRewind,
-    onHandleSkipNext,
-    onHandleTogglePlay,
-    onHandleSkipPrev,
-    onHandleFastForward,
-    onHandleToggleMute,
-    onHandleVolumeChange,
-    onCycleRepeatMode,
     onAddToFavorites,
     onHandleUpNextVisibility}: AudioPlayerUIProps) {
-
+    
+    const { 
+        onHandleSeek,
+        onHandleShuffle,
+        onHandleRewind,
+        onHandleSkipNext,
+        onHandleSkipPrev,
+        onHandleTogglePlay,
+        onHandleFastForward,
+        onHandleToggleMute,
+        onHandleVolumeChange,
+        onCycleRepeatMode
+    } = useAudioPlayerControls();
+    
     const [isPlaylistMenuVisible, setIsPlaylistMenuVisible] = useState(false);
     
     const playlistWrapperRef = useRef<HTMLDivElement>(null);
