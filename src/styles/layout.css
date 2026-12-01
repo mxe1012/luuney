@@ -33,3 +33,4 @@
 .MiniSeek   { display: flex; align-items: flex-start; }
 .MenuActions { display: flex; justify-content: space-evenly; gap: 2px; }
 .ActionButtonRow {gap: 12px;}
+.DataPaneRow {gap: 6px;}
