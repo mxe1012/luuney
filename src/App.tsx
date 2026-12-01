@@ -13,11 +13,13 @@ import './styles/skeleton.css'
 import './styles/pagination.css'
 import './styles/visualizer.css'
 import './styles/upnext.css'
+import './styles/data_pane.css'
 
 import { MainPane } from './ui/Containers';
 import Dashboard from './ui/Dashboard';
 import SnackbarProvider from './hooks/SnackbarContext';
 import Footer from './ui/Footer'
+import DataPane from './ui/DataPane'
 
 export default function App() {
 
@@ -28,6 +30,7 @@ export default function App() {
 					<Dashboard />
 				</SnackbarProvider>
 			</MainPane>
+			<DataPane />
 			<Footer />
 		</>	
 	);
