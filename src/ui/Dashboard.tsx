@@ -19,12 +19,13 @@ import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
 import ExtraListPane from "./dashboard_components/ExtraListPane";
 import { isOnline, isSameEntry, toTrackObject, toTrackObjects } from "../utils/helpers";
+import { STORAGE_KEYS } from "../utils/storage";
 
 const MAX_LENGTH = 50;
 
 export default function Dashboard() {
 
-    const [track, setTrack] = useLocalStorage<TrackObject>("current_track", {
+    const [track, setTrack] = useLocalStorage<TrackObject>(STORAGE_KEYS.currentTrack, {
         track_id: -1,
         artwork: "/assets/placeholder-cover-purple.svg",
         title: "Title",
@@ -35,11 +36,11 @@ export default function Dashboard() {
 
     const [isPlaying, setIsPlaying] = useState(false);
 
-    const [recents, setRecents] = useLocalStorage<TrackObject[]>("recent_tracks", []);
+    const [recents, setRecents] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.recentTracks, []);
 
-    const [favorites, setFavorites] = useLocalStorage<TrackObject[]>("favorite_tracks", [])
+    const [favorites, setFavorites] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.favoriteTracks, [])
 
-    const [playlists, setPlaylists] = useLocalStorage<Playlist[]>("user_playlists", []);
+    const [playlists, setPlaylists] = useLocalStorage<Playlist[]>(STORAGE_KEYS.userPlaylists, []);
 
     const isCurrentTrackFavorited = favorites.some((element) => isSameEntry(element, track));
 
