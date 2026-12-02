@@ -1,3 +1,12 @@
+.PlaylistPaneController {
+    display: flex;
+    justify-content: space-evenly;
+    gap: 5px;
+    padding: 20px;
+    white-space: nowrap;
+    overflow: auto;
+}
+
 .SearchController {
     display: flex;
     justify-content: flex-start;
@@ -5,6 +14,14 @@
     padding: 20px;
     white-space: nowrap;
     overflow: hidden;
+}
+
+.PlaylistPane {
+    --slide-from: -40px;
+    animation: pane-slide-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    padding: 20px;
+    width: 340px;
+    height: 670px;
 }
 
 .SearchPane {
