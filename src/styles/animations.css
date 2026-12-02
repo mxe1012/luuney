@@ -1,0 +1,57 @@
+/* fades an element in */
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* fades an element in while it grows to full size, for list items */
+@keyframes fade-scale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* slides a pane in from the side while fading it in; each pane sets how far and from which side with --slide-from */
+@keyframes pane-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(var(--slide-from));
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* fades an element out when it gets .hidden, then hides it once the fade ends so it can't be clicked while invisible */
+.AudioPlayer,
+.MiniAudioPlayer,
+.UpNextList {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 200ms ease, visibility 0s linear 0s, transform 200ms ease;
+}
+
+.AudioPlayer.hidden,
+.MiniAudioPlayer.hidden,
+.UpNextList.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 0s linear 200ms, transform 200ms ease;
+}
+
+/* nothing animates for people who ask their system for less motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+    }
+}

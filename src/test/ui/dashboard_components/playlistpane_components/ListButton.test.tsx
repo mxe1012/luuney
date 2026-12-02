@@ -27,7 +27,7 @@ function openActionMenu() {
 }
 
 function actionMenu() {
-    return document.querySelector(".PlaylistMenu.Floating") as HTMLElement | null;
+    return document.querySelector(".PopupMenu.Floating") as HTMLElement | null;
 }
 
 function mainButton() {
@@ -163,7 +163,7 @@ describe("ListButton", () => {
             setup({ playlists: [makePlaylist("pl-1", [], "Chill")] });
             openActionMenu();
 
-            fireEvent.scroll(actionMenu()!.querySelector(".PlaylistMenuList")!);
+            fireEvent.scroll(actionMenu()!.querySelector(".PopupMenuList")!);
 
             expect(actionMenu()).not.toBeNull();
         });
@@ -211,7 +211,7 @@ describe("ListButton", () => {
             setup({ hasDeleteButton: true });
             openActionMenu();
 
-            const items = Array.from(actionMenu()!.querySelectorAll(":scope > .PlaylistMenuItem")).map((item) => item.textContent?.trim());
+            const items = Array.from(actionMenu()!.querySelectorAll(":scope > .PopupMenuItem")).map((item) => item.textContent?.trim());
             expect(items).toEqual(["Play Next", "Play Last", "Remove"]);
         });
 

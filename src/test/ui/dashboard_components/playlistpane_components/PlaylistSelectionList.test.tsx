@@ -78,7 +78,7 @@ describe("PlaylistSelectionList", () => {
         it("adds the hidden class when not visible", () => {
             const { container } = setup(PLAYLISTS, { visible: false });
 
-            expect(container.querySelector("ul")?.className).toBe("PlaylistPaneFolderList hidden");
+            expect(container.querySelector("ul")?.className).toBe("ScrollList Playlist hidden");
         });
 
         it("deletes a playlist", () => {
@@ -143,7 +143,7 @@ describe("PlaylistSelectionList", () => {
 
             fireEvent.click(screen.getByLabelText("create playlist"));
 
-            expect((document.querySelector(".PlaylistMenu.OpensDown") as HTMLElement).classList.contains("hidden")).toBe(false);
+            expect((document.querySelector(".PopupMenu.OpensDown") as HTMLElement).classList.contains("hidden")).toBe(false);
             expect((screen.getByPlaceholderText("Playlist name") as HTMLInputElement).value).toBe("");
         });
 
@@ -153,7 +153,7 @@ describe("PlaylistSelectionList", () => {
             fireEvent.click(screen.getByLabelText("create playlist"));
 
             fireEvent.change(screen.getByPlaceholderText("Playlist name"), { target: { value: "  Road Trip  " } });
-            fireEvent.click(document.querySelector(".PlaylistMenu.OpensDown button") as HTMLButtonElement);
+            fireEvent.click(document.querySelector(".PopupMenu.OpensDown button") as HTMLButtonElement);
 
             expect(onHandleCreatePlaylist).toHaveBeenCalledWith("  Road Trip  ");
         });
@@ -163,9 +163,9 @@ describe("PlaylistSelectionList", () => {
             fireEvent.click(screen.getByLabelText("create playlist"));
 
             fireEvent.change(screen.getByPlaceholderText("Playlist name"), { target: { value: "Road Trip" } });
-            fireEvent.click(document.querySelector(".PlaylistMenu.OpensDown button") as HTMLButtonElement);
+            fireEvent.click(document.querySelector(".PopupMenu.OpensDown button") as HTMLButtonElement);
 
-            expect((document.querySelector(".PlaylistMenu.OpensDown") as HTMLElement).classList.contains("hidden")).toBe(true);
+            expect((document.querySelector(".PopupMenu.OpensDown") as HTMLElement).classList.contains("hidden")).toBe(true);
         });
     });
 
@@ -176,7 +176,7 @@ describe("PlaylistSelectionList", () => {
         }
 
         function menu() {
-            return document.querySelector(".PlaylistMenu.OpensDown") as HTMLElement;
+            return document.querySelector(".PopupMenu.OpensDown") as HTMLElement;
         }
 
         function input() {

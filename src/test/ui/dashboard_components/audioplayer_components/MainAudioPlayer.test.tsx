@@ -30,7 +30,7 @@ function playerRoot(container: HTMLElement) {
 }
 
 function playlistMenu(container: HTMLElement) {
-    return container.querySelector(".PlaylistMenu") as HTMLElement;
+    return container.querySelector(".PopupMenu") as HTMLElement;
 }
 
 function snackbarText() {
@@ -214,13 +214,13 @@ describe("MainAudioPlayer", () => {
 
         it("is hidden by default and toggled by the playlist button", () => {
             const { container } = setup();
-            expect(playlistMenu(container).className).toBe("PlaylistMenu hidden");
+            expect(playlistMenu(container).className).toBe("GlassPanel PopupMenu hidden");
 
             openMenu();
-            expect(playlistMenu(container).className).toBe("PlaylistMenu");
+            expect(playlistMenu(container).className).toBe("GlassPanel PopupMenu");
 
             openMenu();
-            expect(playlistMenu(container).className).toBe("PlaylistMenu hidden");
+            expect(playlistMenu(container).className).toBe("GlassPanel PopupMenu hidden");
         });
 
         it("closes when clicking outside the menu", () => {
@@ -229,7 +229,7 @@ describe("MainAudioPlayer", () => {
 
             fireEvent.mouseDown(document.body);
 
-            expect(playlistMenu(container).className).toBe("PlaylistMenu hidden");
+            expect(playlistMenu(container).className).toBe("GlassPanel PopupMenu hidden");
         });
 
         it("stays open when clicking inside the menu", () => {
@@ -238,7 +238,7 @@ describe("MainAudioPlayer", () => {
 
             fireEvent.mouseDown(screen.getByPlaceholderText("Playlist"));
 
-            expect(playlistMenu(container).className).toBe("PlaylistMenu");
+            expect(playlistMenu(container).className).toBe("GlassPanel PopupMenu");
         });
 
         it("disables create until a non-blank name is entered", () => {

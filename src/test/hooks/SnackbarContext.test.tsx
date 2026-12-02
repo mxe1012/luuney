@@ -38,7 +38,7 @@ describe("SnackbarProvider / useSnackbar", () => {
         );
 
         expect(screen.getByText("child content")).toBeTruthy();
-        expect(getSnackbar().className).toBe("");
+        expect(getSnackbar().className).toBe("GlassPanel");
         expect(getSnackbar().textContent).toBe("");
     });
 
@@ -50,14 +50,14 @@ describe("SnackbarProvider / useSnackbar", () => {
         );
 
         fireEvent.click(screen.getByText("show"));
-        expect(getSnackbar().className).toBe("show");
+        expect(getSnackbar().className).toBe("GlassPanel show");
         expect(getSnackbar().textContent).toBe("Hello");
 
         act(() => vi.advanceTimersByTime(1999));
-        expect(getSnackbar().className).toBe("show");
+        expect(getSnackbar().className).toBe("GlassPanel show");
 
         act(() => vi.advanceTimersByTime(1));
-        expect(getSnackbar().className).toBe("");
+        expect(getSnackbar().className).toBe("GlassPanel");
     });
 
     it("respects a custom duration", () => {
@@ -69,10 +69,10 @@ describe("SnackbarProvider / useSnackbar", () => {
 
         fireEvent.click(screen.getByText("show"));
         act(() => vi.advanceTimersByTime(4999));
-        expect(getSnackbar().className).toBe("show");
+        expect(getSnackbar().className).toBe("GlassPanel show");
 
         act(() => vi.advanceTimersByTime(1));
-        expect(getSnackbar().className).toBe("");
+        expect(getSnackbar().className).toBe("GlassPanel");
     });
 
     it("keeps a persistent message visible until hideSnackbar is called", () => {
@@ -84,10 +84,10 @@ describe("SnackbarProvider / useSnackbar", () => {
 
         fireEvent.click(screen.getByText("show"));
         act(() => vi.advanceTimersByTime(60_000));
-        expect(getSnackbar().className).toBe("show");
+        expect(getSnackbar().className).toBe("GlassPanel show");
 
         fireEvent.click(screen.getByText("hide"));
-        expect(getSnackbar().className).toBe("");
+        expect(getSnackbar().className).toBe("GlassPanel");
     });
 
     it("restarts the timer when a new message replaces the current one", () => {
@@ -101,10 +101,10 @@ describe("SnackbarProvider / useSnackbar", () => {
 
         // The first timer would have fired here if it had not been cleared.
         act(() => vi.advanceTimersByTime(1000));
-        expect(getSnackbar().className).toBe("show");
+        expect(getSnackbar().className).toBe("GlassPanel show");
 
         act(() => vi.advanceTimersByTime(1000));
-        expect(getSnackbar().className).toBe("");
+        expect(getSnackbar().className).toBe("GlassPanel");
     });
 
     it("a persistent message cancels a pending auto-hide", () => {
@@ -114,7 +114,7 @@ describe("SnackbarProvider / useSnackbar", () => {
         act(() => result.current.showSnackbar("loading...", undefined, true));
         act(() => vi.advanceTimersByTime(10_000));
 
-        expect(getSnackbar().className).toBe("show");
+        expect(getSnackbar().className).toBe("GlassPanel show");
         expect(getSnackbar().textContent).toBe("loading...");
     });
 
@@ -126,7 +126,7 @@ describe("SnackbarProvider / useSnackbar", () => {
         act(() => result.current.hideSnackbar());
 
         expect(clearSpy).toHaveBeenCalled();
-        expect(getSnackbar().className).toBe("");
+        expect(getSnackbar().className).toBe("GlassPanel");
     });
 
     it("returns stable function references across renders", () => {

@@ -14,9 +14,9 @@ export default function RecentsList({list, visible, onRecentsList, onDeleteEntry
 
     return (
         <>
-            <ul className={visible ? "PlaylistPaneList" : "PlaylistPaneList hidden"}>
+            <ul className={visible ? "ScrollList" : "ScrollList hidden"}>
                 {pageItems.map((element, index) => (
-                    <li className="PlaylistPaneList" key={element.track_id}>
+                    <li className="ScrollListItem" key={element.track_id}>
                         <ListButton 
                             list={list}
                             track={element}
@@ -47,7 +47,7 @@ export default function RecentsList({list, visible, onRecentsList, onDeleteEntry
                     style={{
                         display: (visible && list.length >= 1) ? "" : "none", 
                     }}
-                    className="PlaylistPaneControllerButton" 
+                    className="PillButton" 
                     onClick={() => {showSnackbar("Recents cleared!"); onRecentsList?.([]); onClearQueue?.("recents")}}>
                         Clear
                     </button>

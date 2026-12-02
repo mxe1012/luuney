@@ -67,13 +67,13 @@ export default function MainAudioPlayer({
                     <h3 className="MutedLavenderColor CenterText">{track.handle}</h3>   
                 </div>
                 <div className="RowCenter ActionButtonRow">
-                    <div className="PlaylistMenuWrapper">
+                    <div className="PopupMenuWrapper">
                         <button className="ActionBtn" onClick={() => setIsPlaylistMenuVisible(!isPlaylistMenuVisible)} aria-label="playlist menu">
                             <img src={"/assets/audio_player_icons/plus.svg"} alt="playlist menu" />
                         </button>
                         <div
                         ref={playlistWrapperRef} 
-                        className={isPlaylistMenuVisible ? "PlaylistMenu" : "PlaylistMenu hidden"}>
+                        className={isPlaylistMenuVisible ? "GlassPanel PopupMenu" : "GlassPanel PopupMenu hidden"}>
                             <AddToPlaylist track={track} />
                         </div>
                     </div>

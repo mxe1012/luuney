@@ -14,9 +14,9 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
 
     return (
         <>
-            <ul className={visible ? "PlaylistPaneList" : "PlaylistPaneList hidden"}>
+            <ul className={visible ? "ScrollList" : "ScrollList hidden"}>
                 {pageItems.map((element, index) => (
-                    <li className="PlaylistPaneList" key={element.track_id}>
+                    <li className="ScrollListItem" key={element.track_id}>
                         <ListButton 
                             list={list}
                             track={element}
@@ -47,7 +47,7 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
                     style={{
                         display: (visible && list.length >= 1) ? "" : "none", 
                     }}
-                    className="PlaylistPaneControllerButton" 
+                    className="PillButton" 
                     onClick={() => {showSnackbar("Favorites cleared!"); onFavoritesList?.([]); onClearQueue?.("favorites")}}>
                         Clear
                     </button>

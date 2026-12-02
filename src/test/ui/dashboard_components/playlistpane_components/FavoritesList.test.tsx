@@ -35,7 +35,7 @@ describe("FavoritesList", () => {
     it("adds the hidden class when not visible", () => {
         const { container } = setup({ visible: false });
 
-        expect(container.querySelector("ul")?.className).toBe("PlaylistPaneList hidden");
+        expect(container.querySelector("ul")?.className).toBe("ScrollList hidden");
     });
 
     it("rows have a more actions menu with a remove option but no favorite button", () => {

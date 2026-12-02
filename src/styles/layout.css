@@ -8,6 +8,7 @@
 /* text */
 .NoMargin { margin: 0; padding: 0; }
 .CenterText { text-align: center; }
+.Ellipsis { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* one line that ends with "..." when it doesn't fit */
 
 /* rows */
 .RowStart   { display: flex; justify-content: flex-start; }
@@ -33,6 +34,8 @@
 .MiniSeek   { display: flex; align-items: flex-start; }
 .MenuActions { display: flex; justify-content: space-evenly; gap: 2px; }
 .ActionButtonRow { gap: 12px; }
-.DataPane { display: flex; padding: 10px; margin: 20px; }
+.DataPane { animation-name: fade; animation-duration: 1s; display: flex; padding: 10px; margin: 20px; }
 .DataPaneRow { gap: 12px; }
 .DataPaneColumn { gap: 6px; align-content: start; }
+.MusicDashboard { display: flex; justify-content: center; gap: 30px; margin-top: 20px; }
+.Visualizer { animation-name: fade; animation-duration: 1s; margin-top: 16px; padding: 20px; min-width: 295px; max-width: 295px; }

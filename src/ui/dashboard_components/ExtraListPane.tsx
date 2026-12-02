@@ -36,7 +36,7 @@ export default function ExtraListPane({list, heading, isLoaded}: ExtraListPanePr
                         <ul className="ExtraListItems">
                             {pageItems.map((element, index) => (
                                 <li className="ExtraListItems" key={element.track_id}>
-                                    <button className="ExtraListPaneButton" 
+                                    <button className="CardButton ExtraListPaneButton" 
                                         onClick={() => {
                                             onHandleFetch(element.track_id)
                                             onIsPlaying(false)

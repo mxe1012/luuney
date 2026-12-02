@@ -14,13 +14,13 @@ export default function AddToPlaylist({track}: AddToPlaylistProps) {
     return (
         <>
             <div className="MenuActions">
-                <input className="PlaylistMenuInput" value={playlistName} placeholder="Playlist" 
+                <input className="PopupMenuInput" value={playlistName} placeholder="Playlist" 
                     onChange={(e) => {
                         setPlaylistName(e.target.value)
                     }} 
                     onClick={(e) => e.stopPropagation()} 
                 />
-                <button className="PlaylistMenuAddItemBtn" 
+                <button className="PopupMenuAddItemBtn" 
                     disabled={playlistName.trim().length === 0}
                     onClick={() => { 
                         onHandleCreatePlaylist(playlistName, track);
@@ -30,10 +30,10 @@ export default function AddToPlaylist({track}: AddToPlaylistProps) {
                 </button>
             </div>
             <div>
-                <ul className="PlaylistMenuList">
+                <ul className="PopupMenuList">
                 {playlists.map((element) => (
                     <li key={element.id}> 
-                        <button className="PlaylistMenuItem" onClick={() => {
+                        <button className="PopupMenuItem" onClick={() => {
                             onHandleAddToPlaylist(element.id, track);
                             showSnackbar("Track added to " + element.name + "!")
                         }}>

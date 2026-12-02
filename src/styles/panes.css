@@ -1,0 +1,70 @@
+.Controller {
+    display: flex;
+    gap: 5px;
+    padding: 20px;
+    white-space: nowrap;
+}
+
+.Controller.PlaylistPane {
+    justify-content: space-evenly;
+    overflow: auto;
+}
+
+.Controller.SearchPane {
+    justify-content: flex-start;
+    overflow: hidden;
+}
+
+.Pane {
+    animation: pane-slide-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    padding: 20px;
+    width: 340px;
+    height: 670px;
+}
+
+.Pane.SlideRight {
+    --slide-from: -40px;
+}
+
+.Pane.SlideLeft {
+    --slide-from: 40px;
+}
+
+.SearchInput {
+    padding: 10px 20px 10px 48px; 
+    color: #DCCCF7;
+    background-color: rgba(167, 139, 250, 0.15);
+    background-image: url("/assets/search.svg");
+    background-repeat: no-repeat;
+    background-position: left 16px center;  
+    background-size: 20px;  
+    border: 1px solid rgba(220, 204, 247, 0.3);
+    border-radius: 50px;
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.SearchInput:hover {
+    background-color: rgba(167, 139, 250, 0.25);
+    border-color: rgba(220, 204, 247, 0.5);
+    box-shadow:
+        0 0 8px rgba(167, 139, 250, 0.6),
+        0 0 32px rgba(167, 139, 250, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.SearchInput:focus {
+    background-color: rgba(167, 139, 250, 0.25);
+    border-color: rgba(220, 204, 247, 0.5);
+    box-shadow:
+        0 0 4px rgba(167, 139, 250, 0.6),
+        0 0 24px rgba(167, 139, 250, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    outline: none;
+}
+
+.SearchInput:focus-visible {
+    outline: 2px solid #DCCCF7;
+    outline-offset: 3px;
+}

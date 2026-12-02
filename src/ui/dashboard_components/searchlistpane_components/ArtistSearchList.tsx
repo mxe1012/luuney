@@ -9,12 +9,12 @@ export default function ArtistSearchList({list, onHandleFetchTracksByUserId, onS
 
     return (
         <>
-            <ul className="SearchList" style={{
+            <ul className="ScrollList" style={{
                 display: list.length === 0 ? "none" : "",
             }}>
                 {pageItems.map((element) => (
-                    <li className="SearchList" key={element.user_id}>
-                        <button className="PlaylistButton" 
+                    <li className="ScrollListItem" key={element.user_id}>
+                        <button className="CardButton" 
                             onClick={() => {
                             onHandleFetchTracksByUserId(element.user_id);
                             onSetArtistList([]);
