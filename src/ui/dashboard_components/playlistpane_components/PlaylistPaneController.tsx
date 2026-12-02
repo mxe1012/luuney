@@ -4,7 +4,7 @@ export default function PlaylistPaneController({isRecentsVisible, isFavoritesVis
 
     return (
         <>
-            <div className="PlaylistPaneController">
+            <div className="Controller PlaylistPane">
                 <button className={isRecentsVisible ? "PillButton is-selected" : "PillButton"} 
                 onClick={() => {
                     onSetIsRecentsVisible(true);

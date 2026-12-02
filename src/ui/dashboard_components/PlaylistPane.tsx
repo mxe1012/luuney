@@ -22,7 +22,7 @@ export default function PlaylistPane({recents, favorites, playlist, onFavoritesL
     const [isSelectedPlaylist, setIsSelectedPlaylist] = useState(false);
 
     return (
-        <div className="GlassCard PlaylistPane">
+        <div className="GlassCard Pane SlideRight">
             <PlaylistPaneController
                 isRecentsVisible={isRecentsVisible}
                 isFavoritesVisible={isFavoritesVisible}

@@ -1,35 +1,33 @@
-.PlaylistPaneController {
+.Controller {
     display: flex;
-    justify-content: space-evenly;
     gap: 5px;
     padding: 20px;
     white-space: nowrap;
+}
+
+.Controller.PlaylistPane {
+    justify-content: space-evenly;
     overflow: auto;
 }
 
-.SearchController {
-    display: flex;
+.Controller.SearchPane {
     justify-content: flex-start;
-    gap: 5px;
-    padding: 20px;
-    white-space: nowrap;
     overflow: hidden;
 }
 
-.PlaylistPane {
-    --slide-from: -40px;
+.Pane {
     animation: pane-slide-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     padding: 20px;
     width: 340px;
     height: 670px;
 }
 
-.SearchPane {
+.Pane.SlideRight {
+    --slide-from: -40px;
+}
+
+.Pane.SlideLeft {
     --slide-from: 40px;
-    animation: pane-slide-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    padding: 20px;
-    width: 340px;
-    height: 670px;
 }
 
 .SearchInput {

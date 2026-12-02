@@ -4,7 +4,7 @@ export default function SearchController({searchType, searchTypes, searchTrack, 
 
     return (
         <>
-            <div className="SearchController">
+            <div className="Controller SearchPane">
                 <input 
                     className="SearchInput"
                     size={12}

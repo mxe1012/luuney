@@ -177,7 +177,7 @@ export default function SearchListPane() {
 
     return (
         <>
-            <div className="GlassCard SearchPane">
+            <div className="GlassCard Pane SlideLeft">
                 <SearchController 
                     searchType={searchType}
                     searchTypes={searchTypes}
