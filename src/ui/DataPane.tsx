@@ -13,18 +13,39 @@ export default function DataPane() {
         location.reload();
     }
 
+    function getQueueSource(): string | null {
+        try {
+            return JSON.parse(localStorage.getItem("queue_source") ?? "null");
+        }
+        catch {
+            return null;
+        }
+    }
+
+    function removeQueue() {
+        localStorage.removeItem("track_queue");
+        localStorage.removeItem("shuffle_track_queue");
+        localStorage.removeItem("queue_source");
+    }
+
+    // a queue started from a cleared list is cleared with it, like the list's own clear button does
     function handleClearRecents() {
-        localStorage.removeItem("recent_tracks")
+        localStorage.removeItem("recent_tracks");
+        if (getQueueSource() === "recents") removeQueue();
         location.reload();
     }
 
     function handleClearFavorites() {
-        localStorage.removeItem("favorite_tracks")
+        localStorage.removeItem("favorite_tracks");
+        if (getQueueSource() === "favorites") removeQueue();
         location.reload();
     }
 
     function handleClearPlaylists() {
-        localStorage.removeItem("user_playlists")
+        localStorage.removeItem("user_playlists");
+        // any source other than recents or favorites is a playlist id
+        const source = getQueueSource();
+        if (source !== null && source !== "recents" && source !== "favorites") removeQueue();
         location.reload();
     }
 
@@ -36,9 +57,7 @@ export default function DataPane() {
     }
 
     function handleClearQueueData() {
-        localStorage.removeItem("track_queue");
-        localStorage.removeItem("shuffle_track_queue");
-        localStorage.removeItem("queue_source");
+        removeQueue();
         location.reload();
     }
 
