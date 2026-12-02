@@ -13,7 +13,7 @@
     font-family: "Inter", sans-serif;
     font-size: 0.95rem;
     text-align: center;
-    color: #F3D9C7;
+    color: rgb(var(--cream));
 
     opacity: 0;
     visibility: hidden;

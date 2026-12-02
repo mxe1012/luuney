@@ -45,21 +45,29 @@ time {
 }
 
 :root {
-  --scroll-track: rgba(36, 22, 55, 0.35);
-  --scroll-thumb: rgba(167, 139, 250, 0.65);
-  --scroll-thumb-hover: rgba(220, 204, 247, 0.85);
-  --scroll-thumb-active: #F3D9C7;
+  /* the palette, stored as red, green, blue so each color works solid, rgb(var(--cream)),
+     or see-through, rgba(var(--cream), 0.5) */
+  --cream: 243, 217, 199;
+  --lavender: 220, 204, 247;
+  --violet: 167, 139, 250;
+  --plum: 36, 22, 55;
+  --shadow: 10, 5, 20;
+
+  --scroll-track: rgba(var(--plum), 0.35);
+  --scroll-thumb: rgba(var(--violet), 0.65);
+  --scroll-thumb-hover: rgba(var(--lavender), 0.85);
+  --scroll-thumb-active: rgb(var(--cream));
 }
 
 .GlassCard {
     border-radius: 24px;
-    border: 1px solid rgba(220, 204, 247, 0.18);
+    border: 1px solid rgba(var(--lavender), 0.18);
     background:
-        radial-gradient(circle at 20% 0%, rgba(167, 139, 250, 0.18), transparent 55%), rgba(36, 22, 55, 0.5);
+        radial-gradient(circle at 20% 0%, rgba(var(--violet), 0.18), transparent 55%), rgba(var(--plum), 0.5);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
     box-shadow:
-        0 8px 32px rgba(10, 5, 20, 0.45), 0 0 24px rgba(167, 139, 250, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 8px 32px rgba(var(--shadow), 0.45), 0 0 24px rgba(var(--violet), 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* modifier: a glass card with only the blur, no tinted background */
@@ -69,8 +77,8 @@ time {
 
 /* a smaller floating glass surface, for menus and the snackbar */
 .GlassPanel {
-    background: rgba(36, 22, 55, 0.55);
-    border: 1px solid rgba(220, 204, 247, 0.25);
+    background: rgba(var(--plum), 0.55);
+    border: 1px solid rgba(var(--lavender), 0.25);
     border-radius: 16px;
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     backdrop-filter: blur(16px) saturate(140%);
