@@ -1,4 +1,11 @@
+import { useRef } from "react";
+import { useSnackbar } from "../hooks/SnackbarContext";
+
 export default function DataPane() {
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const { showSnackbar } = useSnackbar();
 
     function handleClearAllData() {
         if (!window.confirm("Clear all data? Your favorites, recents and playlists will be lost.")) return;
@@ -20,20 +27,69 @@ export default function DataPane() {
         location.reload();
     }
 
+    // every key is saved as the string localStorage holds, so an import puts back exactly what was exported
+    function handleExportData() {
+        const data = Object.fromEntries(Object.keys(localStorage).map(key => [key, localStorage.getItem(key)]));
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "luuney-data.json";
+        link.click();
+        URL.revokeObjectURL(url);
+
+        showSnackbar("Data exported!");
+    }
+
+    async function handleImportData(file?: File) {
+        if (!file) return;
+
+        try {
+            const data = JSON.parse(await file.text());
+            const isValid = typeof data === "object" && data !== null && !Array.isArray(data)
+                && Object.values(data).every(value => typeof value === "string");
+
+            if (!isValid) throw new Error("Not a Luuney export");
+            if (!window.confirm("Import this file? Your current data will be replaced.")) return;
+
+            localStorage.clear();
+            Object.entries<string>(data).forEach(([key, value]) => localStorage.setItem(key, value));
+            location.reload();
+        }
+        catch (e) {
+            console.error(e);
+            showSnackbar("That file isn't a valid Luuney export.");
+        }
+    }
+
     return (
         <>
             <div className="RowCenter">
                 <div className="GlassCard DataPane">
                     <div className="RowCenter DataPaneRow">
-                        <button className="PlaylistPaneControllerButton" onClick={handleClearAllData}>
-                            Clear All Data
-                        </button>
-                        <button className="PlaylistPaneControllerButton" onClick={handleClearCurrentTrackData}>
-                            Clear Current Track Data
-                        </button>
-                        <button className="PlaylistPaneControllerButton" onClick={handleClearQueueData}>
-                            Clear Queue Data
-                        </button>
+                        <div className="ColumnCenter DataPaneColumn">
+                            <button className="PlaylistPaneControllerButton" onClick={handleClearAllData}>
+                                Clear All Data
+                            </button>
+                            <button className="PlaylistPaneControllerButton" onClick={handleClearCurrentTrackData}>
+                                Clear Current Track Data
+                            </button>
+                            <button className="PlaylistPaneControllerButton" onClick={handleClearQueueData}>
+                                Clear Queue Data
+                            </button>
+                        </div>
+                        <div className="ColumnCenter DataPaneColumn">
+                            <button className="PlaylistPaneControllerButton" onClick={handleExportData}>
+                                Export Data
+                            </button>
+                            <button className="PlaylistPaneControllerButton" onClick={() => fileInputRef.current?.click()}>
+                                Import Data
+                            </button>
+                            <input ref={fileInputRef} type="file" accept="application/json,.json" hidden
+                                onChange={(e) => { handleImportData(e.target.files?.[0]); e.target.value = ""; }}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>
