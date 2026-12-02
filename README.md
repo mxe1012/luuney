@@ -27,9 +27,10 @@ Music is streamed from [Audius](https://audius.co), a free and open music platfo
 - **Recents**: the last 50 tracks you played, newest first.
 - **Custom playlists**: create playlists from the Playlists tab or from the player, add tracks to them from the player or a track's "⋯" menu, rename them, and remove tracks or whole playlists.
 - **Picks up where you left off**: the current track, playback position, queue, volume, shuffle, and repeat mode are restored when you reopen Luuney.
+- **Data management**: export your data to a file and import it back later or in another browser, or clear the current track, the queue, or everything.
 - **Offline notice**: Luuney lets you know when you lose your connection.
 
-Your favorites, recents, playlists, queue, and player settings are saved in your browser's `localStorage`. They stay on your device, aren't synced between browsers, and are lost if you clear the site's data.
+Your favorites, recents, playlists, queue, and player settings are saved in your browser's `localStorage`. They stay on your device, aren't synced between browsers, and are lost if you clear the site's data. Use **Export Data** to back them up or move them to another browser.
 
 ## Tech Stack
 
@@ -125,7 +126,7 @@ Every push to `main` and every pull request runs the [CI workflow](.github/workf
 ```
 src/
 ├── index.tsx              # entry point
-├── App.tsx                # app shell: dashboard, snackbar provider, footer
+├── App.tsx                # app shell: dashboard, data pane, snackbar provider, footer
 ├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, useQueue, SnackbarContext, LibraryContext, AudioPlayerControlsContext
 ├── utils/
 │   ├── data.ts            # Audius API requests
@@ -142,6 +143,7 @@ src/
 │   │   ├── SearchListPane.tsx         # track and artist search
 │   │   ├── searchlistpane_components/
 │   │   └── ExtraListPane.tsx          # trending and latest lists
+│   ├── DataPane.tsx       # clear, export, and import saved data
 │   └── skeletons/         # loading placeholders
 ├── styles/                # CSS, one file per area
 └── test/                  # tests, mirroring the folders above
