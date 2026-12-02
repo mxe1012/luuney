@@ -77,10 +77,10 @@ export default function DataPane() {
                 <div className="GlassCard DataPane">
                     <div className="RowCenter DataPaneRow">
                         <div className="ColumnCenter DataPaneColumn">
-                            <button className="PlaylistPaneControllerButton" onClick={handleExportData}>
+                            <button className="PillButton" onClick={handleExportData}>
                                 Export Data
                             </button>
-                            <button className="PlaylistPaneControllerButton" onClick={() => fileInputRef.current?.click()}>
+                            <button className="PillButton" onClick={() => fileInputRef.current?.click()}>
                                 Import Data
                             </button>
                             <input ref={fileInputRef} type="file" accept="application/json,.json" hidden
@@ -88,24 +88,24 @@ export default function DataPane() {
                             />
                         </div>
                         <div className="ColumnCenter DataPaneColumn">
-                            <button className="PlaylistPaneControllerButton" onClick={handleClearAllData}>
+                            <button className="PillButton" onClick={handleClearAllData}>
                                 Clear All Data
                             </button>
-                            <button className="PlaylistPaneControllerButton" onClick={handleClearCurrentTrackData}>
+                            <button className="PillButton" onClick={handleClearCurrentTrackData}>
                                 Clear Current Track Data
                             </button>
-                            <button className="PlaylistPaneControllerButton" onClick={handleClearQueueData}>
+                            <button className="PillButton" onClick={handleClearQueueData}>
                                 Clear Queue Data
                             </button>
                         </div>
                         <div className="ColumnCenter DataPaneColumn">
-                            <button className="PlaylistPaneControllerButton" onClick={handleClearRecents}>
+                            <button className="PillButton" onClick={handleClearRecents}>
                                 Clear Recents
                             </button>
-                            <button className="PlaylistPaneControllerButton" onClick={handleClearFavorites}>
+                            <button className="PillButton" onClick={handleClearFavorites}>
                                 Clear Favorites
                             </button>
-                            <button className="PlaylistPaneControllerButton" onClick={handleClearPlaylists}>
+                            <button className="PillButton" onClick={handleClearPlaylists}>
                                 Clear Playlists
                             </button>
                         </div>

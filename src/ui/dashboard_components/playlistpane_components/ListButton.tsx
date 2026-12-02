@@ -88,7 +88,7 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
         <>
             <div className="ListRow">
                 <div className="ListMain">
-                    <button className="PlaylistButton" onClick={() => {
+                    <button className="CardButton" onClick={() => {
                         onHandleFetch(track.track_id);
                         onIsPlaying(false);
                         onSetCurrentTrackIndex(index);

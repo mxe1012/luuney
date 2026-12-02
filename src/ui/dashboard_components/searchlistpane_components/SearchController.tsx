@@ -12,7 +12,7 @@ export default function SearchController({searchType, searchTypes, searchTrack, 
                     placeholder={searchType === "tracks" ? "Search Tracks..." : "Search Artists..."}
                     onChange={searchType === "tracks" ? onHandleSearchTracks : onHandleSearchArtists}>
                 </input>
-                <select value={searchType} className="PlaylistPaneControllerButton" onChange={onHandleSearchType}>
+                <select value={searchType} className="PillButton" onChange={onHandleSearchType}>
                     <option value={searchTypes[0]}>Tracks</option>
                     <option value={searchTypes[1]}>Artists</option>
                 </select>

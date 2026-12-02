@@ -5,7 +5,7 @@ export default function PlaylistPaneController({isRecentsVisible, isFavoritesVis
     return (
         <>
             <div className="PlaylistPaneController">
-                <button className={isRecentsVisible ? "PlaylistPaneControllerButton is-selected" : "PlaylistPaneControllerButton"} 
+                <button className={isRecentsVisible ? "PillButton is-selected" : "PillButton"} 
                 onClick={() => {
                     onSetIsRecentsVisible(true);
                     onSetIsFavoritesVisible(false);
@@ -14,7 +14,7 @@ export default function PlaylistPaneController({isRecentsVisible, isFavoritesVis
                 }}>
                     Recents
                 </button>
-                <button className={isFavoritesVisible ? "PlaylistPaneControllerButton is-selected" : "PlaylistPaneControllerButton"}  
+                <button className={isFavoritesVisible ? "PillButton is-selected" : "PillButton"}  
                 onClick={() => {
                     onSetIsRecentsVisible(false);
                     onSetIsFavoritesVisible(true);
@@ -23,7 +23,7 @@ export default function PlaylistPaneController({isRecentsVisible, isFavoritesVis
                 }}>
                     Favorites
                 </button>
-                <button className={isPlaylistSelectionVisible ? "PlaylistPaneControllerButton is-selected" : "PlaylistPaneControllerButton"} 
+                <button className={isPlaylistSelectionVisible ? "PillButton is-selected" : "PillButton"} 
                 onClick={() => {
                     onSetIsRecentsVisible(false);
                     onSetIsFavoritesVisible(false);

@@ -47,7 +47,7 @@ export default function RecentsList({list, visible, onRecentsList, onDeleteEntry
                     style={{
                         display: (visible && list.length >= 1) ? "" : "none", 
                     }}
-                    className="PlaylistPaneControllerButton" 
+                    className="PillButton" 
                     onClick={() => {showSnackbar("Recents cleared!"); onRecentsList?.([]); onClearQueue?.("recents")}}>
                         Clear
                     </button>

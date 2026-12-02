@@ -54,7 +54,8 @@
     box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
 }
 
-.PlaylistMenuAddItemBtn {
+.PlaylistMenuAddItemBtn,
+.PlaylistMenuItem {
     padding: 8px 12px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -62,12 +63,12 @@
     color: #F3D9C7;
     overflow: hidden;
     font: inherit;
-    /* text-align: left; */
     cursor: pointer;
     transition: background 120ms ease, border-color 120ms ease;
 }
 
-.PlaylistMenuAddItemBtn:hover {
+.PlaylistMenuAddItemBtn:hover,
+.PlaylistMenuItem:hover {
     background: rgba(167, 139, 250, 0.3);
     border-color: rgba(220, 204, 247, 0.3);
     box-shadow:
@@ -76,10 +77,18 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.PlaylistMenuAddItemBtn:disabled {
+.PlaylistMenuAddItemBtn:disabled,
+.PlaylistMenuItem:disabled {
     background: rgba(255, 255, 255, 0.08);
     color: #8d8b8b;
     cursor: not-allowed;
+}
+
+.PlaylistMenuItem {
+    width: 100%;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    text-align: left;
 }
 
 .PlaylistMenuList {
@@ -92,37 +101,6 @@
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(220, 204, 247, 0.35) transparent;
-}
-
-.PlaylistMenuItem {
-    padding: 8px 12px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.08);
-    color: #F3D9C7;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background 120ms ease, border-color 120ms ease;
-}
-
-.PlaylistMenuItem:hover {
-    background: rgba(167, 139, 250, 0.3);
-    border-color: rgba(220, 204, 247, 0.3);
-    box-shadow:
-        0 6px 20px rgba(10, 5, 20, 0.35),
-        0 0 18px rgba(167, 139, 250, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-}
-
-.PlaylistMenuItem:disabled {
-    background: rgba(255, 255, 255, 0.08);
-    color: #8d8b8b;
-    cursor: not-allowed;
 }
 
 /* the rename menu sits at the top of the playlist pane, so it opens downward, below its icon */

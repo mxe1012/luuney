@@ -14,7 +14,7 @@ export default function ArtistSearchList({list, onHandleFetchTracksByUserId, onS
             }}>
                 {pageItems.map((element) => (
                     <li className="SearchList" key={element.user_id}>
-                        <button className="PlaylistButton" 
+                        <button className="CardButton" 
                             onClick={() => {
                             onHandleFetchTracksByUserId(element.user_id);
                             onSetArtistList([]);

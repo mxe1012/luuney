@@ -59,7 +59,7 @@ export default function UpNextList({queue, isUpNextVisible, onRemoveFromQueue, o
                                 />
                             </div>
                             <div>
-                                <button className="PlaylistPaneControllerButton" onClick={() => {showSnackbar("Queue cleared!"); onClearQueue()}}>
+                                <button className="PillButton" onClick={() => {showSnackbar("Queue cleared!"); onClearQueue()}}>
                                     Clear
                                 </button>
                             </div>
