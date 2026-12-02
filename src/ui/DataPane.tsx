@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useSnackbar } from "../hooks/SnackbarContext";
+import { clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../utils/storage";
 
 export default function DataPane() {
 
@@ -13,61 +14,36 @@ export default function DataPane() {
         location.reload();
     }
 
-    function getQueueSource(): string | null {
-        try {
-            return JSON.parse(localStorage.getItem("queue_source") ?? "null");
-        }
-        catch {
-            return null;
-        }
-    }
-
-    function removeQueue() {
-        localStorage.removeItem("track_queue");
-        localStorage.removeItem("shuffle_track_queue");
-        localStorage.removeItem("queue_source");
-    }
-
-    // a queue started from a cleared list is cleared with it, like the list's own clear button does
     function handleClearRecents() {
         if (!window.confirm("Clear recents? Your recents will be lost unless you export your data.")) return;
-        localStorage.removeItem("recent_tracks");
-        if (getQueueSource() === "recents") removeQueue();
+        clearRecents();
         location.reload();
     }
 
     function handleClearFavorites() {
         if (!window.confirm("Clear favorites? Your favorites will be lost unless you export your data.")) return;
-        localStorage.removeItem("favorite_tracks");
-        if (getQueueSource() === "favorites") removeQueue();
+        clearFavorites();
         location.reload();
     }
 
     function handleClearPlaylists() {
         if (!window.confirm("Clear playlists? Your playlists will be lost unless you export your data.")) return;
-        localStorage.removeItem("user_playlists");
-        // any source other than recents or favorites is a playlist id
-        const source = getQueueSource();
-        if (source !== null && source !== "recents" && source !== "favorites") removeQueue();
+        clearPlaylists();
         location.reload();
     }
 
     function handleClearCurrentTrackData() {
-        localStorage.removeItem("current_track");
-        localStorage.removeItem("current_track_index");
-        localStorage.removeItem("current_track_time");
+        clearCurrentTrack();
         location.reload();
     }
 
     function handleClearQueueData() {
-        removeQueue();
+        clearQueue();
         location.reload();
     }
 
-    // every key is saved as the string localStorage holds, so an import puts back exactly what was exported
     function handleExportData() {
-        const data = Object.fromEntries(Object.keys(localStorage).map(key => [key, localStorage.getItem(key)]));
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const blob = new Blob([exportData()], { type: "application/json" });
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement("a");
@@ -83,15 +59,10 @@ export default function DataPane() {
         if (!file) return;
 
         try {
-            const data = JSON.parse(await file.text());
-            const isValid = typeof data === "object" && data !== null && !Array.isArray(data)
-                && Object.values(data).every(value => typeof value === "string");
-
-            if (!isValid) throw new Error("Not a Luuney export");
+            const data = parseImport(await file.text());
             if (!window.confirm("Import this file? Your current data will be replaced.")) return;
 
-            localStorage.clear();
-            Object.entries<string>(data).forEach(([key, value]) => localStorage.setItem(key, value));
+            importData(data);
             location.reload();
         }
         catch (e) {
