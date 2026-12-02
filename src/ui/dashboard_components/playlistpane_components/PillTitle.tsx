@@ -29,20 +29,20 @@ export default function PillTitle({heading, actionIcon, actionLabel, initialValu
 
     return (
         <form onSubmit={handleSubmit}>
-            <div ref={wrapperRef} className="PlaylistMenuWrapper PlaylistTitleCard">
+            <div ref={wrapperRef} className="PopupMenuWrapper PlaylistTitleCard">
                 <h2 className="CreamColor CenterText NoMargin Ellipsis">{heading}</h2>
                 <button type="button" className="ListActionBtn"
                     onClick={() => {setIsMenuVisible(!isMenuVisible); setValue(initialValue)}}
                     aria-label={actionLabel}>
                     <MiniIcon src={actionIcon} size={16} />
                 </button>
-                <div className={isMenuVisible ? "GlassPanel PlaylistMenu OpensDown" : "GlassPanel PlaylistMenu OpensDown hidden"}>
+                <div className={isMenuVisible ? "GlassPanel PopupMenu OpensDown" : "GlassPanel PopupMenu OpensDown hidden"}>
                     <div className="MenuActions">
-                        <input className="PlaylistMenuInput" value={value} placeholder="Playlist name"
+                        <input className="PopupMenuInput" value={value} placeholder="Playlist name"
                             onChange={(e) => setValue(e.target.value)}
                             onKeyDown={(e) => { if (e.key === "Escape") setIsMenuVisible(false); }}
                         />
-                        <button type="submit" className="PlaylistMenuAddItemBtn"
+                        <button type="submit" className="PopupMenuAddItemBtn"
                             disabled={value.trim().length === 0}>
                                 <MiniIcon src="/assets/check.svg" size={12} />
                         </button>

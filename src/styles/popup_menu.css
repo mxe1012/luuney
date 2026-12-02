@@ -1,13 +1,13 @@
-@keyframes playlistMenuIn {
+@keyframes popupMenuIn {
     from { opacity: 0; transform: translateX(-50%) translateY(6px) scale(0.97); }
     to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 }
 
-.PlaylistMenuWrapper {
+.PopupMenuWrapper {
     position: relative; /* anchor for the absolute menu */
 }
 
-.PlaylistMenu {
+.PopupMenu {
     position: absolute;
     bottom: calc(100% + 10px); /* opens upward, above the icon */
     left: 50%;
@@ -18,15 +18,15 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    animation: playlistMenuIn 160ms ease-out;
+    animation: popupMenuIn 160ms ease-out;
 }
 
-.PlaylistMenu.hidden {
+.PopupMenu.hidden {
     display: none;
     visibility: hidden;
 }
 
-.PlaylistMenuInput {
+.PopupMenuInput {
     width: 100%;
     box-sizing: border-box;
     padding: 8px 12px;
@@ -38,17 +38,17 @@
     outline: none;
 }
 
-.PlaylistMenuInput::placeholder {
+.PopupMenuInput::placeholder {
     color: rgba(220, 204, 247, 0.55);
 }
 
-.PlaylistMenuInput:focus {
+.PopupMenuInput:focus {
     border-color: #A78BFA;
     box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
 }
 
-.PlaylistMenuAddItemBtn,
-.PlaylistMenuItem {
+.PopupMenuAddItemBtn,
+.PopupMenuItem {
     padding: 8px 12px;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -60,8 +60,8 @@
     transition: background 120ms ease, border-color 120ms ease;
 }
 
-.PlaylistMenuAddItemBtn:hover,
-.PlaylistMenuItem:hover {
+.PopupMenuAddItemBtn:hover,
+.PopupMenuItem:hover {
     background: rgba(167, 139, 250, 0.3);
     border-color: rgba(220, 204, 247, 0.3);
     box-shadow:
@@ -70,21 +70,21 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.PlaylistMenuAddItemBtn:disabled,
-.PlaylistMenuItem:disabled {
+.PopupMenuAddItemBtn:disabled,
+.PopupMenuItem:disabled {
     background: rgba(255, 255, 255, 0.08);
     color: #8d8b8b;
     cursor: not-allowed;
 }
 
-.PlaylistMenuItem {
+.PopupMenuItem {
     width: 100%;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     text-align: left;
 }
 
-.PlaylistMenuList {
+.PopupMenuList {
     margin: 0;
     padding: 0;
     display: flex;
@@ -97,7 +97,7 @@
 }
 
 /* the rename menu sits at the top of the playlist pane, so it opens downward, below its icon */
-.PlaylistMenu.OpensDown {
+.PopupMenu.OpensDown {
     bottom: auto;
     top: calc(100% + 10px);
 }
@@ -108,7 +108,7 @@
 }
 
 /* the list item menu is placed against the window next to its button, so it is not clipped by the scrolling list */
-.PlaylistMenu.Floating {
+.PopupMenu.Floating {
     position: fixed;
     bottom: auto;
     left: auto;

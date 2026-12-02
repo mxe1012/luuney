@@ -318,7 +318,7 @@ describe("Dashboard", () => {
 
             fireEvent.click(playlistPane().getByLabelText("rename playlist"));
             fireEvent.change(playlistPane().getByPlaceholderText("Playlist name"), { target: { value: "  Late Night  " } });
-            fireEvent.click(document.querySelector(".PlaylistMenu.OpensDown button") as HTMLButtonElement);
+            fireEvent.click(document.querySelector(".PopupMenu.OpensDown button") as HTMLButtonElement);
 
             expect(stored<Playlist[]>("user_playlists").map((p) => p.name)).toEqual(["Late Night"]);
             expect(playlistPane().getByRole("heading", { level: 2 }).textContent).toBe("Late Night");
@@ -406,7 +406,7 @@ describe("Dashboard", () => {
 
             const row = playlistPane().getByText("Track 2").closest(".ListRow") as HTMLElement;
             fireEvent.click(within(row).getByLabelText("More actions for Track 2"));
-            fireEvent.click(within(document.querySelector(".PlaylistMenu.Floating") as HTMLElement).getByText("Chill"));
+            fireEvent.click(within(document.querySelector(".PopupMenu.Floating") as HTMLElement).getByText("Chill"));
 
             expect(stored<Playlist[]>("user_playlists")[0].tracks.map((t) => t.track_id)).toEqual([2]);
             expect(snackbarText()).toBe("Track added to Chill!");

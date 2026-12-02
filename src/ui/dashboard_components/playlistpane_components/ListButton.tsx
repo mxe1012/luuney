@@ -128,18 +128,18 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
             </div>
             {/* rendered outside the list, so the list's scrolling and fade do not clip it */}
             {isActionMenuVisible && createPortal(
-                <div ref={actionMenuRef} className="GlassPanel PlaylistMenu Floating" style={menuPosition}>
+                <div ref={actionMenuRef} className="GlassPanel PopupMenu Floating" style={menuPosition}>
                     <AddToPlaylist
                         track={track}
                     />
-                    <button className="PlaylistMenuItem" onClick={handlePlayNext}>
+                    <button className="PopupMenuItem" onClick={handlePlayNext}>
                         Play Next
                     </button>
-                    <button className="PlaylistMenuItem" onClick={handlePlayLast}>
+                    <button className="PopupMenuItem" onClick={handlePlayLast}>
                         Play Last
                     </button>
                     {hasDeleteButton && 
-                        <button className="PlaylistMenuItem" onClick={handleRemove}>
+                        <button className="PopupMenuItem" onClick={handleRemove}>
                             Remove
                         </button>
                     }
