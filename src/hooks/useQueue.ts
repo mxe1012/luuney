@@ -2,20 +2,21 @@ import type { TrackObject } from "../utils/types";
 
 import { useLocalStorage } from "./useLocalStorage";
 import { useSnackbar } from "./SnackbarContext";
+import { STORAGE_KEYS } from "../utils/storage";
 
 // the play queue: its tracks, the shuffled order, the playing position, and the list it was started from
 export function useQueue(track: TrackObject) {
 
-    const [trackQueue, setTrackQueue] = useLocalStorage<TrackObject[]>("track_queue", []);
+    const [trackQueue, setTrackQueue] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.trackQueue, []);
 
-    const [currentTrackIndex, setCurrentTrackIndex] = useLocalStorage("current_track_index", 0);
+    const [currentTrackIndex, setCurrentTrackIndex] = useLocalStorage(STORAGE_KEYS.currentTrackIndex, 0);
 
-    const [isShuffle, setIsShuffle] = useLocalStorage<boolean>("is_shuffle", false);
+    const [isShuffle, setIsShuffle] = useLocalStorage<boolean>(STORAGE_KEYS.isShuffle, false);
 
-    const [shuffleTrackQueue, setShuffleTrackQueue] = useLocalStorage<TrackObject[]>("shuffle_track_queue", []);
+    const [shuffleTrackQueue, setShuffleTrackQueue] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.shuffleTrackQueue, []);
 
     // the list the queue was started from: "recents", "favorites", a playlist id, or null for any other list
-    const [queueSource, setQueueSource] = useLocalStorage<string | null>("queue_source", null)
+    const [queueSource, setQueueSource] = useLocalStorage<string | null>(STORAGE_KEYS.queueSource, null)
 
     const { showSnackbar } = useSnackbar();
 

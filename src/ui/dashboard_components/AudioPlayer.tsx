@@ -13,6 +13,7 @@ import { useMediaSession } from "../../hooks/useMediaSession";
 import { usePlayerShortcuts } from "../../hooks/usePlayerShortcuts";
 import type { AudioPlayerControlsContextType } from "../../utils/context_types";
 import { AudioPlayerControlsContext } from "../../hooks/AudioPlayerControlsContext";
+import { STORAGE_KEYS } from "../../utils/storage";
 
 const SCROLL_THRESHOLD = 555; 
 const SKIP_PREV_THRESHOLD = 3;
@@ -21,10 +22,10 @@ const SEEK_STEP = 10;
 
 export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurrentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onHandleFetch, onAddToFavorites, onRemoveFromQueue, onClearQueue, onIsPlaying}: AudioPlayerProps) {
     
-    const [currentTime, setCurrentTime] = useLocalStorage<number>("current_track_time", 0);
+    const [currentTime, setCurrentTime] = useLocalStorage<number>(STORAGE_KEYS.currentTrackTime, 0);
     const [duration, setDuration] = useState(0);
     
-    const [volume, setVolume] = useLocalStorage<number>("user_volume", 1);
+    const [volume, setVolume] = useLocalStorage<number>(STORAGE_KEYS.userVolume, 1);
     const [isMuted, setIsMuted] = useState(false);
 
     const [isUpNextVisible, setIsUpNextVisible] = useState(false);
@@ -40,7 +41,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
     const REPEAT_MODES = ["off", "one", "all"] as const;
     type RepeatMode = (typeof REPEAT_MODES)[number];
 
-    const [repeatMode, setRepeatMode] = useLocalStorage<RepeatMode>("repeat_mode", "off");
+    const [repeatMode, setRepeatMode] = useLocalStorage<RepeatMode>(STORAGE_KEYS.repeatMode, "off");
 
     const progressTrack = duration > 0 ? (currentTime / duration) * 100 : 0;
     const progressVolume = (volume > 0 && !isMuted) ? volume * 100 : 0;
@@ -99,6 +100,20 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
         const audio = audioRef.current;
     
         if(!audio) return;
+
+        // the placeholder has no stream url, so the track at the queue's current position is loaded instead.
+        // autoPlay starts it once it loads; calling play() before then can fail and skip the track
+        if(!track.url) {
+            const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
+
+            if(currentQueue.length === 0) {
+                showSnackbar("No track loaded!\nPlay a track to get started!");
+                return;
+            }
+
+            onHandleFetch((currentQueue[currentTrackIndex] ?? currentQueue[0]).track_id);
+            return;
+        }
     
         if (audio.paused) {
             try {

@@ -18,16 +18,18 @@ import { MainPane } from './ui/Containers';
 import Dashboard from './ui/Dashboard';
 import SnackbarProvider from './hooks/SnackbarContext';
 import Footer from './ui/Footer'
+import DataPane from './ui/DataPane'
 
 export default function App() {
 
 	return (
 		<>
-			<MainPane>
-				<SnackbarProvider>
+			<SnackbarProvider>
+				<MainPane>
 					<Dashboard />
-				</SnackbarProvider>
-			</MainPane>
+				</MainPane>
+				<DataPane />
+			</SnackbarProvider>
 			<Footer />
 		</>	
 	);
