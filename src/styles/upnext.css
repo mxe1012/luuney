@@ -1,6 +1,4 @@
 .UpNextList {
-    opacity: 1;
-    visibility: visible;
     position: fixed;
     transform: translateY(0);
     top: 0;
@@ -9,14 +7,10 @@
     width: 260px;
     margin: 10px;
     z-index: 20;
-    transition: opacity 200ms ease, visibility 0s linear 0s, transform 200ms ease;
 }
 
 .UpNextList.hidden {
-    opacity: 0;
-    visibility: hidden;
     transform: translateY(-8px);
-    transition: opacity 200ms ease, visibility 0s linear 200ms, transform 200ms ease;
 }
 
 .UpNextList h3 {

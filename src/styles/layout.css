@@ -33,6 +33,6 @@
 .MiniSeek   { display: flex; align-items: flex-start; }
 .MenuActions { display: flex; justify-content: space-evenly; gap: 2px; }
 .ActionButtonRow { gap: 12px; }
-.DataPane { display: flex; padding: 10px; margin: 20px; }
+.DataPane { animation-name: fade; animation-duration: 1s; display: flex; padding: 10px; margin: 20px; }
 .DataPaneRow { gap: 12px; }
 .DataPaneColumn { gap: 6px; align-content: start; }

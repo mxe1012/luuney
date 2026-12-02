@@ -1,25 +1,3 @@
-@keyframes pane-slide-in-right {
-    from {
-        opacity: 0;
-        transform: translateX(40px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes fade-in {
-    from {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
 .SearchController {
     display: flex;
     justify-content: flex-start;
@@ -30,16 +8,11 @@
 }
 
 .SearchPane {
-    animation: pane-slide-in-right 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    --slide-from: 40px;
+    animation: pane-slide-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     padding: 20px;
     width: 340px;
     height: 670px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .SearchPane {
-        animation: none;
-    }
 }
 
 .SearchInput {
@@ -100,7 +73,7 @@ ul.SearchList {
 }
 
 li.SearchList {
-    animation-name: fade-in;
+    animation-name: fade-scale;
     animation-duration: 0.3s;
     padding: 5px;
 }

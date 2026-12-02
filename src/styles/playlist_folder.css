@@ -44,7 +44,7 @@ ul.PlaylistPaneFolderSelection {
 }
 
 li.PlaylistPaneFolderList {
-    animation-name: fade-in;
+    animation-name: fade-scale;
     animation-duration: 0.3s;
     padding: 5px;
 }
