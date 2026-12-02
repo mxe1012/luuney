@@ -73,7 +73,7 @@ export default function MainAudioPlayer({
                         </button>
                         <div
                         ref={playlistWrapperRef} 
-                        className={isPlaylistMenuVisible ? "PlaylistMenu" : "PlaylistMenu hidden"}>
+                        className={isPlaylistMenuVisible ? "GlassPanel PlaylistMenu" : "GlassPanel PlaylistMenu hidden"}>
                             <AddToPlaylist track={track} />
                         </div>
                     </div>

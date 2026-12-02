@@ -36,7 +36,7 @@ export default function PillTitle({heading, actionIcon, actionLabel, initialValu
                     aria-label={actionLabel}>
                     <MiniIcon src={actionIcon} size={16} />
                 </button>
-                <div className={isMenuVisible ? "PlaylistMenu OpensDown" : "PlaylistMenu OpensDown hidden"}>
+                <div className={isMenuVisible ? "GlassPanel PlaylistMenu OpensDown" : "GlassPanel PlaylistMenu OpensDown hidden"}>
                     <div className="MenuActions">
                         <input className="PlaylistMenuInput" value={value} placeholder="Playlist name"
                             onChange={(e) => setValue(e.target.value)}

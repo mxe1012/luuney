@@ -214,13 +214,13 @@ describe("MainAudioPlayer", () => {
 
         it("is hidden by default and toggled by the playlist button", () => {
             const { container } = setup();
-            expect(playlistMenu(container).className).toBe("PlaylistMenu hidden");
+            expect(playlistMenu(container).className).toBe("GlassPanel PlaylistMenu hidden");
 
             openMenu();
-            expect(playlistMenu(container).className).toBe("PlaylistMenu");
+            expect(playlistMenu(container).className).toBe("GlassPanel PlaylistMenu");
 
             openMenu();
-            expect(playlistMenu(container).className).toBe("PlaylistMenu hidden");
+            expect(playlistMenu(container).className).toBe("GlassPanel PlaylistMenu hidden");
         });
 
         it("closes when clicking outside the menu", () => {
@@ -229,7 +229,7 @@ describe("MainAudioPlayer", () => {
 
             fireEvent.mouseDown(document.body);
 
-            expect(playlistMenu(container).className).toBe("PlaylistMenu hidden");
+            expect(playlistMenu(container).className).toBe("GlassPanel PlaylistMenu hidden");
         });
 
         it("stays open when clicking inside the menu", () => {
@@ -238,7 +238,7 @@ describe("MainAudioPlayer", () => {
 
             fireEvent.mouseDown(screen.getByPlaceholderText("Playlist"));
 
-            expect(playlistMenu(container).className).toBe("PlaylistMenu");
+            expect(playlistMenu(container).className).toBe("GlassPanel PlaylistMenu");
         });
 
         it("disables create until a non-blank name is entered", () => {

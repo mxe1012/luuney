@@ -36,7 +36,7 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
     return (
         <SnackbarContext.Provider value={{ showSnackbar, hideSnackbar }}>
             {children}
-            <div id="snackbar" className={visible ? "show" : ""}>{notice}</div>
+            <div id="snackbar" className={visible ? "GlassPanel show" : "GlassPanel"}>{notice}</div>
         </SnackbarContext.Provider>
     );
 }

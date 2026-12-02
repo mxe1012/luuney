@@ -935,7 +935,7 @@ describe("Dashboard", () => {
 
             expect(snackbarText()).toBe("You are offline!\nConnect to a network.");
             act(() => vi.advanceTimersByTime(60_000));
-            expect(document.getElementById("snackbar")?.className).toBe("show");
+            expect(document.getElementById("snackbar")?.className).toBe("GlassPanel show");
         });
 
         it("reacts to going offline and back online", () => {
@@ -944,13 +944,13 @@ describe("Dashboard", () => {
             act(() => {
                 window.dispatchEvent(new Event("offline"));
             });
-            expect(document.getElementById("snackbar")?.className).toBe("show");
+            expect(document.getElementById("snackbar")?.className).toBe("GlassPanel show");
             expect(snackbarText()).toBe("You are offline!\nConnect to a network.");
 
             act(() => {
                 window.dispatchEvent(new Event("online"));
             });
-            expect(document.getElementById("snackbar")?.className).toBe("");
+            expect(document.getElementById("snackbar")?.className).toBe("GlassPanel");
         });
     });
 });
