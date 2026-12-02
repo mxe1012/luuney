@@ -13,6 +13,21 @@ export default function DataPane() {
         location.reload();
     }
 
+    function handleClearRecents() {
+        localStorage.removeItem("recent_tracks")
+        location.reload();
+    }
+
+    function handleClearFavorites() {
+        localStorage.removeItem("favorite_tracks")
+        location.reload();
+    }
+
+    function handleClearPlaylists() {
+        localStorage.removeItem("user_playlists")
+        location.reload();
+    }
+
     function handleClearCurrentTrackData() {
         localStorage.removeItem("current_track");
         localStorage.removeItem("current_track_index");
@@ -77,6 +92,17 @@ export default function DataPane() {
                             </button>
                             <button className="PlaylistPaneControllerButton" onClick={handleClearQueueData}>
                                 Clear Queue Data
+                            </button>
+                        </div>
+                        <div className="ColumnCenter DataPaneColumn">
+                            <button className="PlaylistPaneControllerButton" onClick={handleClearRecents}>
+                                Clear Recents
+                            </button>
+                            <button className="PlaylistPaneControllerButton" onClick={handleClearFavorites}>
+                                Clear Favorites
+                            </button>
+                            <button className="PlaylistPaneControllerButton" onClick={handleClearPlaylists}>
+                                Clear Playlists
                             </button>
                         </div>
                         <div className="ColumnCenter DataPaneColumn">
