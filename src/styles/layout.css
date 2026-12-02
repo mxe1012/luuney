@@ -8,6 +8,7 @@
 /* text */
 .NoMargin { margin: 0; padding: 0; }
 .CenterText { text-align: center; }
+.Ellipsis { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* one line that ends with "..." when it doesn't fit */
 
 /* rows */
 .RowStart   { display: flex; justify-content: flex-start; }
@@ -36,3 +37,35 @@
 .DataPane { animation-name: fade; animation-duration: 1s; display: flex; padding: 10px; margin: 20px; }
 .DataPaneRow { gap: 12px; }
 .DataPaneColumn { gap: 6px; align-content: start; }
+.MusicDashboard { display: flex; justify-content: center; gap: 30px; margin-top: 20px; }
+.Visualizer { animation-name: fade; animation-duration: 1s; margin-top: 16px; padding: 20px; min-width: 295px; max-width: 295px; }
+
+/* lists that scroll inside a pane, fading out at the top and bottom edges */
+ul.PlaylistPaneList,
+ul.SearchList,
+ul.PlaylistPaneFolderList,
+ul.PlaylistPaneFolderSelection {
+    margin-top: 0;
+    list-style-type: none;
+    padding: 16px 0;
+    max-height: 500px;
+    overflow: auto;
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 32px, black calc(100% - 48px), transparent);
+}
+
+/* the playlist lists are a little shorter, to leave room for the playlist's title */
+ul.PlaylistPaneFolderList,
+ul.PlaylistPaneFolderSelection {
+    display: grid;
+    align-items: flex-start;
+    max-height: 460px;
+}
+
+li.PlaylistPaneList,
+li.SearchList,
+li.PlaylistPaneFolderList {
+    animation-name: fade-scale;
+    animation-duration: 0.3s;
+    padding: 5px;
+}

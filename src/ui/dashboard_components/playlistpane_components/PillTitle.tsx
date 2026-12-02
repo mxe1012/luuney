@@ -30,7 +30,7 @@ export default function PillTitle({heading, actionIcon, actionLabel, initialValu
     return (
         <form onSubmit={handleSubmit}>
             <div ref={wrapperRef} className="PlaylistMenuWrapper PlaylistTitleCard">
-                <h2 className="CreamColor CenterText NoMargin">{heading}</h2>
+                <h2 className="CreamColor CenterText NoMargin Ellipsis">{heading}</h2>
                 <button type="button" className="ListActionBtn"
                     onClick={() => {setIsMenuVisible(!isMenuVisible); setValue(initialValue)}}
                     aria-label={actionLabel}>

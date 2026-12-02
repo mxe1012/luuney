@@ -26,8 +26,8 @@ export default function UpNextList({queue, isUpNextVisible, onRemoveFromQueue, o
                                     <div className="ListItem">
                                         <CoverImage styles={{borderRadius: "8px"}} size={36} src={element.artwork}/>
                                         <div className="ColumnCenter ListText">
-                                            <h4 className="UpNextTitle NoMargin">{element.title}</h4>
-                                            <h5 className="UpNextArtist MutedLavenderColor NoMargin">{element.handle}</h5>
+                                            <h4 className="UpNextTitle Ellipsis NoMargin">{element.title}</h4>
+                                            <h5 className="UpNextArtist Ellipsis MutedLavenderColor NoMargin">{element.handle}</h5>
                                         </div>
                                         <div>
                                             <time className="UpNextDuration">{formatTime(element.duration)}</time>

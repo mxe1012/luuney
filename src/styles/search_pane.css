@@ -53,27 +53,3 @@
     outline: 2px solid #DCCCF7;
     outline-offset: 3px;
 }
-
-ul.SearchList {
-    margin-top: 0;
-    list-style-type: none;
-    padding: 0px;
-    padding-top: 16px;
-    padding-bottom: 16px;
-    max-height: 500px;
-    overflow: auto;
-   -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
-    mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 32px,
-    black calc(100% - 48px),
-    transparent
-  );
-}
-
-li.SearchList {
-    animation-name: fade-scale;
-    animation-duration: 0.3s;
-    padding: 5px;
-}

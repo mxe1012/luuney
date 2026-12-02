@@ -1,7 +1,6 @@
 import './styles/styles.css'
 import './styles/animations.css'
 import './styles/layout.css'
-import './styles/music_dashboard.css'
 import './styles/audio_player.css'
 import './styles/search_pane.css'
 import './styles/playlist_pane.css'
@@ -12,7 +11,6 @@ import './styles/playlist_menu.css'
 import './styles/extra_list.css'
 import './styles/skeleton.css'
 import './styles/pagination.css'
-import './styles/visualizer.css'
 import './styles/upnext.css'
 
 import { MainPane } from './ui/Containers';

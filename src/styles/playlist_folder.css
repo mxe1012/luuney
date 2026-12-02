@@ -1,52 +1,6 @@
-ul.PlaylistPaneFolderList {
-    display: grid;
-    align-items: flex-start;
-    margin-top: 0;
-    list-style-type: none;
-    padding: 0px;
-    padding-top: 16px;
-    padding-bottom: 16px;
-    max-height: 460px;
-    overflow: auto;
-    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
-    mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 32px,
-    black calc(100% - 48px),
-    transparent
-  );
-}
-
 ul.PlaylistPaneFolderList.hidden {
     visibility: hidden;
     display: none;
-}
-
-ul.PlaylistPaneFolderSelection {
-    display: grid;
-    align-items: flex-start;
-    list-style-type: none;
-    margin-top: 0;
-    padding: 0px;
-    padding-top: 16px;
-    padding-bottom: 16px;
-    max-height: 460px;
-    overflow: auto;
-    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
-    mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 32px,
-    black calc(100% - 48px),
-    transparent
-  );
-}
-
-li.PlaylistPaneFolderList {
-    animation-name: fade-scale;
-    animation-duration: 0.3s;
-    padding: 5px;
 }
 
 /* the open playlist's name and rename button, as a pill that sits on top of its track list */
@@ -66,12 +20,7 @@ li.PlaylistPaneFolderList {
                 inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* long names end with "..." instead of wrapping and pushing the list down */
 .PlaylistTitleCard h2 {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
     font-size: 1.25rem;
 }
 
