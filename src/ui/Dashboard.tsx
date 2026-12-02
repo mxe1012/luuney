@@ -25,7 +25,7 @@ const MAX_LENGTH = 50;
 export default function Dashboard() {
 
     const [track, setTrack] = useLocalStorage<TrackObject>("current_track", {
-        track_id: 0,
+        track_id: -1,
         artwork: "/assets/placeholder-cover-purple.svg",
         title: "Title",
         handle: "Artist",

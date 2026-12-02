@@ -99,6 +99,20 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, onSetCurr
         const audio = audioRef.current;
     
         if(!audio) return;
+
+        // the placeholder has no stream url, so the track at the queue's current position is loaded instead.
+        // autoPlay starts it once it loads; calling play() before then can fail and skip the track
+        if(!track.url) {
+            const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
+
+            if(currentQueue.length === 0) {
+                showSnackbar("No track loaded!\nPlay a track to get started!");
+                return;
+            }
+
+            onHandleFetch((currentQueue[currentTrackIndex] ?? currentQueue[0]).track_id);
+            return;
+        }
     
         if (audio.paused) {
             try {
