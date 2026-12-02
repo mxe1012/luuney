@@ -13,12 +13,12 @@ button.ActionBtn:active {
 button.ListActionBtn {
     background-color: rgba(88, 69, 133, 0.7);
     text-align: left;
-    color: #DCCCF7;
-    border: 1px solid rgba(220, 204, 247, 0.15);
+    color: rgb(var(--lavender));
+    border: 1px solid rgba(var(--lavender), 0.15);
     border-radius: 100%;
     padding: 5px;
     box-shadow:
-        0 4px 14px rgba(10, 5, 20, 0.3),
+        0 4px 14px rgba(var(--shadow), 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
     transition: background-color 0.3s ease, border-color 0.3s ease,
                 box-shadow 0.3s ease, transform 0.3s ease;
@@ -27,17 +27,17 @@ button.ListActionBtn {
 
 button.ListActionBtn:hover {
     background-color: rgba(124, 100, 190, 0.85);
-    border-color: rgba(220, 204, 247, 0.35);
+    border-color: rgba(var(--lavender), 0.35);
     box-shadow:
-        0 6px 20px rgba(10, 5, 20, 0.35),
-        0 0 18px rgba(167, 139, 250, 0.3),
+        0 6px 20px rgba(var(--shadow), 0.35),
+        0 0 18px rgba(var(--violet), 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
     transform: translateY(-2px);
     cursor: pointer;
 }
 
 button.ListActionBtn:active {
-    background-color: rgba(167, 139, 250, 0.6);
+    background-color: rgba(var(--violet), 0.6);
     transform: translateY(0);
 }
 
@@ -45,9 +45,9 @@ button.ListActionBtn:active {
 /* pill-shaped button, used for tabs and controls across Luuney */
 .PillButton {
     padding: 10px 20px;
-    color: #DCCCF7;
-    background-color: rgba(167, 139, 250, 0.15);
-    border: 1px solid rgba(220, 204, 247, 0.3);
+    color: rgb(var(--lavender));
+    background-color: rgba(var(--violet), 0.15);
+    border: 1px solid rgba(var(--lavender), 0.3);
     border-radius: 50px;
     -webkit-backdrop-filter: blur(12px) saturate(140%);
     backdrop-filter: blur(12px) saturate(140%);
@@ -55,29 +55,29 @@ button.ListActionBtn:active {
 }
 
 .PillButton:hover {
-    background-color: rgba(167, 139, 250, 0.25);
-    border-color: rgba(220, 204, 247, 0.5);
+    background-color: rgba(var(--violet), 0.25);
+    border-color: rgba(var(--lavender), 0.5);
     box-shadow:
-        0 0 8px rgba(167, 139, 250, 0.6),
-        0 0 32px rgba(167, 139, 250, 0.35),
+        0 0 8px rgba(var(--violet), 0.6),
+        0 0 32px rgba(var(--violet), 0.35),
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     cursor: pointer;
 }
 
 .PillButton:active {
-    background-color: rgba(220, 204, 247, 0.35);
+    background-color: rgba(var(--lavender), 0.35);
 }
 
 .PillButton:focus-visible {
-    outline: 2px solid #DCCCF7;
+    outline: 2px solid rgb(var(--lavender));
     outline-offset: 3px;
 }
 
 .PillButton.is-selected {
-    background-color: rgba(220, 204, 247, 0.35);
+    background-color: rgba(var(--lavender), 0.35);
     box-shadow:
-        0 0 12px rgba(167, 139, 250, 0.45),
-        0 0 30px rgba(167, 139, 250, 0.25),
+        0 0 12px rgba(var(--violet), 0.45),
+        0 0 30px rgba(var(--violet), 0.25),
         inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
@@ -89,25 +89,25 @@ button.ListActionBtn:active {
 
 select.PillButton option {
     background-color: #2a1b40;   /* solid dark purple; the list can't be see-through */
-    color: #DCCCF7;
+    color: rgb(var(--lavender));
 }
 
 select.PillButton option:checked {
     background-color: #5b4691;   /* highlight for the selected option */
-    color: #F3D9C7;
+    color: rgb(var(--cream));
 }
 
 /* card-shaped button for a list entry: a title, a subtitle and optional details */
 .CardButton {
     background-color: rgba(88, 69, 133, 0.7);
     text-align: left;
-    color: #DCCCF7;
-    border: 1px solid rgba(220, 204, 247, 0.15);
+    color: rgb(var(--lavender));
+    border: 1px solid rgba(var(--lavender), 0.15);
     border-radius: 15px;
     padding: 10px;
     width: 100%;
     box-shadow:
-        0 4px 14px rgba(10, 5, 20, 0.3),
+        0 4px 14px rgba(var(--shadow), 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
     transition: background-color 0.3s ease, border-color 0.3s ease,
                 box-shadow 0.3s ease, transform 0.3s ease;
@@ -115,7 +115,7 @@ select.PillButton option:checked {
 
 .CardButton h4 {
     margin: 0 0 4px;
-    color: #F3D9C7;
+    color: rgb(var(--cream));
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -125,32 +125,32 @@ select.PillButton option:checked {
 
 .CardButton h5 {
     margin: 0;
-    color: rgba(220, 204, 247, 0.75);
+    color: rgba(var(--lavender), 0.75);
     font-weight: 400;
 }
 
 .CardButton h6 {
     margin: 0;
-    color: rgba(220, 204, 247, 0.75);
+    color: rgba(var(--lavender), 0.75);
 }
 
 .CardButton:hover {
     background-color: rgba(124, 100, 190, 0.85);
-    border-color: rgba(220, 204, 247, 0.35);
+    border-color: rgba(var(--lavender), 0.35);
     box-shadow:
-        0 6px 20px rgba(10, 5, 20, 0.35),
-        0 0 18px rgba(167, 139, 250, 0.3),
+        0 6px 20px rgba(var(--shadow), 0.35),
+        0 0 18px rgba(var(--violet), 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
     transform: translateY(-2px);
     cursor: pointer;
 }
 
 .CardButton:active {
-    background-color: rgba(167, 139, 250, 0.6);
+    background-color: rgba(var(--violet), 0.6);
     transform: translateY(0);
 }
 
 .CardButton:focus-visible {
-    outline: 2px solid #DCCCF7;
+    outline: 2px solid rgb(var(--lavender));
     outline-offset: 3px;
 }

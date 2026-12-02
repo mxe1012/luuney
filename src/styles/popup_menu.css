@@ -30,21 +30,21 @@
     width: 100%;
     box-sizing: border-box;
     padding: 8px 12px;
-    border: 1px solid rgba(220, 204, 247, 0.25);
+    border: 1px solid rgba(var(--lavender), 0.25);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    color: #F3D9C7;
+    color: rgb(var(--cream));
     font: inherit;
     outline: none;
 }
 
 .PopupMenuInput::placeholder {
-    color: rgba(220, 204, 247, 0.55);
+    color: rgba(var(--lavender), 0.55);
 }
 
 .PopupMenuInput:focus {
-    border-color: #A78BFA;
-    box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+    border-color: rgb(var(--violet));
+    box-shadow: 0 0 0 3px rgba(var(--violet), 0.25);
 }
 
 .PopupMenuAddItemBtn,
@@ -53,7 +53,7 @@
     border: 1px solid transparent;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
-    color: #F3D9C7;
+    color: rgb(var(--cream));
     overflow: hidden;
     font: inherit;
     cursor: pointer;
@@ -62,11 +62,11 @@
 
 .PopupMenuAddItemBtn:hover,
 .PopupMenuItem:hover {
-    background: rgba(167, 139, 250, 0.3);
-    border-color: rgba(220, 204, 247, 0.3);
+    background: rgba(var(--violet), 0.3);
+    border-color: rgba(var(--lavender), 0.3);
     box-shadow:
-        0 6px 20px rgba(10, 5, 20, 0.35),
-        0 0 18px rgba(167, 139, 250, 0.3),
+        0 6px 20px rgba(var(--shadow), 0.35),
+        0 0 18px rgba(var(--violet), 0.3),
         inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
@@ -93,7 +93,7 @@
     max-height: 160px;   /* scrolls instead of growing forever */
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(220, 204, 247, 0.35) transparent;
+    scrollbar-color: rgba(var(--lavender), 0.35) transparent;
 }
 
 /* the rename menu sits at the top of the playlist pane, so it opens downward, below its icon */

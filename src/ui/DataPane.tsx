@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { useSnackbar } from "../hooks/SnackbarContext";
-import { clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../utils/storage";
+import { clearAllData, clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../utils/storage";
 
 export default function DataPane() {
 
@@ -10,7 +10,7 @@ export default function DataPane() {
 
     function handleClearAllData() {
         if (!window.confirm("Clear all data? Your favorites, recents and playlists will be lost.")) return;
-        localStorage.clear();
+        clearAllData();
         location.reload();
     }
 

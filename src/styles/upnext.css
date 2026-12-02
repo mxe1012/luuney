@@ -15,7 +15,7 @@
 
 .UpNextList h3 {
     margin: 0 0 12px;
-    color: #F3D9C7;
+    color: rgb(var(--cream));
 }
 
 .UpNextItems {
@@ -29,7 +29,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 6px 0;
-    border-bottom: 1px solid rgba(220, 204, 247, 0.12);
+    border-bottom: 1px solid rgba(var(--lavender), 0.12);
 }
 
 /* the row's content spans the full width, so the duration can sit at the right */
@@ -43,12 +43,12 @@
 }
 
 .UpNextTitle {
-    color: #F3D9C7;
+    color: rgb(var(--cream));
 }
 
 .UpNextDuration,
 .UpNextEmpty {
     flex-shrink: 0;
     margin: 0;
-    color: rgba(220, 204, 247, 0.75);
+    color: rgba(var(--lavender), 0.75);
 }

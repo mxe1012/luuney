@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from "vitest";
-import { STORAGE_KEYS, clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../../utils/storage";
+import { STORAGE_KEYS, clearAllData, clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../../utils/storage";
 
 // key names are written out here on purpose, so renaming one by accident fails a test
 const QUEUE_KEYS = ["track_queue", "shuffle_track_queue", "queue_source"];
@@ -51,6 +51,26 @@ describe("storage", () => {
                 repeatMode: "repeat_mode",
                 userVolume: "user_volume",
             });
+        });
+    });
+
+    describe("clearAllData", () => {
+        it("removes every key Luuney saves", () => {
+            seed("favorites");
+
+            clearAllData();
+
+            expect(keys()).toEqual([]);
+        });
+
+        it("leaves keys that don't belong to Luuney alone", () => {
+            seed();
+            localStorage.setItem("another_app_setting", "keep me");
+
+            clearAllData();
+
+            expect(keys()).toEqual(["another_app_setting"]);
+            expect(localStorage.getItem("another_app_setting")).toBe("keep me");
         });
     });
 
@@ -154,6 +174,13 @@ describe("storage", () => {
             Object.keys(localStorage).forEach(key => expect(exported[key]).toBe(localStorage.getItem(key)));
         });
 
+        it("leaves out keys that don't belong to Luuney", () => {
+            seed();
+            localStorage.setItem("another_app_setting", "keep me");
+
+            expect(JSON.parse(exportData())).not.toHaveProperty("another_app_setting");
+        });
+
         it("exports an empty object when nothing is saved", () => {
             expect(JSON.parse(exportData())).toEqual({});
         });
@@ -172,6 +199,8 @@ describe("storage", () => {
             ["null", "null"],
             ["a number", "5"],
             ["an object with a non-string value", JSON.stringify({ user_volume: 0.5 })],
+            ["an empty object", "{}"],
+            ["an object with none of Luuney's keys", JSON.stringify({ another_app_setting: "x" })],
         ])("throws on %s", (_, text) => {
             expect(() => parseImport(text)).toThrow();
         });
@@ -185,6 +214,21 @@ describe("storage", () => {
 
             expect(keys()).toEqual(["favorite_tracks", "user_volume"]);
             expect(localStorage.getItem("user_volume")).toBe("0.2");
+        });
+
+        it("leaves keys that don't belong to Luuney alone", () => {
+            seed();
+            localStorage.setItem("another_app_setting", "keep me");
+
+            importData({ user_volume: "0.2" });
+
+            expect(keys()).toEqual(["another_app_setting", "user_volume"]);
+        });
+
+        it("ignores keys in the file that don't belong to Luuney", () => {
+            importData({ user_volume: "0.2", another_app_setting: "from the file" });
+
+            expect(keys()).toEqual(["user_volume"]);
         });
 
         it("puts back exactly what was exported", () => {

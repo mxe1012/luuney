@@ -22,6 +22,11 @@ function getQueueSource(): string | null {
     }
 }
 
+// removes only Luuney's own keys, so anything else saved for this site is left alone
+export function clearAllData() {
+    Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+}
+
 export function clearQueue() {
     localStorage.removeItem(STORAGE_KEYS.trackQueue);
     localStorage.removeItem(STORAGE_KEYS.shuffleTrackQueue);
@@ -52,23 +57,31 @@ export function clearPlaylists() {
     if (source !== null && source !== "recents" && source !== "favorites") clearQueue();
 }
 
-// every key is saved as the string localStorage holds, so an import puts back exactly what was exported
+// each of Luuney's keys is saved as the string localStorage holds, so an import puts back exactly what was exported
 export function exportData(): string {
-    const data = Object.fromEntries(Object.keys(localStorage).map(key => [key, localStorage.getItem(key)]));
+    const data: Record<string, string> = {};
+    Object.values(STORAGE_KEYS).forEach(key => {
+        const value = localStorage.getItem(key);
+        if (value !== null) data[key] = value;
+    });
     return JSON.stringify(data, null, 2);
 }
 
-// throws when the text isn't an object of strings, the shape exportData produces
+// throws when the text isn't an object of strings holding at least one of Luuney's keys, the shape exportData produces
 export function parseImport(text: string): Record<string, string> {
     const data = JSON.parse(text);
     const isValid = typeof data === "object" && data !== null && !Array.isArray(data)
-        && Object.values(data).every(value => typeof value === "string");
+        && Object.values(data).every(value => typeof value === "string")
+        && Object.values(STORAGE_KEYS).some(key => key in data);
 
     if (!isValid) throw new Error("Not a Luuney export");
     return data;
 }
 
+// replaces Luuney's saved data with the file's, ignoring any keys that aren't Luuney's
 export function importData(data: Record<string, string>) {
-    localStorage.clear();
-    Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));
+    clearAllData();
+    Object.values(STORAGE_KEYS).forEach(key => {
+        if (key in data) localStorage.setItem(key, data[key]);
+    });
 }
