@@ -56,8 +56,9 @@ async function playFromTrending(title: string) {
     });
 }
 
+// found from its Recents tab rather than a class name, so restyling the pane doesn't break it
 function playlistPane() {
-    return within(document.querySelector(".PlaylistPane") as HTMLElement);
+    return within(screen.getByRole("button", { name: "Recents" }).closest(".Pane") as HTMLElement);
 }
 
 function mainPlayer() {
