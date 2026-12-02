@@ -30,18 +30,21 @@ export default function DataPane() {
 
     // a queue started from a cleared list is cleared with it, like the list's own clear button does
     function handleClearRecents() {
+        if (!window.confirm("Clear recents? Your recents will be lost unless you export your data.")) return;
         localStorage.removeItem("recent_tracks");
         if (getQueueSource() === "recents") removeQueue();
         location.reload();
     }
 
     function handleClearFavorites() {
+        if (!window.confirm("Clear favorites? Your favorites will be lost unless you export your data.")) return;
         localStorage.removeItem("favorite_tracks");
         if (getQueueSource() === "favorites") removeQueue();
         location.reload();
     }
 
     function handleClearPlaylists() {
+        if (!window.confirm("Clear playlists? Your playlists will be lost unless you export your data.")) return;
         localStorage.removeItem("user_playlists");
         // any source other than recents or favorites is a playlist id
         const source = getQueueSource();
@@ -103,6 +106,17 @@ export default function DataPane() {
                 <div className="GlassCard DataPane">
                     <div className="RowCenter DataPaneRow">
                         <div className="ColumnCenter DataPaneColumn">
+                            <button className="PlaylistPaneControllerButton" onClick={handleExportData}>
+                                Export Data
+                            </button>
+                            <button className="PlaylistPaneControllerButton" onClick={() => fileInputRef.current?.click()}>
+                                Import Data
+                            </button>
+                            <input ref={fileInputRef} type="file" accept="application/json,.json" hidden
+                                onChange={(e) => { handleImportData(e.target.files?.[0]); e.target.value = ""; }}
+                            />
+                        </div>
+                        <div className="ColumnCenter DataPaneColumn">
                             <button className="PlaylistPaneControllerButton" onClick={handleClearAllData}>
                                 Clear All Data
                             </button>
@@ -123,17 +137,6 @@ export default function DataPane() {
                             <button className="PlaylistPaneControllerButton" onClick={handleClearPlaylists}>
                                 Clear Playlists
                             </button>
-                        </div>
-                        <div className="ColumnCenter DataPaneColumn">
-                            <button className="PlaylistPaneControllerButton" onClick={handleExportData}>
-                                Export Data
-                            </button>
-                            <button className="PlaylistPaneControllerButton" onClick={() => fileInputRef.current?.click()}>
-                                Import Data
-                            </button>
-                            <input ref={fileInputRef} type="file" accept="application/json,.json" hidden
-                                onChange={(e) => { handleImportData(e.target.files?.[0]); e.target.value = ""; }}
-                            />
                         </div>
                     </div>
                 </div>
