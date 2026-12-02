@@ -51,9 +51,9 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         onSubmit={(name) => onHandleCreatePlaylist(name)}
                     />
                 }
-                <ul className={visible ? "PlaylistPaneFolderList" : "PlaylistPaneFolderList hidden"}>
+                <ul className={visible ? "ScrollList Playlist" : "ScrollList Playlist hidden"}>
                     {pageItems.map((playlist) => (
-                        <li key={playlist.id} className="PlaylistPaneFolderList">
+                        <li key={playlist.id} className="ScrollListItem">
                             <div className="ListRow">
                                 <button className="CardButton" onClick={() => {
                                     onIsSelectedPlaylist(true)
@@ -130,9 +130,9 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         display: playlist.id !== playlistId ? "none" : "",
                         visibility: playlist.id !== playlistId ? "hidden" : "visible"
                     }} 
-                    className="PlaylistPaneFolderSelection">
+                    className="ScrollList Playlist">
                     {playlist.id === playlistId && trackPageItems.map((element, index) => (
-                        <li key={element.track_id} className="PlaylistPaneFolderList">
+                        <li key={element.track_id} className="ScrollListItem">
                             <ListButton
                                 list={playlist.tracks}
                                 track={element}

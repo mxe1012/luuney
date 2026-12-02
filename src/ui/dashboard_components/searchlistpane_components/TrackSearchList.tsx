@@ -9,11 +9,11 @@ export default function TrackSearchList({list}: TrackSearchListProps) {
 
     return (
         <>
-            <ul className="SearchList" style={{
+            <ul className="ScrollList" style={{
                 display: list.length === 0 ? "none" : "",
             }}>
                 {pageItems.map((element, index) => (
-                    <li className="SearchList" key={element.track_id}>
+                    <li className="ScrollListItem" key={element.track_id}>
                         <ListButton 
                             list={list}
                             track={element}

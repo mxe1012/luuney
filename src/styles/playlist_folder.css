@@ -1,8 +1,3 @@
-ul.PlaylistPaneFolderList.hidden {
-    visibility: hidden;
-    display: none;
-}
-
 /* the open playlist's name and rename button, as a pill that sits on top of its track list */
 .PlaylistTitleCard {
     display: flex;

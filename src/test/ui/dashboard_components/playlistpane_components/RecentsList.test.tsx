@@ -21,7 +21,7 @@ function setup(overrides: Partial<MainListProps & LibraryContextType> = {}) {
 }
 
 function listEl(container: HTMLElement) {
-    return container.querySelector("ul.PlaylistPaneList") as HTMLUListElement;
+    return container.querySelector("ul.ScrollList") as HTMLUListElement;
 }
 
 describe("RecentsList", () => {
@@ -40,7 +40,7 @@ describe("RecentsList", () => {
     it("adds the hidden class when not visible", () => {
         const { container } = setup({ visible: false });
 
-        expect(listEl(container).className).toBe("PlaylistPaneList hidden");
+        expect(listEl(container).className).toBe("ScrollList hidden");
     });
 
     it("rows have a favorite button and a more actions menu with a remove option", () => {

@@ -14,8 +14,3 @@
     width: 340px;
     height: 670px;
 }
-
-ul.PlaylistPaneList.hidden {
-    visibility: hidden;
-    display: none;
-}

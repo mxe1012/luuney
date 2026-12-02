@@ -78,7 +78,7 @@ describe("PlaylistSelectionList", () => {
         it("adds the hidden class when not visible", () => {
             const { container } = setup(PLAYLISTS, { visible: false });
 
-            expect(container.querySelector("ul")?.className).toBe("PlaylistPaneFolderList hidden");
+            expect(container.querySelector("ul")?.className).toBe("ScrollList Playlist hidden");
         });
 
         it("deletes a playlist", () => {

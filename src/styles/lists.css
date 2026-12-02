@@ -1,0 +1,27 @@
+/* a list that scrolls inside a pane, fading out at the top and bottom edges */
+ul.ScrollList {
+    margin-top: 0;
+    list-style-type: none;
+    padding: 16px 0;
+    max-height: 500px;
+    overflow: auto;
+    -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, black 32px, black calc(100% - 48px), transparent);
+}
+
+/* modifier: the playlist lists are a little shorter, to leave room for the playlist's title */
+ul.ScrollList.Playlist {
+    display: grid;
+    align-items: flex-start;
+    max-height: 460px;
+}
+
+ul.ScrollList.hidden {
+    display: none;
+}
+
+li.ScrollListItem {
+    animation-name: fade-scale;
+    animation-duration: 0.3s;
+    padding: 5px;
+}

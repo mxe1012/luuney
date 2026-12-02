@@ -5,9 +5,9 @@ export default function SkeletonSearchListPane({children, isLoaded}: SkeletonPro
     if(!isLoaded) {
         return (
             <>
-                <ul className="SearchList">
+                <ul className="ScrollList">
                     {Array.from({length: 4}, (_, i) => (
-                        <li className="SearchList" key={i}>
+                        <li className="ScrollListItem" key={i}>
                             <div className="skeleton skeleton-search-list-button"></div>
                         </li>
                     ))}
