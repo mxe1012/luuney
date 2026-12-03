@@ -27,7 +27,7 @@ export default function Dashboard() {
 
     const [track, setTrack] = useLocalStorage<TrackObject>(STORAGE_KEYS.currentTrack, {
         track_id: -1,
-        artwork: "/assets/placeholder-cover-purple.svg",
+        artwork: "/assets/covers/dusk/placeholder-cover-track.svg",
         title: "Title",
         handle: "Artist",
         url: "",

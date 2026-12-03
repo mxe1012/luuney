@@ -62,7 +62,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                                 }}>
                                     <div className="ListItem">
                                         <div className="ListCover">
-                                            <CoverImage styles={{borderRadius: '10px'}} src={"/assets/playlist-icon.svg"} size={64}/>
+                                            <CoverImage styles={{borderRadius: '10px'}} src={"/assets/covers/dusk/placeholder-cover-playlist.svg"} size={64}/>
                                         </div>
                                         <div  className="ListText">
                                             <h4>{playlist.name}</h4>
@@ -79,7 +79,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                                         onSetPlaylist(onDeletePlaylist(playlist));
                                     }}
                                     aria-label="delete playlist">
-                                        <img src="/assets/delete.svg" alt="delete" />
+                                        <img src="/assets/icons/delete.svg" alt="delete" />
                                     </button>
                                 </div>
                             </div>
@@ -117,7 +117,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
         <>
             <PillTitle
                 heading={selectedPlaylistName}
-                actionIcon="/assets/edit.svg"
+                actionIcon="/assets/icons/edit.svg"
                 actionLabel="rename playlist"
                 initialValue={selectedPlaylistName}
                 onSubmit={(name) => onHandleRenamePlaylist(playlistId, name)}
