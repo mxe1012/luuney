@@ -44,7 +44,6 @@ export interface AudioPlayerProps {
     onSetShuffleTrackQueue: React.Dispatch<React.SetStateAction<TrackObject[]>>;
     onSetTrackQueue: React.Dispatch<React.SetStateAction<TrackObject[]>>;
     onHandleFetch: (id: number) => Promise<void>;
-    onAddToFavorites: (entry: TrackObject) => void;
     onIsPlaying:  React.Dispatch<React.SetStateAction<boolean>>;
     onRemoveFromQueue: (entry: TrackObject) => void;
     onClearQueue: (source?: string) => void;
@@ -199,7 +198,6 @@ export interface AudioPlayerStateProps {
     REPEAT_MODES: readonly ["off", "one", "all"];
     progressTrack: number;
     progressVolume: number;
-    onAddToFavorites: (entry: TrackObject) => void;
     onHandleUpNextVisibility: () => void;
 }
 
