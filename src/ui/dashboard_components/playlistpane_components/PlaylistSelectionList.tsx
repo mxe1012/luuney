@@ -12,12 +12,13 @@ import PaginationController from "../../PaginationController";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import { useLibrary } from "../../../hooks/LibraryContext";
 import PillTitle from "./PillTitle";
+import { MiniIcon } from "../../Containers";
 
 const EMPTY_TRACKS: TrackObject[] = [];
 
 export default function PlaylistSelectionList({list, visible, isSelectedPlaylist, onIsSelectedPlaylist, onSetIsPlaylistSelectionVisible, onDeletePlaylist, onDeletePlaylistEntry, onClearQueue, onSetPlaylist, onHandleRenamePlaylist}: PlaylistSelectionProps) {
 
-    const { onHandleCreatePlaylist } = useLibrary();
+    const { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex, onHandleCreatePlaylist } = useLibrary();
 
     const [playlistId, setPlaylistId] = useState("");
 
@@ -51,7 +52,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         onSubmit={(name) => onHandleCreatePlaylist(name)}
                     />
                 }
-                <ul className={visible ? "ScrollList Playlist" : "ScrollList Playlist hidden"}>
+                <ul className={visible ? "ScrollList Shorter" : "ScrollList Shorter hidden"}>
                     {pageItems.map((playlist) => (
                         <li key={playlist.id} className="ScrollListItem">
                             <div className="ListRow">
@@ -115,13 +116,27 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
     }
     return (
         <>
-            <PillTitle
-                heading={selectedPlaylistName}
-                actionIcon="/assets/edit.svg"
-                actionLabel="rename playlist"
-                initialValue={selectedPlaylistName}
-                onSubmit={(name) => onHandleRenamePlaylist(playlistId, name)}
-            />
+            <div className="RowStart">
+                <div>
+                    <button className={selectedPlaylist && selectedPlaylist.length > 0 ? "ListActionBtn" : "ListActionBtn hidden"} aria-label="Play all"
+                        onClick={() => {
+                            onHandleFetch(selectedPlaylist[0].track_id);
+                            onSetTrackQueue(selectedPlaylist);
+                            onSetCurrentTrackIndex(0);
+                        }}>
+                        <MiniIcon src="/assets/play-filled.svg" />
+                    </button>
+                </div>
+                <div>
+                    <PillTitle
+                        heading={selectedPlaylistName}
+                        actionIcon="/assets/edit.svg"
+                        actionLabel="rename playlist"
+                        initialValue={selectedPlaylistName}
+                        onSubmit={(name) => onHandleRenamePlaylist(playlistId, name)}
+                    />
+                </div>
+            </div>
             {list.map((playlist) => (
                 <Fragment key={playlist.id}>
                 {playlist.id === playlistId && playlist.tracks.length === 0 && <h2 className="CreamColor CenterText">{playlist.name} is empty!</h2>}
@@ -130,7 +145,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         display: playlist.id !== playlistId ? "none" : "",
                         visibility: playlist.id !== playlistId ? "hidden" : "visible"
                     }} 
-                    className="ScrollList Playlist">
+                    className="ScrollList Shorter">
                     {playlist.id === playlistId && trackPageItems.map((element, index) => (
                         <li key={element.track_id} className="ScrollListItem">
                             <ListButton
