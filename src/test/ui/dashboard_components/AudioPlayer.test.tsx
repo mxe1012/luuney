@@ -4,6 +4,7 @@ import { render, cleanup, fireEvent, screen, act } from "@testing-library/react"
 import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import AudioPlayer from "../../../ui/dashboard_components/AudioPlayer";
 import { makeLibrary, withLibrary } from "../../library";
+import { LibraryContext } from "../../../hooks/LibraryContext";
 import type { AudioPlayerProps, TrackObject } from "../../../utils/types";
 import { makeTrack, makeTracks } from "../../fixtures";
 
@@ -17,13 +18,14 @@ type Spies = {
     onSetTrackQueue: ReturnType<typeof vi.fn<(queue: TrackObject[]) => void>>;
 };
 
-type HarnessProps = Partial<Omit<AudioPlayerProps, "currentTrackIndex" | "onSetCurrentTrackIndex" | "isPlaying" | "onIsPlaying" | "isShuffle" | "onSetIsShuffle" | "shuffleTrackQueue" | "onSetShuffleTrackQueue" | "onSetTrackQueue">> & {
+type HarnessProps = Partial<Omit<AudioPlayerProps, "currentTrackIndex" | "isPlaying" | "isShuffle" | "onSetIsShuffle" | "shuffleTrackQueue" | "onSetShuffleTrackQueue" | "onSetTrackQueue">> & {
     initialIndex?: number;
     spies: Spies;
 };
 
 // Owns currentTrackIndex / isPlaying / shuffle state the way Dashboard does so
 // changes made by the player (shuffle, track end) feed back into it.
+// The index, play state and fetch reach the player through LibraryContext, as they do from Dashboard.
 function Harness({ initialIndex = 0, spies, ...rest }: HarnessProps) {
     const [index, setIndex] = useState(initialIndex);
     const [isPlaying, setIsPlaying] = useState(false);
@@ -31,34 +33,38 @@ function Harness({ initialIndex = 0, spies, ...rest }: HarnessProps) {
     const [shuffleTrackQueue, setShuffleTrackQueue] = useState<TrackObject[]>([]);
     const tracks = rest.tracks ?? [];
 
+    const library = makeLibrary({
+        onSetCurrentTrackIndex: (v) => {
+            const next = typeof v === "function" ? v(index) : v;
+            spies.onSetCurrentTrackIndex(next);
+            setIndex(next);
+        },
+        onIsPlaying: (v) => {
+            const next = typeof v === "function" ? v(isPlaying) : v;
+            spies.onIsPlaying(next);
+            setIsPlaying(next);
+        },
+        onHandleFetch: spies.onHandleFetch,
+    });
+
     return (
-        <AudioPlayer
-            track={tracks[index] ?? makeTrack(1)}
-            tracks={tracks}
-            isFavorited={false}
-            onAddToFavorites={vi.fn()}
-            onRemoveFromQueue={vi.fn()}
-            onClearQueue={vi.fn()}
-            {...rest}
-            currentTrackIndex={index}
-            onSetCurrentTrackIndex={(v) => {
-                const next = typeof v === "function" ? v(index) : v;
-                spies.onSetCurrentTrackIndex(next);
-                setIndex(next);
-            }}
-            isPlaying={isPlaying}
-            onIsPlaying={(v) => {
-                const next = typeof v === "function" ? v(isPlaying) : v;
-                spies.onIsPlaying(next);
-                setIsPlaying(next);
-            }}
-            isShuffle={isShuffle}
-            onSetIsShuffle={setIsShuffle}
-            shuffleTrackQueue={shuffleTrackQueue}
-            onSetShuffleTrackQueue={setShuffleTrackQueue}
-            onSetTrackQueue={(v) => spies.onSetTrackQueue(typeof v === "function" ? v(tracks) : v)}
-            onHandleFetch={spies.onHandleFetch}
-        />
+        <LibraryContext value={library}>
+            <AudioPlayer
+                track={tracks[index] ?? makeTrack(1)}
+                tracks={tracks}
+                isFavorited={false}
+                onRemoveFromQueue={vi.fn()}
+                onClearQueue={vi.fn()}
+                {...rest}
+                currentTrackIndex={index}
+                isPlaying={isPlaying}
+                isShuffle={isShuffle}
+                onSetIsShuffle={setIsShuffle}
+                shuffleTrackQueue={shuffleTrackQueue}
+                onSetShuffleTrackQueue={setShuffleTrackQueue}
+                onSetTrackQueue={(v) => spies.onSetTrackQueue(typeof v === "function" ? v(tracks) : v)}
+            />
+        </LibraryContext>
     );
 }
 
