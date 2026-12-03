@@ -52,6 +52,7 @@ time {
   --violet: 167, 139, 250;
   --plum: 36, 22, 55;
   --shadow: 10, 5, 20;
+  --black: 0, 0, 0;
 
   --scroll-track: rgba(var(--plum), 0.35);
   --scroll-thumb: rgba(var(--violet), 0.65);

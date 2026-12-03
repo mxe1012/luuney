@@ -87,6 +87,18 @@ button.ListActionBtn:active {
     cursor: not-allowed;
 }
 
+.PillButton.Filled {
+    color: rgb(var(--black));
+    background-color: rgb(var(--violet));
+}
+
+.PillButton.Filled:hover {
+    background-color: rgba(var(--violet), 0.85);
+    /* border-color: rgba(var(--lavender), 0.5); */
+    cursor: pointer;
+}
+
+
 select.PillButton option {
     background-color: #2a1b40;   /* solid dark purple; the list can't be see-through */
     color: rgb(var(--lavender));
