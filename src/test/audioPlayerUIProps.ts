@@ -19,7 +19,6 @@ export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerStateProps>
         REPEAT_MODES: ["off", "one", "all"] as const,
         progressTrack: 32.5,
         progressVolume: 80,
-        onAddToFavorites: vi.fn(),
         onHandleUpNextVisibility: vi.fn(),
         ...overrides,
     };

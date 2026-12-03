@@ -857,6 +857,17 @@ describe("Dashboard", () => {
                 expect(upNextTitles()).toEqual(["Track 2", "Track 4"]);
             });
 
+            it("the queue still follows its list after turning shuffle off", async () => {
+                await playFromFavorites("Track 1");
+                enableShuffle();
+                fireEvent.click(within(mainPlayer()).getByRole("button", { name: "Shuffle On" }));
+
+                expect(stored<string | null>("queue_source")).toBe("favorites");
+
+                deleteFromPane("Track 3");
+                expect(upNextTitles()).toEqual(["Track 2", "Track 4"]);
+            });
+
             it("deleting from an unrelated list does not reshuffle", async () => {
                 render_();
                 await flushInitialFetch();

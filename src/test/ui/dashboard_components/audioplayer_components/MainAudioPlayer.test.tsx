@@ -8,21 +8,22 @@ import { makeAudioPlayerUIProps, splitControls } from "../../../audioPlayerUIPro
 import { makePlaylist, makeTrack } from "../../../fixtures";
 import { makeLibrary, withLibrary } from "../../../library";
 
-type PlaylistMenuValues = Pick<LibraryContextType, "playlists" | "onHandleAddToPlaylist" | "onHandleCreatePlaylist">;
+type LibraryValues = Pick<LibraryContextType, "playlists" | "onHandleAddToPlaylist" | "onHandleCreatePlaylist" | "onAddToFavorites">;
 
-// the playlist menu reads its values from LibraryContext, while the favorite button still uses the player's own onAddToFavorites
+// the playlist menu and the favorite button read their values from LibraryContext
 // the controls come from AudioPlayerControlsContext
-function setup(overrides: Partial<AudioPlayerStateProps & PlaylistMenuValues & AudioPlayerControlsContextType> = {}) {
-    const { controls, rest } = splitControls<AudioPlayerStateProps & PlaylistMenuValues>(overrides);
-    const { playlists, onHandleAddToPlaylist, onHandleCreatePlaylist, ...own } = rest;
+function setup(overrides: Partial<AudioPlayerStateProps & LibraryValues & AudioPlayerControlsContextType> = {}) {
+    const { controls, rest } = splitControls<AudioPlayerStateProps & LibraryValues>(overrides);
+    const { playlists, onHandleAddToPlaylist, onHandleCreatePlaylist, onAddToFavorites, ...own } = rest;
     const library = makeLibrary({
         ...(playlists && { playlists }),
         ...(onHandleAddToPlaylist && { onHandleAddToPlaylist }),
         ...(onHandleCreatePlaylist && { onHandleCreatePlaylist }),
+        ...(onAddToFavorites && { onAddToFavorites }),
     });
     const props = makeAudioPlayerUIProps(own);
     const utils = render(<MainAudioPlayer {...props} />, { wrapper: withLibrary(library, controls) });
-    return { ...utils, props: { ...props, ...controls, playlists: library.playlists, onHandleAddToPlaylist: library.onHandleAddToPlaylist, onHandleCreatePlaylist: library.onHandleCreatePlaylist } };
+    return { ...utils, props: { ...props, ...controls, playlists: library.playlists, onHandleAddToPlaylist: library.onHandleAddToPlaylist, onHandleCreatePlaylist: library.onHandleCreatePlaylist, onAddToFavorites: library.onAddToFavorites } };
 }
 
 function playerRoot(container: HTMLElement) {
