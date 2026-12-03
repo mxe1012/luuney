@@ -7,6 +7,7 @@ import AudioPlayerButton from "./AudioPlayerButton";
 import AudioPlayerModeButton from "./AudioPlayerModeButton";
 import AddToPlaylist from "../../AddToPlaylist";
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
+import { useLibrary } from "../../../hooks/LibraryContext";
 
 export default function MainAudioPlayer({
     track,
@@ -22,9 +23,10 @@ export default function MainAudioPlayer({
     REPEAT_MODES,
     progressTrack,
     progressVolume,
-    onAddToFavorites,
     onHandleUpNextVisibility}: AudioPlayerStateProps) {
     
+    const { onAddToFavorites } = useLibrary();
+
     const { 
         onHandleSeek,
         onHandleShuffle,
