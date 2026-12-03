@@ -41,7 +41,6 @@ button.ListActionBtn:active {
     transform: translateY(0);
 }
 
-
 /* pill-shaped button, used for tabs and controls across Luuney */
 .PillButton {
     padding: 10px 20px;
@@ -98,6 +97,15 @@ button.ListActionBtn:active {
     cursor: pointer;
 }
 
+.PillButton.Filled:active {
+    background-color: rgb(var(--lavender));
+}
+
+.PillButton.Filled:disabled {
+    background-color: rgba(67, 62, 75, 0.35);
+    color: gray;
+    cursor: not-allowed;
+}
 
 select.PillButton option {
     background-color: #2a1b40;   /* solid dark purple; the list can't be see-through */
