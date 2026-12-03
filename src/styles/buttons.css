@@ -11,7 +11,7 @@ button.ActionBtn:active {
 }
 
 button.ListActionBtn {
-    background-color: rgba(88, 69, 133, 0.7);
+    background-color: rgba(var(--grape), 0.7);
     text-align: left;
     color: rgb(var(--lavender));
     border: 1px solid rgba(var(--lavender), 0.15);
@@ -26,7 +26,7 @@ button.ListActionBtn {
 }
 
 button.ListActionBtn:hover {
-    background-color: rgba(124, 100, 190, 0.85);
+    background-color: rgba(var(--amethyst), 0.85);
     border-color: rgba(var(--lavender), 0.35);
     box-shadow:
         0 6px 20px rgba(var(--shadow), 0.35),
@@ -108,18 +108,18 @@ button.ListActionBtn:active {
 }
 
 select.PillButton option {
-    background-color: #2a1b40;   /* solid dark purple; the list can't be see-through */
+    background-color: rgb(var(--midnight));   /* solid, since the list can't be see-through */
     color: rgb(var(--lavender));
 }
 
 select.PillButton option:checked {
-    background-color: #5b4691;   /* highlight for the selected option */
+    background-color: rgb(var(--iris));   /* highlight for the selected option */
     color: rgb(var(--cream));
 }
 
 /* card-shaped button for a list entry: a title, a subtitle and optional details */
 .CardButton {
-    background-color: rgba(88, 69, 133, 0.7);
+    background-color: rgba(var(--grape), 0.7);
     text-align: left;
     color: rgb(var(--lavender));
     border: 1px solid rgba(var(--lavender), 0.15);
@@ -155,7 +155,7 @@ select.PillButton option:checked {
 }
 
 .CardButton:hover {
-    background-color: rgba(124, 100, 190, 0.85);
+    background-color: rgba(var(--amethyst), 0.85);
     border-color: rgba(var(--lavender), 0.35);
     box-shadow:
         0 6px 20px rgba(var(--shadow), 0.35),
