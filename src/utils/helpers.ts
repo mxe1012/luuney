@@ -17,7 +17,7 @@ export function toTrackObject(apiTrack: ApiTrack): TrackObject {
 
     return {
         track_id,
-        artwork: artwork?.["480x480"] ?? `/assets/covers/${CoverThemeSwap()}/placeholder-cover-track.svg`,
+        artwork: artwork?.["480x480"] ?? `/assets/covers/${coverThemeSwap()}/placeholder-cover-track.svg`,
         title,
         handle,
         url,
@@ -83,7 +83,7 @@ export function switchVolumeIcon(volume: number): string {
 }
 
 // the cover folder for the saved theme; the theme is saved as JSON, e.g. "\"dawn\"", and Dusk is the default
-export function CoverThemeSwap(): string {
+export function coverThemeSwap(): string {
     try {
         return JSON.parse(localStorage.getItem(STORAGE_KEYS.userTheme) ?? "null") === "dawn" ? "dawn" : "dusk";
     }
@@ -94,7 +94,7 @@ export function CoverThemeSwap(): string {
 
 // a placeholder cover is saved with the theme it was saved under, so it is pointed at the current theme's covers when shown
 export function themedCover(src: string): string {
-    return src.replace(/^\/assets\/covers\/(dusk|dawn)\//, `/assets/covers/${CoverThemeSwap()}/`);
+    return src.replace(/^\/assets\/covers\/(dusk|dawn)\//, `/assets/covers/${coverThemeSwap()}/`);
 }
 
 export function isOnline(): boolean {

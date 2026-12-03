@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 
 import type { PlaylistSelectionProps, TrackObject } from "../../../utils/types";
 
-import { CoverThemeSwap, formatTime, getDurationSum } from "../../../utils/helpers";
+import { coverThemeSwap, formatTime, getDurationSum } from "../../../utils/helpers";
 
 import usePagination from "../../../hooks/usePagination"; 
 
@@ -62,7 +62,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                                 }}>
                                     <div className="ListItem">
                                         <div className="ListCover">
-                                            <CoverImage styles={{borderRadius: '10px'}} src={`/assets/covers/${CoverThemeSwap()}/placeholder-cover-playlist.svg`} size={64}/>
+                                            <CoverImage styles={{borderRadius: '10px'}} src={`/assets/covers/${coverThemeSwap()}/placeholder-cover-playlist.svg`} size={64}/>
                                         </div>
                                         <div  className="ListText">
                                             <h4>{playlist.name}</h4>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { CoverThemeSwap, formatTime, getDurationSum, isOnline, isSameEntry, shuffleWithPlayingFirst, switchVolumeIcon, themedCover, toTrackObject, toTrackObjects } from "../../utils/helpers";
+import { coverThemeSwap, formatTime, getDurationSum, isOnline, isSameEntry, shuffleWithPlayingFirst, switchVolumeIcon, themedCover, toTrackObject, toTrackObjects } from "../../utils/helpers";
 import type { ApiTrack } from "../../utils/types";
 import { makeApiTrack, makePlaylist, makeTrack, makeTracks } from "../fixtures";
 
@@ -155,23 +155,23 @@ describe("switchVolumeIcon", () => {
     });
 });
 
-describe("CoverThemeSwap", () => {
+describe("coverThemeSwap", () => {
     afterEach(() => {
         localStorage.clear();
     });
 
     it("uses the dusk covers when no theme is saved", () => {
-        expect(CoverThemeSwap()).toBe("dusk");
+        expect(coverThemeSwap()).toBe("dusk");
     });
 
     it("uses the dusk covers for the Dusk theme", () => {
         localStorage.setItem("user_theme", JSON.stringify("dusk"));
-        expect(CoverThemeSwap()).toBe("dusk");
+        expect(coverThemeSwap()).toBe("dusk");
     });
 
     it("uses the dawn covers for the Dawn theme", () => {
         localStorage.setItem("user_theme", JSON.stringify("dawn"));
-        expect(CoverThemeSwap()).toBe("dawn");
+        expect(coverThemeSwap()).toBe("dawn");
     });
 
     it("gives a track without artwork the dawn placeholder for the Dawn theme", () => {
@@ -181,7 +181,7 @@ describe("CoverThemeSwap", () => {
 
     it("falls back to the dusk covers when the saved theme can't be read", () => {
         localStorage.setItem("user_theme", "not json");
-        expect(CoverThemeSwap()).toBe("dusk");
+        expect(coverThemeSwap()).toBe("dusk");
     });
 });
 
