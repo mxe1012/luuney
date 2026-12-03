@@ -294,7 +294,6 @@ export default function Dashboard() {
                         onSetShuffleTrackQueue={setShuffleTrackQueue}
                         onSetTrackQueue={setTrackQueue}
                         onHandleFetch={handleFetch}
-                        onAddToFavorites={handleAddToFavorites}
                         onIsPlaying={setIsPlaying}
                         onRemoveFromQueue={removeFromQueue}
                         onClearQueue={clearQueue}
