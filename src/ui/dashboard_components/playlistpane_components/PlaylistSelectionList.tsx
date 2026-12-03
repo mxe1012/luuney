@@ -17,7 +17,7 @@ const EMPTY_TRACKS: TrackObject[] = [];
 
 export default function PlaylistSelectionList({list, visible, isSelectedPlaylist, onIsSelectedPlaylist, onSetIsPlaylistSelectionVisible, onDeletePlaylist, onDeletePlaylistEntry, onClearQueue, onSetPlaylist, onHandleRenamePlaylist}: PlaylistSelectionProps) {
 
-    const { onHandleCreatePlaylist } = useLibrary();
+    const { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex, onHandleCreatePlaylist } = useLibrary();
 
     const [playlistId, setPlaylistId] = useState("");
 
@@ -51,7 +51,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         onSubmit={(name) => onHandleCreatePlaylist(name)}
                     />
                 }
-                <ul className={visible ? "ScrollList Playlist" : "ScrollList Playlist hidden"}>
+                <ul className={visible ? "ScrollList Shorter" : "ScrollList Shorter hidden"}>
                     {pageItems.map((playlist) => (
                         <li key={playlist.id} className="ScrollListItem">
                             <div className="ListRow">
@@ -130,7 +130,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         display: playlist.id !== playlistId ? "none" : "",
                         visibility: playlist.id !== playlistId ? "hidden" : "visible"
                     }} 
-                    className="ScrollList Playlist">
+                    className="ScrollList Shorter">
                     {playlist.id === playlistId && trackPageItems.map((element, index) => (
                         <li key={element.track_id} className="ScrollListItem">
                             <ListButton
@@ -159,7 +159,19 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                                 visible={true}
                             />
                         </div>
-                        <div>
+                        <div className="RowCenter ActionButtonRow">
+                            <button 
+                                style={{
+                                    display: selectedPlaylist.length >= 1 ? "" : "none", 
+                                }}
+                                className="PillButton Filled" 
+                                onClick={() => {
+                                    onHandleFetch(selectedPlaylist[0].track_id);
+                                    onSetTrackQueue(selectedPlaylist);
+                                    onSetCurrentTrackIndex(0);
+                                }}>
+                                Play All
+                            </button>
                             <button 
                                 style={{
                                     display: selectedPlaylist.length >= 1 ? "" : "none", 

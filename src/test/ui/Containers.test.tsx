@@ -18,13 +18,13 @@ describe("Containers", () => {
         expect(container.innerHTML).toBe("<span>inside</span>");
     });
 
-    it("MiniIcon renders an image with a default size of 18", () => {
+    it("MiniIcon renders an image with a default size of 24", () => {
         render(<MiniIcon src="/assets/icon.svg" alt="icon" />);
         const img = screen.getByAltText("icon");
 
         expect(img.getAttribute("src")).toBe("/assets/icon.svg");
-        expect(img.getAttribute("width")).toBe("18");
-        expect(img.getAttribute("height")).toBe("18");
+        expect(img.getAttribute("width")).toBe("24");
+        expect(img.getAttribute("height")).toBe("24");
     });
 
     it("MiniIcon honours a custom size", () => {

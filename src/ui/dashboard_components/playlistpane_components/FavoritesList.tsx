@@ -1,3 +1,4 @@
+import { useLibrary } from "../../../hooks/LibraryContext";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import usePagination from "../../../hooks/usePagination";
 import type { MainListProps } from "../../../utils/types";
@@ -9,6 +10,8 @@ import ListButton from "./ListButton";
 export default function FavoritesList({list, visible, onFavoritesList, onDeleteEntry, onClearQueue}: MainListProps) {
     
     const { pageItems, page, pageCount, hasPrev, hasNext, next, prev, start} = usePagination(list, 10);
+
+    const { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
 
     const { showSnackbar } = useSnackbar();
 
@@ -42,7 +45,19 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
                         visible={visible}
                     />
                 </div>
-                <div>
+                <div className="RowCenter ActionButtonRow">
+                    <button 
+                    style={{
+                        display: (visible && list.length >= 1) ? "" : "none", 
+                    }}
+                    className="PillButton Filled" 
+                    onClick={() => {
+                        onHandleFetch(list[0].track_id);
+                        onSetTrackQueue(list);
+                        onSetCurrentTrackIndex(0);
+                    }}>
+                        Play All
+                    </button>
                     <button 
                     style={{
                         display: (visible && list.length >= 1) ? "" : "none", 

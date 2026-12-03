@@ -4,7 +4,7 @@ export function MainPane({children}: ChildrenProps) {
     return <>{children}</>;
 }
 
-export function MiniIcon({src, size=18, alt}: MiniIconProps) {
+export function MiniIcon({src, size=24, alt}: MiniIconProps) {
     return <img src={src} width={size} height={size} alt={alt}/>
 }
 
