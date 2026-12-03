@@ -41,7 +41,6 @@ button.ListActionBtn:active {
     transform: translateY(0);
 }
 
-
 /* pill-shaped button, used for tabs and controls across Luuney */
 .PillButton {
     padding: 10px 20px;
@@ -82,6 +81,27 @@ button.ListActionBtn:active {
 }
 
 .PillButton:disabled {
+    background-color: rgba(67, 62, 75, 0.35);
+    color: gray;
+    cursor: not-allowed;
+}
+
+.PillButton.Filled {
+    color: rgb(var(--black));
+    background-color: rgb(var(--violet));
+}
+
+.PillButton.Filled:hover {
+    background-color: rgba(var(--violet), 0.85);
+    /* border-color: rgba(var(--lavender), 0.5); */
+    cursor: pointer;
+}
+
+.PillButton.Filled:active {
+    background-color: rgb(var(--lavender));
+}
+
+.PillButton.Filled:disabled {
     background-color: rgba(67, 62, 75, 0.35);
     color: gray;
     cursor: not-allowed;
