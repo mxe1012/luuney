@@ -1,0 +1,12 @@
+{
+  "name": "Luuney",
+  "short_name": "Luuney",
+  "description": "A soft, dreamy music streaming platform.",
+  "icons": [
+    { "src": "/assets/logos/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/logos/luuney-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "theme_color": "#241637",
+  "background_color": "#241637",
+  "display": "standalone"
+}
