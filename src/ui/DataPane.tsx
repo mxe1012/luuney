@@ -33,11 +33,13 @@ export default function DataPane() {
     }
 
     function handleClearCurrentTrackData() {
+        if (!window.confirm("Clear current track data? The track data will be lost unless you export your data.")) return;
         clearCurrentTrack();
         location.reload();
     }
 
     function handleClearQueueData() {
+        if (!window.confirm("Clear queue data? Queue data will be lost unless you export your data.")) return;
         clearQueue();
         location.reload();
     }
@@ -77,10 +79,10 @@ export default function DataPane() {
                 <div className="GlassCard DataPane">
                     <div className="RowCenter DataPaneRow">
                         <div className="ColumnCenter DataPaneColumn">
-                            <button className="PillButton" onClick={handleExportData}>
+                            <button className="PillButton Filled" onClick={handleExportData}>
                                 Export Data
                             </button>
-                            <button className="PillButton" onClick={() => fileInputRef.current?.click()}>
+                            <button className="PillButton Filled" onClick={() => fileInputRef.current?.click()}>
                                 Import Data
                             </button>
                             <input ref={fileInputRef} type="file" accept="application/json,.json" hidden
