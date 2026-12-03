@@ -1,6 +1,6 @@
 import type { ApiTrack, Playlist, TrackObject } from "./types";
 
-const PLACEHOLDER_ARTWORK = "/assets/placeholder-cover-purple.svg";
+const PLACEHOLDER_ARTWORK = "/assets/covers/dusk/placeholder-cover-track.svg";
 
 export function isSameEntry(a: TrackObject, b: TrackObject): boolean {
     return a.track_id === b.track_id;
