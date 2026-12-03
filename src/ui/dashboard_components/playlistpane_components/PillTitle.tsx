@@ -44,7 +44,7 @@ export default function PillTitle({heading, actionIcon, actionLabel, initialValu
                         />
                         <button type="submit" className="PopupMenuAddItemBtn"
                             disabled={value.trim().length === 0}>
-                                <MiniIcon src="/assets/check.svg" size={12} />
+                                <MiniIcon src="/assets/icons/check.svg" size={12} />
                         </button>
                     </div>
                 </div>

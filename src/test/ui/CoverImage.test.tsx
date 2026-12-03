@@ -3,8 +3,8 @@ import { render, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import CoverImage from "../../ui/CoverImage";
 
-const PLACEHOLDER = "/assets/placeholder-cover-purple.svg";
-const ARTIST_PLACEHOLDER = "/assets/person-placeholder.svg";
+const PLACEHOLDER = "/assets/covers/dusk/placeholder-cover-track.svg";
+const ARTIST_PLACEHOLDER = "/assets/covers/dusk/placeholder-cover-person.svg";
 
 function getImg(container: HTMLElement) {
     const img = container.querySelector("img");

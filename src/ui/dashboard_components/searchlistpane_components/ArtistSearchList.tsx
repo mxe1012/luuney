@@ -24,7 +24,7 @@ export default function ArtistSearchList({list, onHandleFetchTracksByUserId, onS
                                     <CoverImage 
                                         styles={{borderRadius: '10px'}} 
                                         src={element.profile_picture} 
-                                        placeholderSrc="/assets/person-placeholder.svg" 
+                                        placeholderSrc="/assets/covers/dusk/placeholder-cover-person.svg" 
                                         size={64} 
                                     />
                                 </div>

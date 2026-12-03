@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { CoverImageProps } from "../utils/types";
 
-export default function CoverImage({ styles, src, size, placeholderSrc = "/assets/placeholder-cover-purple.svg" }: CoverImageProps) {
+export default function CoverImage({ styles, src, size, placeholderSrc = "/assets/covers/dusk/placeholder-cover-track.svg" }: CoverImageProps) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
     const showPlaceholder = !src || failedSrc === src;

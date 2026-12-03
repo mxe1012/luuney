@@ -136,7 +136,7 @@ export default function SearchListPane() {
 
                 return {
                     user_id,
-                    profile_picture: profile_picture?.["480x480"] ?? "/assets/person-placeholder.svg",
+                    profile_picture: profile_picture?.["480x480"] ?? "/assets/covers/dusk/placeholder-cover-person.svg",
                     name,
                     handle,
                     track_count

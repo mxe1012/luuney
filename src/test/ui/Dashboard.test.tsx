@@ -115,7 +115,7 @@ describe("Dashboard", () => {
             expect(within(trending).getByText("Track 1")).toBeTruthy();
             expect(within(trending).queryByText("Track 2")).toBeNull();
             expect(trending.querySelector(".ListCover img")?.getAttribute("src")).toBe(
-                "/assets/placeholder-cover-purple.svg",
+                "/assets/covers/dusk/placeholder-cover-track.svg",
             );
         });
 

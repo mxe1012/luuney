@@ -116,7 +116,7 @@ describe("SearchListPane", () => {
             expect(screen.getByText("artist4")).toBeTruthy();
 
             const images = Array.from(container.querySelectorAll(".ListCover img")).map((i) => i.getAttribute("src"));
-            expect(images).toEqual(["https://example.com/art/1.jpg", "/assets/placeholder-cover-purple.svg"]);
+            expect(images).toEqual(["https://example.com/art/1.jpg", "/assets/covers/dusk/placeholder-cover-track.svg"]);
         });
 
         it("does not search for a blank query and clears the skeleton", async () => {
@@ -202,7 +202,7 @@ describe("SearchListPane", () => {
             expect(screen.getByText("Artist 3")).toBeTruthy();
 
             const images = Array.from(container.querySelectorAll(".ListCover img")).map((i) => i.getAttribute("src"));
-            expect(images).toContain("/assets/person-placeholder.svg");
+            expect(images).toContain("/assets/covers/dusk/placeholder-cover-person.svg");
         });
 
         it("shows an error snackbar when the artist search fails", async () => {
