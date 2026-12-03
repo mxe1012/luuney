@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useSnackbar } from "../hooks/SnackbarContext";
+import { useTheme } from "../hooks/useTheme";
 import { clearAllData, clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../utils/storage";
 
 export default function DataPane() {
@@ -7,6 +8,15 @@ export default function DataPane() {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const { showSnackbar } = useSnackbar();
+
+    const [theme, setTheme] = useTheme();
+
+    function handleToggleTheme() {
+        const nextTheme = theme === "dawn" ? "dusk" : "dawn";
+
+        setTheme(nextTheme);
+        showSnackbar("Theme, " + nextTheme);
+    }
 
     function handleClearAllData() {
         if (!window.confirm("Clear all data? Your favorites, recents and playlists will be lost.")) return;
@@ -88,6 +98,9 @@ export default function DataPane() {
                             <input ref={fileInputRef} type="file" accept="application/json,.json" hidden
                                 onChange={(e) => { handleImportData(e.target.files?.[0]); e.target.value = ""; }}
                             />
+                            <button className="PillButton Filled" onClick={handleToggleTheme}>
+                                Theme: {theme === "dawn" ? "Dawn" : "Dusk"}
+                            </button>
                         </div>
                         <div className="ColumnCenter DataPaneColumn">
                             <button className="PillButton" onClick={handleClearAllData}>
