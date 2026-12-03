@@ -20,6 +20,7 @@ function seed(queueSource: string | null = null) {
     localStorage.setItem("user_playlists", JSON.stringify([{ id: "p1", name: "Chill", tracks: [] }]));
     localStorage.setItem("repeat_mode", JSON.stringify("all"));
     localStorage.setItem("user_volume", "0.5");
+    localStorage.setItem("user_theme", JSON.stringify("dawn"));
 }
 
 function keys() {
@@ -50,6 +51,7 @@ describe("storage", () => {
                 userPlaylists: "user_playlists",
                 repeatMode: "repeat_mode",
                 userVolume: "user_volume",
+                userTheme: "user_theme",
             });
         });
     });
