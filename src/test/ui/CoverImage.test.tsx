@@ -33,6 +33,14 @@ describe("CoverImage", () => {
         expect(getImg(container).style.borderRadius).toBe("10px");
     });
 
+    it("shows a saved Dusk placeholder as the Dawn one when the theme is Dawn", () => {
+        localStorage.setItem("user_theme", JSON.stringify("dawn"));
+        const { container } = render(<CoverImage src={PLACEHOLDER} size={64} />);
+
+        expect(getImg(container).getAttribute("src")).toBe("/assets/covers/dawn/placeholder-cover-track.svg");
+        localStorage.clear();
+    });
+
     it("shows the placeholder when no src is given", () => {
         const { container } = render(<CoverImage size={64} />);
 
