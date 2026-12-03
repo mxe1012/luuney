@@ -18,7 +18,7 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
 import ExtraListPane from "./dashboard_components/ExtraListPane";
-import { isOnline, isSameEntry, toTrackObject, toTrackObjects } from "../utils/helpers";
+import { CoverThemeSwap, isOnline, isSameEntry, toTrackObject, toTrackObjects } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 
 const MAX_LENGTH = 50;
@@ -27,7 +27,7 @@ export default function Dashboard() {
 
     const [track, setTrack] = useLocalStorage<TrackObject>(STORAGE_KEYS.currentTrack, {
         track_id: -1,
-        artwork: "/assets/covers/dusk/placeholder-cover-track.svg",
+        artwork: `/assets/covers/${CoverThemeSwap()}/placeholder-cover-track.svg`,
         title: "Title",
         handle: "Artist",
         url: "",
