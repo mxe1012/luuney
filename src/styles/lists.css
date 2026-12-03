@@ -10,7 +10,7 @@ ul.ScrollList {
 }
 
 /* modifier: the playlist lists are a little shorter, to leave room for the playlist's title */
-ul.ScrollList.Playlist {
+ul.ScrollList.Shorter {
     display: grid;
     align-items: flex-start;
     max-height: 460px;
