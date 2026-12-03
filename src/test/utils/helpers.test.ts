@@ -92,7 +92,7 @@ describe("toTrackObject", () => {
     it("falls back to the placeholder artwork", () => {
         const track = toTrackObject(makeApiTrack(1, { artwork: null }) as ApiTrack);
 
-        expect(track.artwork).toBe("/assets/placeholder-cover-purple.svg");
+        expect(track.artwork).toBe("/assets/covers/dusk/placeholder-cover-track.svg");
     });
 });
 
