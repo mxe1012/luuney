@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 
 import type { MediaSessionHandlers, TrackObject } from "../utils/types";
+import { themedCover } from "../utils/helpers";
 
 const ACTIONS: MediaSessionAction[] = [
     "play", "pause", "nexttrack", "previoustrack", "seekbackward", "seekforward", "seekto"
@@ -27,7 +28,7 @@ export function useMediaSession(track: TrackObject, currentTime: number, duratio
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: track.title,
                 artist: track.handle,
-                artwork: [{ src: track.artwork, sizes: "480x480" }],
+                artwork: [{ src: themedCover(track.artwork), sizes: "480x480" }],
             });
         }
     }, [track]);
