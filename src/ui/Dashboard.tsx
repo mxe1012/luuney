@@ -285,7 +285,6 @@ export default function Dashboard() {
                         track={track}
                         tracks={trackQueue}
                         currentTrackIndex={currentTrackIndex}
-                        onSetCurrentTrackIndex={setCurrentTrackIndex}
                         isPlaying={isPlaying}
                         isFavorited={isCurrentTrackFavorited}
                         isShuffle={isShuffle}
@@ -293,8 +292,6 @@ export default function Dashboard() {
                         onSetIsShuffle={setIsShuffle}
                         onSetShuffleTrackQueue={setShuffleTrackQueue}
                         onSetTrackQueue={setTrackQueue}
-                        onHandleFetch={handleFetch}
-                        onIsPlaying={setIsPlaying}
                         onRemoveFromQueue={removeFromQueue}
                         onClearQueue={clearQueue}
                     />
