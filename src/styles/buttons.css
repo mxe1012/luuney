@@ -41,11 +41,6 @@ button.ListActionBtn:active {
     transform: translateY(0);
 }
 
-button.ListActionBtn.hidden {
-    display: none;
-    visibility: hidden;
-}
-
 /* pill-shaped button, used for tabs and controls across Luuney */
 .PillButton {
     padding: 10px 20px;
