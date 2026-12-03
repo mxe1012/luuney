@@ -39,12 +39,9 @@ export interface AudioPlayerProps {
     isFavorited: boolean;
     isShuffle: boolean;
     shuffleTrackQueue: TrackObject[];
-    onSetCurrentTrackIndex:  React.Dispatch<React.SetStateAction<number>>;
     onSetIsShuffle: React.Dispatch<React.SetStateAction<boolean>>;
     onSetShuffleTrackQueue: React.Dispatch<React.SetStateAction<TrackObject[]>>;
     onSetTrackQueue: React.Dispatch<React.SetStateAction<TrackObject[]>>;
-    onHandleFetch: (id: number) => Promise<void>;
-    onIsPlaying:  React.Dispatch<React.SetStateAction<boolean>>;
     onRemoveFromQueue: (entry: TrackObject) => void;
     onClearQueue: (source?: string) => void;
 }
