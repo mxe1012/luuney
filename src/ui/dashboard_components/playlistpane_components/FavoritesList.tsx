@@ -1,6 +1,8 @@
+import { useLibrary } from "../../../hooks/LibraryContext";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import usePagination from "../../../hooks/usePagination";
 import type { MainListProps } from "../../../utils/types";
+import { MiniIcon } from "../../Containers";
 
 import PaginationController from "../../PaginationController";
 
@@ -10,11 +12,21 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
     
     const { pageItems, page, pageCount, hasPrev, hasNext, next, prev, start} = usePagination(list, 10);
 
+    const { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
+
     const { showSnackbar } = useSnackbar();
 
     return (
         <>
-            <ul className={visible ? "ScrollList" : "ScrollList hidden"}>
+            <button className={visible ? "ListActionBtn" : "ListActionBtn hidden"} aria-label="Play all"
+                onClick={() => {
+                    onHandleFetch(list[0].track_id);
+                    onSetTrackQueue(list);
+                    onSetCurrentTrackIndex(0);
+                }}>
+                <MiniIcon src="/assets/play-filled.svg" />
+            </button>
+            <ul className={visible ? "ScrollList Shorter" : "ScrollList Shorter hidden"}>
                 {pageItems.map((element, index) => (
                     <li className="ScrollListItem" key={element.track_id}>
                         <ListButton 
