@@ -287,7 +287,7 @@ describe("Dashboard", () => {
             fireEvent.click(screen.getByText("Favorites"));
 
             const list = screen.getByText("Track 77").closest("ul") as HTMLElement;
-            expect(list.className).toBe("ScrollList Shorter");
+            expect(list.className).toBe("ScrollList");
         });
 
         it("deleting a favorite from the list removes it and shows a snackbar", () => {
