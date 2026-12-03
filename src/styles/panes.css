@@ -34,7 +34,7 @@
     padding: 10px 20px 10px 48px; 
     color: rgb(var(--lavender));
     background-color: rgba(var(--violet), 0.15);
-    background-image: url("/assets/search.svg");
+    background-image: url("/assets/icons/search.svg");
     background-repeat: no-repeat;
     background-position: left 16px center;  
     background-size: 20px;  

@@ -25,6 +25,11 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 
         <title>Luuney</title>
+
+        <script>
+            // applies the saved theme before the app loads, so a saved Dawn theme doesn't flash Dusk first
+            try { document.documentElement.dataset.theme = JSON.parse(localStorage.getItem("user_theme")) ?? "dusk"; } catch {}
+        </script>
     </head>
     <body>
         <div id="root"></div>

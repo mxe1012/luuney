@@ -11,6 +11,7 @@ export const STORAGE_KEYS = {
     userPlaylists: "user_playlists",
     repeatMode: "repeat_mode",
     userVolume: "user_volume",
+    userTheme: "user_theme",
 } as const;
 
 function getQueueSource(): string | null {

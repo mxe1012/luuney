@@ -5,7 +5,7 @@ import { fetchTrackByQuery, fetchTracksByUser, fetchUsers } from "../../utils/da
 import type { ArtistObject, TrackObject } from "../../utils/types";
 
 import { useSnackbar } from "../../hooks/SnackbarContext";
-import { toTrackObjects } from "../../utils/helpers";
+import { coverThemeSwap, toTrackObjects } from "../../utils/helpers";
 
 import SkeletonSearchListPane from "../skeletons/SkeletonSearchListPane";
 
@@ -136,7 +136,7 @@ export default function SearchListPane() {
 
                 return {
                     user_id,
-                    profile_picture: profile_picture?.["480x480"] ?? "/assets/person-placeholder.svg",
+                    profile_picture: profile_picture?.["480x480"] ?? `/assets/covers/${coverThemeSwap()}/placeholder-cover-person.svg`,
                     name,
                     handle,
                     track_count

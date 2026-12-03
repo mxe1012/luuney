@@ -122,7 +122,7 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
                             aria-label={`More actions for ${track.title}`}
                             aria-expanded={isActionMenuVisible}
                             onClick={handleToggleActionMenu}>
-                            <img src="/assets/ellipsis.svg" alt="" />
+                            <img src="/assets/icons/ellipsis.svg" alt="" />
                         </button>
                     </div>
             </div>

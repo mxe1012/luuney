@@ -1,6 +1,6 @@
 import type { ApiTrack, Playlist, TrackObject } from "./types";
 
-const PLACEHOLDER_ARTWORK = "/assets/placeholder-cover-purple.svg";
+import { STORAGE_KEYS } from "./storage";
 
 export function isSameEntry(a: TrackObject, b: TrackObject): boolean {
     return a.track_id === b.track_id;
@@ -17,7 +17,7 @@ export function toTrackObject(apiTrack: ApiTrack): TrackObject {
 
     return {
         track_id,
-        artwork: artwork?.["480x480"] ?? PLACEHOLDER_ARTWORK,
+        artwork: artwork?.["480x480"] ?? `/assets/covers/${coverThemeSwap()}/placeholder-cover-track.svg`,
         title,
         handle,
         url,
@@ -80,6 +80,21 @@ export function switchVolumeIcon(volume: number): string {
         return "/assets/audio_player_icons/volume-3.svg";
     }
 
+}
+
+// the cover folder for the saved theme; the theme is saved as JSON, e.g. "\"dawn\"", and Dusk is the default
+export function coverThemeSwap(): string {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.userTheme) ?? "null") === "dawn" ? "dawn" : "dusk";
+    }
+    catch {
+        return "dusk";
+    }
+}
+
+// a placeholder cover is saved with the theme it was saved under, so it is pointed at the current theme's covers when shown
+export function themedCover(src: string): string {
+    return src.replace(/^\/assets\/covers\/(dusk|dawn)\//, `/assets/covers/${coverThemeSwap()}/`);
 }
 
 export function isOnline(): boolean {

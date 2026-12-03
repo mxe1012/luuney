@@ -53,9 +53,11 @@ export default function Visualizer({ audioRef, isPlaying }: VisualizerProps) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, HEIGHT);
 
+        // the bars use the palette's cream and violet, read from the page so they follow the theme
+        const palette = getComputedStyle(document.documentElement);
         const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-        gradient.addColorStop(0, "#F3D9C7");
-        gradient.addColorStop(1, "rgba(167, 139, 250, 0.85)");
+        gradient.addColorStop(0, `rgb(${palette.getPropertyValue("--cream")})`);
+        gradient.addColorStop(1, `rgba(${palette.getPropertyValue("--violet")}, 0.85)`);
         ctx.fillStyle = gradient;
 
         const barWidth = (width - BAR_GAP * (BAR_COUNT - 1)) / BAR_COUNT;

@@ -3,8 +3,8 @@ import { render, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import CoverImage from "../../ui/CoverImage";
 
-const PLACEHOLDER = "/assets/placeholder-cover-purple.svg";
-const ARTIST_PLACEHOLDER = "/assets/person-placeholder.svg";
+const PLACEHOLDER = "/assets/covers/dusk/placeholder-cover-track.svg";
+const ARTIST_PLACEHOLDER = "/assets/covers/dusk/placeholder-cover-person.svg";
 
 function getImg(container: HTMLElement) {
     const img = container.querySelector("img");
@@ -31,6 +31,14 @@ describe("CoverImage", () => {
         const { container } = render(<CoverImage src="a.jpg" size={10} styles={{ borderRadius: "10px" }} />);
 
         expect(getImg(container).style.borderRadius).toBe("10px");
+    });
+
+    it("shows a saved Dusk placeholder as the Dawn one when the theme is Dawn", () => {
+        localStorage.setItem("user_theme", JSON.stringify("dawn"));
+        const { container } = render(<CoverImage src={PLACEHOLDER} size={64} />);
+
+        expect(getImg(container).getAttribute("src")).toBe("/assets/covers/dawn/placeholder-cover-track.svg");
+        localStorage.clear();
     });
 
     it("shows the placeholder when no src is given", () => {

@@ -39,7 +39,7 @@ export default function UpNextList({queue, isUpNextVisible, onRemoveFromQueue, o
                                             onClick={() => {
                                                 onRemoveFromQueue(element); 
                                                 showSnackbar(`Removed from queue:\n${element.title}\n${element.handle}`)}}>
-                                                <img src="/assets/delete.svg" alt="" width={16} height={16}/>
+                                                <img src="/assets/icons/delete.svg" alt="" width={16} height={16}/>
                                             </button>
                                         </div>
                                     </div>

@@ -53,11 +53,40 @@ time {
   --plum: 36, 22, 55;
   --shadow: 10, 5, 20;
   --black: 0, 0, 0;
+  --grape: 88, 69, 133;
+  --amethyst: 124, 100, 190;
+  --midnight: 42, 27, 64;
+  --iris: 91, 70, 145;
 
   --scroll-track: rgba(var(--plum), 0.35);
   --scroll-thumb: rgba(var(--violet), 0.65);
   --scroll-thumb-hover: rgba(var(--lavender), 0.85);
   --scroll-thumb-active: rgb(var(--cream));
+}
+
+/* the Dawn theme: the same palette roles in sunrise wine, rose and peach.
+   cream stays the same, so the icons, which are drawn in cream, still match */
+:root[data-theme="dawn"] {
+  --lavender: 252, 214, 200;
+  --violet: 244, 140, 130;
+  --plum: 74, 28, 48;
+  --shadow: 30, 8, 16;
+  --grape: 136, 62, 82;
+  --amethyst: 190, 92, 108;
+  --midnight: 58, 22, 38;
+  --iris: 150, 66, 88;
+}
+
+@keyframes background-gradient-cycle-dawn {
+    0%   { --angle: 0deg;   --c1: rgb(74, 28, 48);  --c2: rgb(140, 62, 84);   --c3: rgb(250, 178, 150); }
+    25%  { --angle: 90deg;  --c1: rgb(86, 34, 56);  --c2: rgb(176, 86, 104);  --c3: rgb(252, 214, 200); }
+    50%  { --angle: 180deg; --c1: rgb(74, 28, 48);  --c2: rgb(158, 74, 94);   --c3: rgb(246, 196, 170); }
+    75%  { --angle: 270deg; --c1: rgb(92, 38, 62);  --c2: rgb(158, 74, 94);   --c3: rgb(250, 178, 150); }
+    100% { --angle: 360deg; --c1: rgb(74, 28, 48);  --c2: rgb(140, 62, 84);   --c3: rgb(250, 178, 150); }
+}
+
+html[data-theme="dawn"] {
+    animation-name: background-gradient-cycle-dawn;
 }
 
 .GlassCard {

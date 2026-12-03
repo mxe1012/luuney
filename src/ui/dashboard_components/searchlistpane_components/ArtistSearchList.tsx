@@ -1,4 +1,5 @@
 import usePagination from "../../../hooks/usePagination";
+import { coverThemeSwap } from "../../../utils/helpers";
 import type { ArtistSearchListProps } from "../../../utils/types";
 import CoverImage from "../../CoverImage";
 import PaginationController from "../../PaginationController";
@@ -24,7 +25,7 @@ export default function ArtistSearchList({list, onHandleFetchTracksByUserId, onS
                                     <CoverImage 
                                         styles={{borderRadius: '10px'}} 
                                         src={element.profile_picture} 
-                                        placeholderSrc="/assets/person-placeholder.svg" 
+                                        placeholderSrc={`/assets/covers/${coverThemeSwap()}/placeholder-cover-person.svg`} 
                                         size={64} 
                                     />
                                 </div>
