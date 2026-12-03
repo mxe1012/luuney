@@ -12,7 +12,6 @@ import PaginationController from "../../PaginationController";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import { useLibrary } from "../../../hooks/LibraryContext";
 import PillTitle from "./PillTitle";
-import { MiniIcon } from "../../Containers";
 
 const EMPTY_TRACKS: TrackObject[] = [];
 
@@ -116,27 +115,13 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
     }
     return (
         <>
-            <div className="RowStart">
-                <div>
-                    <button className={selectedPlaylist && selectedPlaylist.length > 0 ? "ListActionBtn" : "ListActionBtn hidden"} aria-label="Play all"
-                        onClick={() => {
-                            onHandleFetch(selectedPlaylist[0].track_id);
-                            onSetTrackQueue(selectedPlaylist);
-                            onSetCurrentTrackIndex(0);
-                        }}>
-                        <MiniIcon src="/assets/play-filled.svg" />
-                    </button>
-                </div>
-                <div>
-                    <PillTitle
-                        heading={selectedPlaylistName}
-                        actionIcon="/assets/edit.svg"
-                        actionLabel="rename playlist"
-                        initialValue={selectedPlaylistName}
-                        onSubmit={(name) => onHandleRenamePlaylist(playlistId, name)}
-                    />
-                </div>
-            </div>
+            <PillTitle
+                heading={selectedPlaylistName}
+                actionIcon="/assets/edit.svg"
+                actionLabel="rename playlist"
+                initialValue={selectedPlaylistName}
+                onSubmit={(name) => onHandleRenamePlaylist(playlistId, name)}
+            />
             {list.map((playlist) => (
                 <Fragment key={playlist.id}>
                 {playlist.id === playlistId && playlist.tracks.length === 0 && <h2 className="CreamColor CenterText">{playlist.name} is empty!</h2>}
@@ -174,7 +159,19 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                                 visible={true}
                             />
                         </div>
-                        <div>
+                        <div className="RowCenter ActionButtonRow">
+                            <button 
+                                style={{
+                                    display: selectedPlaylist.length >= 1 ? "" : "none", 
+                                }}
+                                className="PillButton Filled" 
+                                onClick={() => {
+                                    onHandleFetch(selectedPlaylist[0].track_id);
+                                    onSetTrackQueue(selectedPlaylist);
+                                    onSetCurrentTrackIndex(0);
+                                }}>
+                                Play All
+                            </button>
                             <button 
                                 style={{
                                     display: selectedPlaylist.length >= 1 ? "" : "none", 
