@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
-import ExtraListPane from "../../../ui/dashboard_components/ExtraListPane";
-import type { ExtraListPaneProps } from "../../../utils/types";
+import ExtraTrackListPane from "../../../ui/dashboard_components/ExtraTrackListPane";
+import type { ExtraTrackListPaneProps } from "../../../utils/types";
 import type { LibraryContextType } from "../../../utils/context_types";
 import { makeTrack, makeTracks } from "../../fixtures";
 import { splitLibrary, withLibrary } from "../../library";
 
-function setup(overrides: Partial<ExtraListPaneProps & LibraryContextType> = {}) {
-    const { library, props: own } = splitLibrary<ExtraListPaneProps>(overrides);
-    const props: ExtraListPaneProps = {
+function setup(overrides: Partial<ExtraTrackListPaneProps & LibraryContextType> = {}) {
+    const { library, props: own } = splitLibrary<ExtraTrackListPaneProps>(overrides);
+    const props: ExtraTrackListPaneProps = {
         list: makeTracks(3),
         heading: "Trending Tracks",
         isLoaded: true,
         ...own,
     };
-    const utils = render(<ExtraListPane {...props} />, { wrapper: withLibrary(library) });
+    const utils = render(<ExtraTrackListPane {...props} />, { wrapper: withLibrary(library) });
     return { ...utils, props: { ...props, ...library } };
 }
 
-describe("ExtraListPane", () => {
+describe("ExtraTrackListPane", () => {
     afterEach(() => {
         cleanup();
     });
