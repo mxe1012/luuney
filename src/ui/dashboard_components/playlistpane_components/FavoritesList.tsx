@@ -11,9 +11,18 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
     
     const { pageItems, page, pageCount, hasPrev, hasNext, next, prev, start} = usePagination(list, 10);
 
-    const { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
+    const { isShuffle, onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
 
     const { showSnackbar } = useSnackbar();
+
+    function handlePlayAll() {
+        // with shuffle on, a random track plays first and the rest are shuffled after it
+        const startIndex = isShuffle ? Math.floor(Math.random() * list.length) : 0;
+
+        onHandleFetch(list[startIndex].track_id);
+        onSetTrackQueue(list);
+        onSetCurrentTrackIndex(startIndex);
+    }
 
     return (
         <>
@@ -51,11 +60,7 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
                         display: (visible && list.length >= 1) ? "" : "none", 
                     }}
                     className="PillButton Filled" 
-                    onClick={() => {
-                        onHandleFetch(list[0].track_id);
-                        onSetTrackQueue(list);
-                        onSetCurrentTrackIndex(0);
-                    }}>
+                    onClick={handlePlayAll}>
                         Play All
                     </button>
                     <button 

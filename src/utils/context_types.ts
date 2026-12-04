@@ -9,6 +9,7 @@ export interface SnackbarContextType {
 
 export interface LibraryContextType {
     playlists: Playlist[];
+    isShuffle: boolean;
     isFavorited: (entry: TrackObject) => boolean;
     onAddToFavorites: (entry: TrackObject) => void;
     onHandleAddToPlaylist: (playlistId: string, entry: TrackObject) => void;

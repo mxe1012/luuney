@@ -9,6 +9,7 @@ import SnackbarProvider from "../hooks/SnackbarContext";
 export function makeLibrary(overrides: Partial<LibraryContextType> = {}): LibraryContextType {
     return {
         playlists: [],
+        isShuffle: false,
         isFavorited: () => false,
         onAddToFavorites: vi.fn(),
         onHandleAddToPlaylist: vi.fn(),

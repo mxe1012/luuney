@@ -102,4 +102,31 @@ describe("FavoritesList", () => {
             expect(onClearQueue).toHaveBeenCalledWith("favorites");
         });
     });
+
+    describe("Play All button", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("plays from the first favorite when shuffle is off", () => {
+            const { props } = setup();
+
+            fireEvent.click(screen.getByText("Play All"));
+
+            expect(props.onHandleFetch).toHaveBeenCalledWith(1);
+            expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
+            expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
+        });
+
+        it("plays from a random favorite when shuffle is on", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.7); // 0.7 of 3 tracks → index 2
+            const { props } = setup({ isShuffle: true });
+
+            fireEvent.click(screen.getByText("Play All"));
+
+            expect(props.onHandleFetch).toHaveBeenCalledWith(3);
+            expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
+            expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(2);
+        });
+    });
 });

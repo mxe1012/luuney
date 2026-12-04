@@ -263,6 +263,7 @@ export default function Dashboard() {
 
     const library: LibraryContextType = {
         playlists,
+        isShuffle,
         isFavorited: isListTrackInFavorites,
         onAddToFavorites: handleAddToFavorites,
         onHandleAddToPlaylist: handleAddToPlaylist,
