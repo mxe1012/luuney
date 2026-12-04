@@ -35,7 +35,7 @@ describe("TrackSearchList", () => {
         expect(screen.getAllByLabelText("Add to Favorites")).toHaveLength(3);
 
         fireEvent.click(screen.getByLabelText("More actions for Track 1"));
-        expect(screen.getByPlaceholderText("Playlist")).toBeTruthy();
+        expect(screen.getByText("Add to Playlist")).toBeTruthy();
         expect(screen.queryByText("Remove")).toBeNull();
     });
 

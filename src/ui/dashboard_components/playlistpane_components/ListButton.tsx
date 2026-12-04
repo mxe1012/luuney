@@ -17,7 +17,9 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
 
     const { onHandleFetch, onIsPlaying, onAddToFavorites, isFavorited, onSetTrackQueue, onSetCurrentTrackIndex, onHandlePlayInQueue } = useLibrary();
 
-    const [isActionMenuVisible, setIsActionMenuVisible] = useState(false);
+    // the actions menu, or the separate menu for picking a playlist that "Add to Playlist" opens in its place
+    const [openMenu, setOpenMenu] = useState<"actions" | "playlists" | null>(null);
+    const isMenuOpen = openMenu !== null;
     const [menuPosition, setMenuPosition] = useState<CSSProperties>({});
 
     const actionButtonRef = useRef<HTMLButtonElement>(null);
@@ -25,17 +27,17 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
 
     // the menu is placed next to its button when it opens, so it closes rather than drifting away when the list scrolls
     useEffect(() => {
-        if (!isActionMenuVisible) return;
+        if (!isMenuOpen) return;
 
         const handleMouseDown = (e: MouseEvent) => {
             const target = e.target as Node;
-            if (!actionMenuRef.current?.contains(target) && !actionButtonRef.current?.contains(target)) setIsActionMenuVisible(false);
+            if (!actionMenuRef.current?.contains(target) && !actionButtonRef.current?.contains(target)) setOpenMenu(null);
         };
         // scrolling the menu's own playlist list keeps it open
         const handleScroll = (e: Event) => {
-            if (!actionMenuRef.current?.contains(e.target as Node)) setIsActionMenuVisible(false);
+            if (!actionMenuRef.current?.contains(e.target as Node)) setOpenMenu(null);
         };
-        const handleResize = () => setIsActionMenuVisible(false);
+        const handleResize = () => setOpenMenu(null);
 
         document.addEventListener("mousedown", handleMouseDown);
         window.addEventListener("scroll", handleScroll, true);
@@ -45,7 +47,7 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
             window.removeEventListener("scroll", handleScroll, true);
             window.removeEventListener("resize", handleResize);
         };
-    }, [isActionMenuVisible]);
+    }, [isMenuOpen]);
 
     function handleToggleActionMenu() {
         const button = actionButtonRef.current;
@@ -61,17 +63,22 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
         setMenuPosition(hasRoomBelow
             ? { top: rect.bottom + MENU_GAP, right }
             : { bottom: clientHeight - rect.top + MENU_GAP, right });
-        setIsActionMenuVisible(!isActionMenuVisible);
+        setOpenMenu(isMenuOpen ? null : "actions");
+    }
+
+    // the playlist menu opens where the actions menu was
+    function handleOpenPlaylistMenu() {
+        setOpenMenu("playlists");
     }
 
     function handlePlayNext() {
         onHandlePlayInQueue(track, "next");
-        setIsActionMenuVisible(false);
+        setOpenMenu(null);
     }
 
     function handlePlayLast() {
         onHandlePlayInQueue(track, "last");
-        setIsActionMenuVisible(false);
+        setOpenMenu(null);
     }
 
     function handleRemove() {
@@ -81,7 +88,7 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
         if (playlist?.id) {
             onDeletePlaylistEntry?.(playlist.id, track)
         }
-        setIsActionMenuVisible(false);
+        setOpenMenu(null);
     }
 
     return (
@@ -120,18 +127,18 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
                         }
                         <button ref={actionButtonRef} className="ListActionBtn" 
                             aria-label={`More actions for ${track.title}`}
-                            aria-expanded={isActionMenuVisible}
+                            aria-expanded={isMenuOpen}
                             onClick={handleToggleActionMenu}>
                             <img src="/assets/icons/ellipsis.svg" alt="" />
                         </button>
                     </div>
             </div>
             {/* rendered outside the list, so the list's scrolling and fade do not clip it */}
-            {isActionMenuVisible && createPortal(
+            {openMenu === "actions" && createPortal(
                 <div ref={actionMenuRef} className="GlassPanel PopupMenu Floating" style={menuPosition}>
-                    <AddToPlaylist
-                        track={track}
-                    />
+                    <button className="PopupMenuItem" onClick={handleOpenPlaylistMenu}>
+                        Add to Playlist
+                    </button>
                     <button className="PopupMenuItem" onClick={handlePlayNext}>
                         Play Next
                     </button>
@@ -143,6 +150,14 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
                             Remove
                         </button>
                     }
+                </div>,
+                document.body
+            )}
+            {openMenu === "playlists" && createPortal(
+                <div ref={actionMenuRef} className="GlassPanel PopupMenu Floating" style={menuPosition}>
+                    <AddToPlaylist
+                        track={track}
+                    />
                 </div>,
                 document.body
             )}
