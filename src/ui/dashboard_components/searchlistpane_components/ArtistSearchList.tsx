@@ -23,7 +23,7 @@ export default function ArtistSearchList({list, onHandleFetchTracksByUserId, onS
                             <div className="ListItem">
                                 <div className="ListCover">
                                     <CoverImage 
-                                        styles={{borderRadius: '10px'}} 
+                                        styles={{borderRadius: '100%'}} 
                                         src={element.profile_picture} 
                                         placeholderSrc={`/assets/covers/${coverThemeSwap()}/placeholder-cover-person.svg`} 
                                         size={64} 
