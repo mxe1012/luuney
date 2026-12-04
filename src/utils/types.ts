@@ -154,6 +154,12 @@ export interface ExtraTrackListPaneProps {
     isLoaded: boolean;
 }
 
+export interface ExtraArtistListPaneProps {
+    list: ArtistObject[];
+    heading: string;
+    isLoaded: boolean;
+}
+
 export interface SkeletonProps {
     children: React.ReactNode;
     isLoaded: boolean;
