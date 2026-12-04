@@ -17,11 +17,11 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
 
     function handlePlayAll() {
         // with shuffle on, a random track plays first and the rest are shuffled after it
-        const start = isShuffle ? Math.floor(Math.random() * list.length) : 0;
+        const startIndex = isShuffle ? Math.floor(Math.random() * list.length) : 0;
 
-        onHandleFetch(list[start].track_id);
+        onHandleFetch(list[startIndex].track_id);
         onSetTrackQueue(list);
-        onSetCurrentTrackIndex(start);
+        onSetCurrentTrackIndex(startIndex);
     }
 
     return (

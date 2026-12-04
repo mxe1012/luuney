@@ -41,11 +41,11 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
 
     function handlePlayAll() {
         // with shuffle on, a random track plays first and the rest are shuffled after it
-        const start = isShuffle ? Math.floor(Math.random() * selectedPlaylist.length) : 0;
+        const startIndex = isShuffle ? Math.floor(Math.random() * selectedPlaylist.length) : 0;
 
-        onHandleFetch(selectedPlaylist[start].track_id);
+        onHandleFetch(selectedPlaylist[startIndex].track_id);
         onSetTrackQueue(selectedPlaylist);
-        onSetCurrentTrackIndex(start);
+        onSetCurrentTrackIndex(startIndex);
     }
 
     if(!isSelectedPlaylist) {
