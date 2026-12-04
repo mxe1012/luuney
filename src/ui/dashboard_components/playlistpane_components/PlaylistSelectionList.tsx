@@ -17,7 +17,7 @@ const EMPTY_TRACKS: TrackObject[] = [];
 
 export default function PlaylistSelectionList({list, visible, isSelectedPlaylist, onIsSelectedPlaylist, onSetIsPlaylistSelectionVisible, onDeletePlaylist, onDeletePlaylistEntry, onClearQueue, onSetPlaylist, onHandleRenamePlaylist}: PlaylistSelectionProps) {
 
-    const { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex, onHandleCreatePlaylist } = useLibrary();
+    const { isShuffle, onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex, onHandleCreatePlaylist } = useLibrary();
 
     const [playlistId, setPlaylistId] = useState("");
 
@@ -38,6 +38,15 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
         prev: trackPrev,
         start: trackStart
     } = usePagination(selectedPlaylist, 10);
+
+    function handlePlayAll() {
+        // with shuffle on, a random track plays first and the rest are shuffled after it
+        const start = isShuffle ? Math.floor(Math.random() * selectedPlaylist.length) : 0;
+
+        onHandleFetch(selectedPlaylist[start].track_id);
+        onSetTrackQueue(selectedPlaylist);
+        onSetCurrentTrackIndex(start);
+    }
 
     if(!isSelectedPlaylist) {
         return (
@@ -165,11 +174,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                                     display: selectedPlaylist.length >= 1 ? "" : "none", 
                                 }}
                                 className="PillButton Filled" 
-                                onClick={() => {
-                                    onHandleFetch(selectedPlaylist[0].track_id);
-                                    onSetTrackQueue(selectedPlaylist);
-                                    onSetCurrentTrackIndex(0);
-                                }}>
+                                onClick={handlePlayAll}>
                                 Play All
                             </button>
                             <button 
