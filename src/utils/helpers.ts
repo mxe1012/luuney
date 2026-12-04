@@ -1,4 +1,4 @@
-import type { ApiTrack, Playlist, TrackObject } from "./types";
+import type { ApiArtist, ApiTrack, ArtistObject, Playlist, TrackObject } from "./types";
 
 import { STORAGE_KEYS } from "./storage";
 
@@ -25,11 +25,31 @@ export function toTrackObject(apiTrack: ApiTrack): TrackObject {
     };
 }
 
+export function toArtistObject(apiArtist: ApiArtist): ArtistObject {
+
+    const { user_id, profile_picture, name, handle, track_count } = apiArtist;
+
+    return {
+        user_id,
+        profile_picture: profile_picture?.["480x480"] ?? `/assets/covers/${coverThemeSwap()}/placeholder-cover-person.svg`,
+        name,
+        handle,
+        track_count
+    }
+}
+
 // tracks without a stream URL can't be played, so they are left out
 export function toTrackObjects(apiTracks: ApiTrack[]): TrackObject[] {
     return apiTracks
         .filter((apiTrack) => apiTrack.stream?.url)
         .map(toTrackObject);
+}
+
+// users without a single track do not count as artists, so they are left out
+export function toArtistObjects(apiArtists: ApiArtist[]): ArtistObject[] {
+    return apiArtists
+        .filter((apiArtist) => apiArtist.track_count >= 1)
+        .map(toArtistObject);
 }
 
 // the playing track goes first, so the rest of the shuffle follows it
