@@ -4,6 +4,7 @@ import type { AudioPlayerControlsContextType, LibraryContextType } from "../util
 import { LibraryContext } from "../hooks/LibraryContext";
 import { AudioPlayerControlsContext } from "../hooks/AudioPlayerControlsContext";
 import SnackbarProvider from "../hooks/SnackbarContext";
+import SearchProvider from "../hooks/SearchContext";
 
 // Default library values for components that read from LibraryContext.
 export function makeLibrary(overrides: Partial<LibraryContextType> = {}): LibraryContextType {
@@ -38,14 +39,16 @@ export function splitLibrary<P>(overrides: Partial<P & LibraryContextType>) {
     return { library: makeLibrary(library), props };
 }
 
-// Wraps a component in the snackbar and the given library, the way Dashboard does,
+// Wraps a component in the snackbar, the given library and the search state, the way Dashboard does,
 // and in the player's control handlers when given, the way AudioPlayer does.
 export function withLibrary(library: LibraryContextType, controls?: AudioPlayerControlsContextType) {
     return function LibraryWrapper({ children }: ChildrenProps) {
         return (
             <SnackbarProvider>
                 <LibraryContext value={library}>
-                    {controls ? <AudioPlayerControlsContext value={controls}>{children}</AudioPlayerControlsContext> : children}
+                    <SearchProvider>
+                        {controls ? <AudioPlayerControlsContext value={controls}>{children}</AudioPlayerControlsContext> : children}
+                    </SearchProvider>
                 </LibraryContext>
             </SnackbarProvider>
         );

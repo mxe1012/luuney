@@ -1,0 +1,208 @@
+import { useState, useRef } from "react";
+
+import { fetchTrackByQuery, fetchTracksByUser, fetchUsers } from "../utils/data";
+
+import type { ArtistObject, TrackObject } from "../utils/types";
+import type { SearchContextType } from "../utils/context_types";
+
+import { useSnackbar } from "./SnackbarContext";
+import { toArtistObjects, toTrackObjects } from "../utils/helpers";
+
+const SEARCH_TYPES = ["tracks", "artists"];
+const DEBOUNCE_MS = 600;
+
+// the search pane's state: what is searched for, the results, and whether a search is loading.
+// searchRef holds the latest request, so a response for an older one is ignored when it arrives late
+export function useSearch(): SearchContextType {
+
+    const [searchType, setSearchType] = useState(SEARCH_TYPES[0]);
+
+    const [trackList, setTrackList] = useState<TrackObject[]>([]);
+    const [artistList, setArtistList] = useState<ArtistObject[]>([]);
+
+    const [searchTrack, setSearchTrack] = useState("");
+    const [searchArtist, setSearchArtist] = useState("");
+
+    const [isLoaded, setIsLoaded] = useState(true);
+
+    const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const searchRef = useRef<string>("");
+
+    const { showSnackbar } = useSnackbar();
+
+    function handleSearchType(e: React.ChangeEvent<HTMLSelectElement>) {
+        const type = e.target.value;
+        setSearchType(type);
+
+        if(type === SEARCH_TYPES[0]) {
+            setArtistList([]);
+        }
+        else if(type === SEARCH_TYPES[1]) {
+            setTrackList([]);
+        }
+        showSnackbar("Searching by " + type)
+    }
+
+    async function handleSearchTracks(e: React.ChangeEvent<HTMLInputElement>) {
+
+        setIsLoaded(false);
+        setTrackList([]);
+        setArtistList([]);
+
+        const query = e.target.value;
+        setSearchTrack(query);
+
+        if(debounceTimer.current) {
+            clearTimeout(debounceTimer.current);
+        }
+
+        searchRef.current = query;
+
+        if (query.trim().length === 0) {
+            setTrackList([]);
+            setIsLoaded(true);
+            return;
+        }
+
+        debounceTimer.current = setTimeout(() => {
+            debouncedFetchTracks(query)
+        }, DEBOUNCE_MS)
+    }
+
+    async function debouncedFetchTracks(query: string) {
+
+        try {
+            const result = await fetchTrackByQuery(query);
+
+            if(searchRef.current !== query) {
+                setIsLoaded(true);
+                return;
+            }
+
+            setTrackList(toTrackObjects(result.data));
+            setIsLoaded(true);
+        }
+        catch(e) {
+            if(searchRef.current !== query) {
+                setIsLoaded(true);
+                return;
+            }
+            setIsLoaded(true);
+            showSnackbar("Could not search for tracks.");
+            console.error(e);
+        }
+    }
+
+    async function handleSearchArtists(e: React.ChangeEvent<HTMLInputElement>) {
+
+        setIsLoaded(false);
+        setTrackList([]);
+        setArtistList([]);
+
+        const query = e.target.value;
+        setSearchArtist(query);
+
+        if(debounceTimer.current) {
+            clearTimeout(debounceTimer.current);
+        }
+
+        searchRef.current = query;
+
+        if (query.trim().length === 0) {
+            setArtistList([]);
+            setIsLoaded(true);
+            return;
+        }
+
+        debounceTimer.current = setTimeout(() => {
+            debouncedFetchTracksByArtists(query)
+        }, DEBOUNCE_MS)
+    }
+
+    async function debouncedFetchTracksByArtists(query: string) {
+
+        try {
+            const result = await fetchUsers(query);
+
+            if(searchRef.current !== query) {
+                setIsLoaded(true);
+                return;
+            }
+
+            const newList: ArtistObject[] = toArtistObjects(result.data);
+
+            setArtistList(newList);
+            setIsLoaded(true);
+        }
+        catch(e) {
+            if(searchRef.current !== query) {
+                setIsLoaded(true);
+                return;
+            }
+            setIsLoaded(true);
+            showSnackbar("Could not search for artists.");
+            console.error(e);
+        }
+    }
+
+    async function handleFetchTracksByUserId(id: number) {
+
+        // keyed by the artist, so typing a new search while their tracks load drops them when they arrive
+        const key = `artist:${id}`;
+        if(debounceTimer.current) {
+            clearTimeout(debounceTimer.current);
+        }
+
+        searchRef.current = key;
+
+        setIsLoaded(false);
+
+        try {
+            const result = await fetchTracksByUser(id);
+
+            if(searchRef.current !== key) return;
+
+            setTrackList(toTrackObjects(result.data));
+            setIsLoaded(true);
+        }
+        catch(e) {
+            if(searchRef.current !== key) return;
+
+            setIsLoaded(true);
+            showSnackbar("Could not search for tracks by user.");
+            console.error(e);
+        }
+    }
+
+    // shows tracks that were loaded elsewhere, e.g. an artist's tracks from Top Artists, as the track results
+    function showTracks(tracks: TrackObject[]) {
+        if(debounceTimer.current) {
+            clearTimeout(debounceTimer.current);
+        }
+
+        searchRef.current = "";
+
+        setSearchType(SEARCH_TYPES[0]);
+        setSearchTrack("");
+        setSearchArtist("");
+        setArtistList([]);
+        setTrackList(tracks);
+        setIsLoaded(true);
+    }
+
+    return {
+        searchType,
+        searchTypes: SEARCH_TYPES,
+        trackList,
+        artistList,
+        searchTrack,
+        searchArtist,
+        isLoaded,
+        onHandleSearchType: handleSearchType,
+        onHandleSearchTracks: handleSearchTracks,
+        onHandleSearchArtists: handleSearchArtists,
+        onHandleFetchTracksByUserId: handleFetchTracksByUserId,
+        onSetArtistList: setArtistList,
+        onShowTracks: showTracks,
+    };
+}

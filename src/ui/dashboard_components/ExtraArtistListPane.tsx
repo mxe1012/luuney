@@ -4,6 +4,7 @@ import type { ArtistObject, ExtraArtistListPaneProps } from "../../utils/types";
 import { fetchTracksByUser } from "../../utils/data";
 import { useLibrary } from "../../hooks/LibraryContext";
 import { useSnackbar } from "../../hooks/SnackbarContext";
+import { useSearchPane } from "../../hooks/SearchContext";
 import CoverImage from "../CoverImage";
 import PaginationController from "../PaginationController";
 import SkeletonExtraListPane from "../skeletons/SkeletonExtraListPane";
@@ -15,6 +16,8 @@ export default function ExtraArtistListPane({list, heading, isLoaded}: ExtraArti
     const { onHandleFetch, onIsPlaying, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
 
     const { showSnackbar } = useSnackbar();
+
+    const { onShowTracks } = useSearchPane();
 
     async function handlePlayArtist(artist: ArtistObject) {
         try {
@@ -30,6 +33,7 @@ export default function ExtraArtistListPane({list, heading, isLoaded}: ExtraArti
             onIsPlaying(false);
             onSetCurrentTrackIndex(0);
             onSetTrackQueue(tracks);
+            onShowTracks(tracks);
         }
         catch (e) {
             showSnackbar("Could not load tracks by artist.");

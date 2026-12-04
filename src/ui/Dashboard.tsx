@@ -21,6 +21,7 @@ import ExtraTrackListPane from "./dashboard_components/ExtraTrackListPane";
 import { coverThemeSwap, isOnline, isSameEntry, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
+import SearchProvider from "../hooks/SearchContext";
 
 const MAX_LENGTH = 50;
 
@@ -300,6 +301,7 @@ export default function Dashboard() {
 
     return (
         <LibraryContext value={library}>
+        <SearchProvider>
             <div className="MusicDashboard">
                 <div>
                     <PlaylistPane
@@ -351,6 +353,7 @@ export default function Dashboard() {
                 list={latest}
                 heading="Latest Tracks"
             />
+        </SearchProvider>
         </LibraryContext>
        
     )

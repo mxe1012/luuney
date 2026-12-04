@@ -64,6 +64,11 @@ function playlistPane() {
     return within(screen.getByRole("button", { name: "Recents" }).closest(".Pane") as HTMLElement);
 }
 
+// found from its search box rather than a class name, so restyling the pane doesn't break it
+function searchPane() {
+    return within(screen.getByPlaceholderText(/^Search (Tracks|Artists)/).closest(".Pane") as HTMLElement);
+}
+
 function mainPlayer() {
     return document.querySelector(".AudioPlayer") as HTMLElement;
 }
@@ -182,6 +187,21 @@ describe("Dashboard", () => {
             expect(mockFetchTrackById).toHaveBeenLastCalledWith(21);
             expect(stored<TrackObject[]>("track_queue").map((track) => track.track_id)).toEqual([21, 22, 23]);
             expect(stored<number>("current_track_index")).toBe(0);
+        });
+
+        it("lists the clicked artist's tracks in the search pane", async () => {
+            mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(7)] });
+            mockFetchTracksByUser.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22)] });
+            render_();
+            await flushInitialFetch();
+
+            await act(async () => {
+                fireEvent.click(within(sectionFor("Top Artists")).getByText("Artist 7").closest("button")!);
+            });
+
+            expect(searchPane().getByText("Track 21")).toBeTruthy();
+            expect(searchPane().getByText("Track 22")).toBeTruthy();
+            expect(mockFetchTracksByUser).toHaveBeenCalledTimes(1);
         });
     });
 

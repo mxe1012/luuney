@@ -1,5 +1,5 @@
 import type React from "react";
-import type { TrackObject, Playlist } from "./types";
+import type { ArtistObject, TrackObject, Playlist } from "./types";
 import type { ChangeEvent } from "react";
 
 export interface SnackbarContextType {
@@ -19,6 +19,22 @@ export interface LibraryContextType {
     onIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
     onSetTrackQueue: (list: TrackObject[]) => void;
     onSetCurrentTrackIndex: React.Dispatch<React.SetStateAction<number>>;
+}
+
+export interface SearchContextType {
+    searchType: string;
+    searchTypes: string[];
+    trackList: TrackObject[];
+    artistList: ArtistObject[];
+    searchTrack: string;
+    searchArtist: string;
+    isLoaded: boolean;
+    onHandleSearchType: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
+    onHandleSearchTracks: (e: ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
+    onHandleSearchArtists: (e: ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
+    onHandleFetchTracksByUserId: (id: number) => Promise<void>;
+    onSetArtistList: React.Dispatch<React.SetStateAction<ArtistObject[]>>;
+    onShowTracks: (tracks: TrackObject[]) => void;
 }
 
 export interface AudioPlayerControlsContextType {
