@@ -17,7 +17,7 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
-import ExtraListPane from "./dashboard_components/ExtraListPane";
+import ExtraTrackListPane from "./dashboard_components/ExtraTrackListPane";
 import { coverThemeSwap, isOnline, isSameEntry, toTrackObject, toTrackObjects } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 
@@ -313,12 +313,12 @@ export default function Dashboard() {
                     <SearchListPane />
                 </div>
             </div>
-            <ExtraListPane
+            <ExtraTrackListPane
                 isLoaded={isLoadedTrending}
                 list={trending}
                 heading="Trending Tracks (Top 100)"
             />
-            <ExtraListPane
+            <ExtraTrackListPane
                 isLoaded={isLoadedLatest}
                 list={latest}
                 heading="Latest Tracks"
