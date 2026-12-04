@@ -148,7 +148,7 @@ export interface ListButtonProps {
     hasFavoriteButton: boolean;
 }
 
-export interface ExtraListPaneProps {
+export interface ExtraTrackListPaneProps {
     list: TrackObject[];
     heading: string;
     isLoaded: boolean;
