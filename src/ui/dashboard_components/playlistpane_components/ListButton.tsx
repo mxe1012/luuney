@@ -71,6 +71,13 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
         setOpenMenu("playlists");
     }
 
+    function handlePlayAlone() {
+        onHandleFetch(track.track_id);
+        onSetTrackQueue([]);
+        onSetCurrentTrackIndex(0);
+        setOpenMenu(null);
+    }
+
     function handlePlayNext() {
         onHandlePlayInQueue(track, "next");
         setOpenMenu(null);
@@ -142,8 +149,11 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
                     <button className="PopupMenuItem" onClick={handlePlayNext}>
                         Play Next
                     </button>
-                    <button className="PopupMenuItem" onClick={handlePlayLast}>
+                    <button className ="PopupMenuItem" onClick={handlePlayLast}>
                         Play Last
+                    </button>
+                    <button className="PopupMenuItem" onClick={handlePlayAlone}>
+                        Play Alone
                     </button>
                     {hasDeleteButton && 
                         <button className="PopupMenuItem" onClick={handleRemove}>
