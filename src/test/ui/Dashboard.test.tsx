@@ -3,8 +3,8 @@ import { render, cleanup, fireEvent, screen, act, within } from "@testing-librar
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import Dashboard from "../../ui/Dashboard";
 import SnackbarProvider from "../../hooks/SnackbarContext";
-import { makeApiTrack, makePlaylist, makeTrack, makeTracks } from "../fixtures";
-import { fetchTrackById, fetchTrackLatest, fetchTrackTrending } from "../../utils/data";
+import { makeApiTrack, makeApiUser, makePlaylist, makeTrack, makeTracks } from "../fixtures";
+import { fetchTopArtists, fetchTrackById, fetchTrackLatest, fetchTracksByUser, fetchTrackTrending } from "../../utils/data";
 import type { Playlist, TrackObject } from "../../utils/types";
 
 vi.mock("../../utils/data", () => ({
@@ -14,6 +14,7 @@ vi.mock("../../utils/data", () => ({
     fetchTrackByQuery: vi.fn(),
     fetchUsers: vi.fn(),
     fetchTracksByUser: vi.fn(),
+    fetchTopArtists: vi.fn(),
 }));
 
 // Web Audio / canvas are covered by Visualizer's own tests.
@@ -22,6 +23,8 @@ vi.mock("../../ui/dashboard_components/audioplayer_components/Visualizer", () =>
 const mockFetchTrackById = vi.mocked(fetchTrackById);
 const mockFetchTrending = vi.mocked(fetchTrackTrending);
 const mockFetchLatest = vi.mocked(fetchTrackLatest);
+const mockFetchTopArtists = vi.mocked(fetchTopArtists);
+const mockFetchTracksByUser = vi.mocked(fetchTracksByUser);
 
 function render_() {
     return render(<Dashboard />, { wrapper: SnackbarProvider });
@@ -52,7 +55,7 @@ function sectionFor(heading: string) {
 
 async function playFromTrending(title: string) {
     await act(async () => {
-        fireEvent.click(within(sectionFor("Trending Tracks (Top 100)")).getByText(title).closest("button")!);
+        fireEvent.click(within(sectionFor("Trending Tracks")).getByText(title).closest("button")!);
     });
 }
 
@@ -72,6 +75,8 @@ describe("Dashboard", () => {
         mockFetchTrackById.mockReset();
         mockFetchTrending.mockReset().mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
         mockFetchLatest.mockReset().mockResolvedValue({ data: [makeApiTrack(3)] });
+        mockFetchTopArtists.mockReset().mockResolvedValue({ data: [] });
+        mockFetchTracksByUser.mockReset();
         mockFetchTrackById.mockImplementation(async (id: number) => trackFromApi(id));
 
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -93,14 +98,15 @@ describe("Dashboard", () => {
 
             expect(mockFetchTrending).toHaveBeenCalledTimes(1);
             expect(mockFetchLatest).toHaveBeenCalledTimes(1);
-            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(2);
+            expect(mockFetchTopArtists).toHaveBeenCalledTimes(1);
+            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(3);
 
             await flushInitialFetch();
 
             expect(mockFetchTrending).toHaveBeenCalledTimes(1);
             expect(mockFetchLatest).toHaveBeenCalledTimes(1);
             expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(0);
-            expect(within(sectionFor("Trending Tracks (Top 100)")).getByText("Track 1")).toBeTruthy();
+            expect(within(sectionFor("Trending Tracks")).getByText("Track 1")).toBeTruthy();
             expect(within(sectionFor("Latest Tracks")).getByText("Track 3")).toBeTruthy();
         });
 
@@ -111,7 +117,7 @@ describe("Dashboard", () => {
             render_();
             await flushInitialFetch();
 
-            const trending = sectionFor("Trending Tracks (Top 100)");
+            const trending = sectionFor("Trending Tracks");
             expect(within(trending).getByText("Track 1")).toBeTruthy();
             expect(within(trending).queryByText("Track 2")).toBeNull();
             expect(trending.querySelector(".ListCover img")?.getAttribute("src")).toBe(
@@ -137,6 +143,45 @@ describe("Dashboard", () => {
             await flushInitialFetch();
 
             expect(snackbarText()).toBe("Failed to fetch latest tracks.");
+        });
+    });
+
+    describe("top artists", () => {
+        it("shows the top artists once loaded, leaving out users without tracks", async () => {
+            mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(1), makeApiUser(2, { track_count: 0 })] });
+            render_();
+            await flushInitialFetch();
+
+            const artists = sectionFor("Top Artists");
+            expect(within(artists).getByText("Artist 1")).toBeTruthy();
+            expect(within(artists).getByText("3 tracks")).toBeTruthy();
+            expect(within(artists).queryByText("Artist 2")).toBeNull();
+        });
+
+        it("keeps a skeleton and shows a snackbar when the fetch fails", async () => {
+            mockFetchTopArtists.mockRejectedValue(new Error("down"));
+            const { container } = render_();
+
+            await flushInitialFetch();
+
+            expect(snackbarText()).toBe("Error loading top artists!");
+            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(1);
+        });
+
+        it("plays an artist's tracks from the first one when the artist is clicked", async () => {
+            mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(7)] });
+            mockFetchTracksByUser.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22), makeApiTrack(23)] });
+            render_();
+            await flushInitialFetch();
+
+            await act(async () => {
+                fireEvent.click(within(sectionFor("Top Artists")).getByText("Artist 7").closest("button")!);
+            });
+
+            expect(mockFetchTracksByUser).toHaveBeenCalledWith(7);
+            expect(mockFetchTrackById).toHaveBeenLastCalledWith(21);
+            expect(stored<TrackObject[]>("track_queue").map((track) => track.track_id)).toEqual([21, 22, 23]);
+            expect(stored<number>("current_track_index")).toBe(0);
         });
     });
 
