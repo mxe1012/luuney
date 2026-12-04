@@ -397,4 +397,43 @@ describe("PlaylistSelectionList", () => {
             expect(screen.getByText("Track 11")).toBeTruthy();
         });
     });
+
+    describe("Play All button", () => {
+        function open(name: string) {
+            fireEvent.click(screen.getByText(name).closest("button")!);
+        }
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it("plays the open playlist from its first track when shuffle is off", () => {
+            const onHandleFetch = vi.fn();
+            const onSetTrackQueue = vi.fn();
+            const onSetCurrentTrackIndex = vi.fn();
+            setup(PLAYLISTS, { onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex });
+            open("Chill");
+
+            fireEvent.click(screen.getByText("Play All"));
+
+            expect(onHandleFetch).toHaveBeenCalledWith(1);
+            expect(onSetTrackQueue).toHaveBeenCalledWith(PLAYLISTS[0].tracks);
+            expect(onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
+        });
+
+        it("plays the open playlist from a random track when shuffle is on", () => {
+            vi.spyOn(Math, "random").mockReturnValue(0.6); // 0.6 of 2 tracks → index 1
+            const onHandleFetch = vi.fn();
+            const onSetTrackQueue = vi.fn();
+            const onSetCurrentTrackIndex = vi.fn();
+            setup(PLAYLISTS, { isShuffle: true, onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex });
+            open("Chill");
+
+            fireEvent.click(screen.getByText("Play All"));
+
+            expect(onHandleFetch).toHaveBeenCalledWith(2);
+            expect(onSetTrackQueue).toHaveBeenCalledWith(PLAYLISTS[0].tracks);
+            expect(onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
+        });
+    });
 });
