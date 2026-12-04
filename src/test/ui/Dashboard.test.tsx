@@ -430,6 +430,68 @@ describe("Dashboard", () => {
         });
     });
 
+    // before anything has played, the player holds a placeholder track (track_id -1) that must never be saved.
+    // these tests only check that a message is shown, not its wording, so the snackbar text can change freely
+    describe("with no track loaded", () => {
+        function openPlaylistMenu() {
+            fireEvent.click(within(mainPlayer()).getByLabelText("playlist menu"));
+        }
+
+        it("the favorite button saves nothing and says no track is loaded", async () => {
+            render_();
+            await flushInitialFetch();
+
+            await act(async () => {
+                fireEvent.click(within(mainPlayer()).getByLabelText("favorite"));
+            });
+
+            expect(stored<TrackObject[]>("favorite_tracks")).toEqual([]);
+            expect(snackbarText()).toBeTruthy();
+            expect(within(mainPlayer()).getByLabelText("favorite").querySelector("img")?.getAttribute("src")).toBe(
+                "/assets/favorite_icons/not_favorited.svg",
+            );
+        });
+
+        it("creating a playlist from the player creates nothing and says no track is loaded", async () => {
+            render_();
+            await flushInitialFetch();
+            openPlaylistMenu();
+
+            fireEvent.change(within(mainPlayer()).getByPlaceholderText("Playlist"), { target: { value: "Road Trip" } });
+            fireEvent.click(within(mainPlayer()).getByText("+"));
+
+            expect(stored<Playlist[]>("user_playlists")).toEqual([]);
+            expect(snackbarText()).toBeTruthy();
+        });
+
+        it("adding to a playlist from the player leaves it unchanged and says no track is loaded", async () => {
+            localStorage.setItem("user_playlists", JSON.stringify([makePlaylist("p1", [makeTrack(9)], "Chill")]));
+            render_();
+            await flushInitialFetch();
+            openPlaylistMenu();
+
+            fireEvent.click(within(mainPlayer()).getByText("Chill"));
+
+            expect(stored<Playlist[]>("user_playlists")[0].tracks.map((t) => t.track_id)).toEqual([9]);
+            expect(snackbarText()).toBeTruthy();
+        });
+
+        it("still creates an empty playlist from the Playlists tab", async () => {
+            render_();
+            await flushInitialFetch();
+            fireEvent.click(screen.getByText("Playlists"));
+
+            fireEvent.click(playlistPane().getByLabelText("create playlist"));
+            fireEvent.change(playlistPane().getByPlaceholderText("Playlist name"), { target: { value: "Road Trip" } });
+            fireEvent.click(document.querySelector(".PopupMenu.OpensDown button") as HTMLButtonElement);
+
+            const playlists = stored<Playlist[]>("user_playlists");
+            expect(playlists.map((p) => p.name)).toEqual(["Road Trip"]);
+            expect(playlists[0].tracks).toEqual([]);
+            expect(snackbarText()).toBeTruthy();
+        });
+    });
+
     describe("deleting queued tracks", () => {
         // Favorites and trending both hold tracks 1-4, so the same tracks can be queued from either list.
         beforeEach(() => {
