@@ -894,6 +894,39 @@ describe("Dashboard", () => {
             });
         });
 
+        describe("playing a track alone", () => {
+            async function playAloneFromPane(title: string) {
+                fireEvent.click(within(shownRow(title)).getByLabelText(/^More actions for/));
+                await act(async () => {
+                    fireEvent.click(screen.getByText("Play Alone"));
+                });
+            }
+
+            it("plays only that track, with nothing up next, and stops when it ends", async () => {
+                await playFromFavorites("Track 1");
+                expect(upNextTitles()).toEqual(["Track 2", "Track 3", "Track 4"]);
+
+                await playAloneFromPane("Track 3");
+
+                expect(nowPlaying()).toBe("Track 3");
+                expect(upNextTitles()).toEqual([]);
+                expect(stored<TrackObject[]>("track_queue")).toEqual([]);
+                expect(stored<string | null>("queue_source")).toBeNull();
+
+                const fetches = mockFetchTrackById.mock.calls.length;
+                await endTrack();
+                expect(mockFetchTrackById).toHaveBeenCalledTimes(fetches);
+            });
+
+            it("leaves the list it was played from untouched", async () => {
+                await playFromFavorites("Track 1");
+
+                await playAloneFromPane("Track 3");
+
+                expect(stored<TrackObject[]>("favorite_tracks").map((track) => track.track_id)).toEqual([1, 2, 3, 4]);
+            });
+        });
+
         describe("clearing the queue", () => {
             function clearQueue() {
                 fireEvent.click(within(document.querySelector(".UpNextList") as HTMLElement).getByRole("button", { name: "Clear" }));
