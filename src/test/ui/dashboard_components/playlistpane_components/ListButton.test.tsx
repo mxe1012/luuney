@@ -30,6 +30,12 @@ function actionMenu() {
     return document.querySelector(".PopupMenu.Floating") as HTMLElement | null;
 }
 
+// "Add to Playlist" swaps the actions menu for a separate menu of playlists
+function openPlaylistMenu() {
+    openActionMenu();
+    fireEvent.click(screen.getByText("Add to Playlist"));
+}
+
 function mainButton() {
     return screen.getByText("Track 2").closest("button") as HTMLButtonElement;
 }
@@ -113,7 +119,7 @@ describe("ListButton", () => {
         it("adds the track to a playlist", () => {
             const onHandleAddToPlaylist = vi.fn();
             const { props } = setup({ playlists: [makePlaylist("pl-1", [], "Chill")], onHandleAddToPlaylist });
-            openActionMenu();
+            openPlaylistMenu();
 
             fireEvent.click(screen.getByText("Chill"));
 
@@ -124,7 +130,7 @@ describe("ListButton", () => {
         it("creates a new playlist with the track", () => {
             const onHandleCreatePlaylist = vi.fn();
             const { props } = setup({ onHandleCreatePlaylist });
-            openActionMenu();
+            openPlaylistMenu();
 
             fireEvent.change(screen.getByPlaceholderText("Playlist"), { target: { value: "Road Trip" } });
             fireEvent.click(screen.getByText("+"));
@@ -145,7 +151,7 @@ describe("ListButton", () => {
             setup();
             openActionMenu();
 
-            fireEvent.mouseDown(screen.getByPlaceholderText("Playlist"));
+            fireEvent.mouseDown(screen.getByText("Play Next"));
 
             expect(actionMenu()).not.toBeNull();
         });
@@ -161,7 +167,7 @@ describe("ListButton", () => {
 
         it("stays open while its own playlist list scrolls", () => {
             setup({ playlists: [makePlaylist("pl-1", [], "Chill")] });
-            openActionMenu();
+            openPlaylistMenu();
 
             fireEvent.scroll(actionMenu()!.querySelector(".PopupMenuList")!);
 
@@ -207,12 +213,56 @@ describe("ListButton", () => {
             expect(actionMenu()).toBeNull();
         });
 
-        it("lists Play Next and Play Last before Remove", () => {
+        it("lists Add to Playlist, Play Next, Play Last and Remove, in that order", () => {
             setup({ hasDeleteButton: true });
             openActionMenu();
 
             const items = Array.from(actionMenu()!.querySelectorAll(":scope > .PopupMenuItem")).map((item) => item.textContent?.trim());
-            expect(items).toEqual(["Play Next", "Play Last", "Remove"]);
+            expect(items).toEqual(["Add to Playlist", "Play Next", "Play Last", "Remove"]);
+        });
+
+        it("keeps the playlists out of the actions menu", () => {
+            setup({ playlists: [makePlaylist("pl-1", [], "Chill")] });
+            openActionMenu();
+
+            expect(screen.queryByText("Chill")).toBeNull();
+            expect(screen.queryByPlaceholderText("Playlist")).toBeNull();
+        });
+
+        it("Add to Playlist replaces the actions menu with a separate playlist menu", () => {
+            setup({ playlists: [makePlaylist("pl-1", [], "Chill")] });
+
+            openPlaylistMenu();
+
+            expect(document.querySelectorAll(".PopupMenu.Floating")).toHaveLength(1);
+            expect(screen.getByText("Chill")).toBeTruthy();
+            expect(screen.getByPlaceholderText("Playlist")).toBeTruthy();
+            expect(screen.queryByText("Play Next")).toBeNull();
+            expect(screen.getByLabelText("More actions for Track 2").getAttribute("aria-expanded")).toBe("true");
+        });
+
+        it("opens the playlist menu where the actions menu was", () => {
+            setup();
+            const button = screen.getByLabelText("More actions for Track 2");
+            vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
+            vi.spyOn(button, "getBoundingClientRect").mockReturnValue({ top: 100, bottom: 130, right: 500 } as DOMRect);
+
+            fireEvent.click(button);
+            fireEvent.click(screen.getByText("Add to Playlist"));
+
+            expect(actionMenu()?.style.top).toBe("140px");
+        });
+
+        it("closes the playlist menu when clicking outside it or the more actions button", () => {
+            setup();
+
+            openPlaylistMenu();
+            fireEvent.mouseDown(document.body);
+            expect(actionMenu()).toBeNull();
+
+            openPlaylistMenu();
+            fireEvent.click(screen.getByLabelText("More actions for Track 2"));
+            expect(actionMenu()).toBeNull();
         });
 
         it("removes the entry from a list via onDeleteEntry + onListDeleteEntry", () => {
