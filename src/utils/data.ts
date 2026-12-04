@@ -117,3 +117,22 @@ export async function fetchTracksByUser(id: number) {
         throw e;
     }
 }
+
+export async function fetchTopArtists() {
+
+    try {
+        const result = await fetch(`https://api.audius.co/v1/users/top`);
+
+        if (result.ok) {
+            const data = await result.json();
+            return data;
+        }
+
+        throw new Error(`Failed with code ${result.status}`);
+
+    }
+    catch(e) {
+        console.error(e);
+        throw e;
+    }
+}
