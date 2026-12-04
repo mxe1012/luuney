@@ -492,6 +492,29 @@ describe("Dashboard", () => {
         });
     });
 
+    describe("Play All with shuffle on", () => {
+        it("starts Favorites from a random track and shuffles the rest after it", async () => {
+            localStorage.setItem("favorite_tracks", JSON.stringify(makeTracks(4)));
+            render_();
+            await flushInitialFetch();
+            fireEvent.click(within(mainPlayer()).getByRole("button", { name: "Shuffle Off" }));
+            fireEvent.click(screen.getByText("Favorites"));
+
+            // 0.5 of 4 tracks → Track 3 starts; the other values only order the rest
+            vi.spyOn(Math, "random").mockReturnValueOnce(0.5).mockReturnValue(0.3);
+            const playAll = playlistPane().getAllByText("Play All").find((button) => button.style.display !== "none")!;
+            await act(async () => {
+                fireEvent.click(playAll);
+            });
+
+            expect(mockFetchTrackById).toHaveBeenLastCalledWith(3);
+            const shuffled = stored<TrackObject[]>("shuffle_track_queue").map((track) => track.track_id);
+            expect(shuffled[0]).toBe(3);
+            expect([...shuffled].sort()).toEqual([1, 2, 3, 4]);
+            expect(stored<number>("current_track_index")).toBe(0);
+        });
+    });
+
     describe("deleting queued tracks", () => {
         // Favorites and trending both hold tracks 1-4, so the same tracks can be queued from either list.
         beforeEach(() => {
