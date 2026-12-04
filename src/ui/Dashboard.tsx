@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { fetchTrackById, fetchTrackLatest, fetchTrackTrending } from "../utils/data";
+import { fetchTopArtists, fetchTrackById, fetchTrackLatest, fetchTrackTrending } from "../utils/data";
 
 import AudioPlayer from "./dashboard_components/AudioPlayer";
 
-import type { Playlist, TrackObject } from "../utils/types";
+import type { ArtistObject, Playlist, TrackObject } from "../utils/types";
 import type { LibraryContextType } from "../utils/context_types";
 
 import { LibraryContext } from "../hooks/LibraryContext";
@@ -18,8 +18,9 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
 import ExtraTrackListPane from "./dashboard_components/ExtraTrackListPane";
-import { coverThemeSwap, isOnline, isSameEntry, toTrackObject, toTrackObjects } from "../utils/helpers";
+import { coverThemeSwap, isOnline, isSameEntry, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
+import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 
 const MAX_LENGTH = 50;
 
@@ -51,8 +52,12 @@ export default function Dashboard() {
     const [trending, setTrending] = useState<TrackObject[]>([]);
     const [latest, setLatest] = useState<TrackObject[]>([]);
 
+    const [topArtists, setTopArtists] = useState<ArtistObject[]>([]);
+
     const [isLoadedTrending, setIsLoadedTrending] = useState(false);
     const [isLoadedLatest, setIsLoadedLatest] = useState(false);
+
+    const [isLoadedTopArtists, setIsLoadedTopArtists] = useState(false);
 
     const {
         trackQueue,
@@ -126,6 +131,23 @@ export default function Dashboard() {
             showSnackbar("Failed to fetch latest tracks.");
             console.error("Failed to fetch latest tracks:", latestResult.reason);
         }
+    }
+
+    async function handleGetTopArtists() {
+
+        try {
+            const result = await fetchTopArtists();
+
+            const newList: ArtistObject[] = toArtistObjects(result.data);
+
+            setTopArtists(newList);
+            setIsLoadedTopArtists(true);
+        }
+        catch(e) {
+            showSnackbar("Error loading top artists!", 8000)
+            console.error(e);
+        }
+
     }
 
     function handleAddToRecents(entry: TrackObject) {
@@ -239,6 +261,7 @@ export default function Dashboard() {
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         handleGetTrendingAndLatest()
+        handleGetTopArtists();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
@@ -316,7 +339,12 @@ export default function Dashboard() {
             <ExtraTrackListPane
                 isLoaded={isLoadedTrending}
                 list={trending}
-                heading="Trending Tracks (Top 100)"
+                heading="Trending Tracks"
+            />
+            <ExtraArtistListPane 
+                isLoaded={isLoadedTopArtists}
+                list={topArtists}
+                heading="Top Artists"
             />
             <ExtraTrackListPane
                 isLoaded={isLoadedLatest}
@@ -324,5 +352,6 @@ export default function Dashboard() {
                 heading="Latest Tracks"
             />
         </LibraryContext>
+       
     )
 }
