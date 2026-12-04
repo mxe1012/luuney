@@ -213,12 +213,24 @@ describe("ListButton", () => {
             expect(actionMenu()).toBeNull();
         });
 
-        it("lists Add to Playlist, Play Next, Play Last and Remove, in that order", () => {
+        it("plays the track alone with an empty queue and closes the menu", () => {
+            const { props } = setup();
+            openActionMenu();
+
+            fireEvent.click(screen.getByText("Play Alone"));
+
+            expect(props.onHandleFetch).toHaveBeenCalledWith(props.track.track_id);
+            expect(props.onSetTrackQueue).toHaveBeenCalledWith([]);
+            expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
+            expect(actionMenu()).toBeNull();
+        });
+
+        it("lists Add to Playlist, Play Next, Play Last, Play Alone and Remove, in that order", () => {
             setup({ hasDeleteButton: true });
             openActionMenu();
 
             const items = Array.from(actionMenu()!.querySelectorAll(":scope > .PopupMenuItem")).map((item) => item.textContent?.trim());
-            expect(items).toEqual(["Add to Playlist", "Play Next", "Play Last", "Remove"]);
+            expect(items).toEqual(["Add to Playlist", "Play Next", "Play Last", "Play Alone", "Remove"]);
         });
 
         it("keeps the playlists out of the actions menu", () => {
