@@ -13,6 +13,14 @@ export interface TrackObject {
     duration: number;
 }
 
+export interface ArtistObject {
+    user_id: number;
+    profile_picture: string;
+    name: string;
+    handle: string;
+    track_count: number;
+}
+
 // The fields of an Audius API track that Luuney reads.
 export interface ApiTrack {
     track_id: number;
@@ -23,9 +31,10 @@ export interface ApiTrack {
     stream: { url: string };
 }
 
-export interface ArtistObject {
+// The fields of an Audius API artist that Luuney reads.
+export interface ApiArtist { 
     user_id: number;
-    profile_picture: string;
+    profile_picture: { "480x480"?: string } | null;
     name: string;
     handle: string;
     track_count: number;
@@ -139,8 +148,14 @@ export interface ListButtonProps {
     hasFavoriteButton: boolean;
 }
 
-export interface ExtraListPaneProps {
+export interface ExtraTrackListPaneProps {
     list: TrackObject[];
+    heading: string;
+    isLoaded: boolean;
+}
+
+export interface ExtraArtistListPaneProps {
+    list: ArtistObject[];
     heading: string;
     isLoaded: boolean;
 }

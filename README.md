@@ -5,7 +5,7 @@
 [![CI](https://github.com/mxe1012/luuney/actions/workflows/ci.yml/badge.svg)](https://github.com/mxe1012/luuney/actions/workflows/ci.yml)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/6ef88167-4408-4ba6-9535-7112b2195b98/deploy-status)](https://app.netlify.com/projects/luuney/deploys)
 
-Luuney is a soft, dreamy music streaming app. Discover trending and new tracks, search for songs and artists, save favorites, and build your own playlists, all in a clean interface focused on listening.
+Luuney is a soft, dreamy music streaming app. Discover trending and new tracks and top artists, search for songs and artists, save favorites, and build your own playlists, all in a clean interface focused on listening.
 
 Music is streamed from [Audius](https://audius.co), a free and open music platform. You don't need an account or an API key.
 
@@ -13,7 +13,7 @@ Music is streamed from [Audius](https://audius.co), a free and open music platfo
 
 ## Features
 
-- **Discover**: browse the top 100 trending tracks and the latest uploads on Audius.
+- **Discover**: browse trending tracks, top artists, and the latest uploads on Audius. Choosing an artist plays their tracks.
 - **Search**: find tracks by title, or search for an artist and open their catalog. Results appear as you type.
 - **Full audio player**: play/pause, seek, skip ±10 seconds, volume and mute, shuffle, and repeat (off / one / all).
 - **Keyboard shortcuts**: <kbd>Space</kbd> plays and pauses, <kbd>M</kbd> mutes, <kbd>+</kbd> / <kbd>-</kbd> change the volume, and <kbd>←</kbd> / <kbd>→</kbd> skip back and forward 10 seconds. Shortcuts are ignored while you type in a text field.
