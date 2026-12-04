@@ -35,7 +35,10 @@ export default function AddToPlaylist({track}: AddToPlaylistProps) {
                     <li key={element.id}> 
                         <button className="PopupMenuItem" onClick={() => {
                             onHandleAddToPlaylist(element.id, track);
-                            showSnackbar("Track added to " + element.name + "!")
+                            showSnackbar(
+                                track.track_id === -1 
+                                ? "No track loaded!\nLoad a track to add it to a playlist!" 
+                                : "Track added to " + element.name + "!")
                         }}>
                             <p className="NoMargin ListText">{element.name}</p>
                         </button>

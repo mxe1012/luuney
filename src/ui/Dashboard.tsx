@@ -136,6 +136,11 @@ export default function Dashboard() {
     }
 
     function handleAddToFavorites(entry: TrackObject) {
+        if(entry.track_id === -1) { //placeholder track case
+            showSnackbar("No track loaded!\nLoad a track to add it to your favorites!");
+            return;
+        }
+
         const isInList = favorites.some((element) => isSameEntry(element, entry));
 
         if(isInList) {
@@ -153,6 +158,11 @@ export default function Dashboard() {
     }
 
     function handleCreatePlaylist(name: string, entry?: TrackObject) {
+        if(entry?.track_id === -1) { //placeholder track case
+            showSnackbar("No track loaded!\nLoad a track to create a playlist with the current track!");
+            return;
+        }
+
         const trimmed = name.trim();
 
         setPlaylists(prev => [
@@ -178,6 +188,8 @@ export default function Dashboard() {
     }
 
     function handleAddToPlaylist(playlistId: string, entry: TrackObject) {
+        if(entry.track_id === -1) return //placeholder track case
+
         setPlaylists(prev =>
             prev.map(playlist =>
                 playlist.id !== playlistId || playlist.tracks.some(t => t.track_id === entry.track_id)
