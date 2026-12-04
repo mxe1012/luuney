@@ -1,11 +1,4 @@
-import { useState, useRef } from "react";
-
-import { fetchTrackByQuery, fetchTracksByUser, fetchUsers } from "../../utils/data";
-
-import type { ArtistObject, TrackObject } from "../../utils/types";
-
-import { useSnackbar } from "../../hooks/SnackbarContext";
-import { toArtistObjects, toTrackObjects } from "../../utils/helpers";
+import { useSearchPane } from "../../hooks/SearchContext";
 
 import SkeletonSearchListPane from "../skeletons/SkeletonSearchListPane";
 
@@ -13,176 +6,44 @@ import TrackSearchList from "./searchlistpane_components/TrackSearchList";
 import ArtistSearchList from "./searchlistpane_components/ArtistSearchList";
 import SearchController from "./searchlistpane_components/SearchController";
 
+// the search state lives in SearchProvider, so other panes can show results here too
 export default function SearchListPane() {
 
-    const searchTypes: string[] = ["tracks", "artists"]
-    const [searchType, setSearchType] = useState(searchTypes[0]);
-
-    const [trackList, setTrackList] = useState<TrackObject[]>([]);
-    const [artistList, setArtistList] = useState<ArtistObject[]>([]);
-
-    const [searchTrack, setSearchTrack] = useState("");
-    const [searchArtist, setSearchArtist] = useState("");
-
-    const [isLoaded, setIsLoaded] = useState(true);
-
-    const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const searchRef = useRef<string>("");
-
-    const { showSnackbar } = useSnackbar();
-
-    function handleSearchType(e: React.ChangeEvent<HTMLSelectElement>) {
-        const type = e.target.value;
-        setSearchType(type);
-
-        if(type === searchTypes[0]) {
-            setArtistList([]);
-        }
-        else if(type === searchTypes[1]) {
-            setTrackList([]);
-        }
-        showSnackbar("Searching by " + type)
-    }
-
-    async function handleSearchTracks(e: React.ChangeEvent<HTMLInputElement>) {
-
-        setIsLoaded(false);
-        setTrackList([]);
-        setArtistList([]);
-
-        const query = e.target.value;
-        setSearchTrack(query);
-    
-        if(debounceTimer.current) {
-            clearTimeout(debounceTimer.current);
-        }
-
-        searchRef.current = query;
-
-        if (query.trim().length === 0) {
-            setTrackList([]);
-            setIsLoaded(true);
-            return;
-        }
-
-        debounceTimer.current = setTimeout(() => {
-            debouncedFetchTracks(query)
-        }, 600)
-    }
-    
-    async function debouncedFetchTracks(query: string) {
-
-        try {
-            const result = await fetchTrackByQuery(query);
-
-            if(searchRef.current !== query) {
-                setIsLoaded(true);
-                return;
-            }
-
-            setTrackList(toTrackObjects(result.data));
-            setIsLoaded(true);
-        }
-        catch(e) {
-            if(searchRef.current !== query) {
-                setIsLoaded(true);
-                return;
-            }
-            setIsLoaded(true);
-            showSnackbar("Could not search for tracks.");
-            console.error(e);
-        }
-    }
-
-    async function handleSearchArtists(e: React.ChangeEvent<HTMLInputElement>) {
-
-        setIsLoaded(false);
-        setTrackList([]);
-        setArtistList([]);
-
-        const query = e.target.value;
-        setSearchArtist(query);
-    
-        if(debounceTimer.current) {
-            clearTimeout(debounceTimer.current);
-        }
-
-        searchRef.current = query;
-
-        if (query.trim().length === 0) {
-            setArtistList([]);
-            setIsLoaded(true);
-            return;
-        }
-
-        debounceTimer.current = setTimeout(() => {
-            debouncedFetchTracksByArtists(query)
-        }, 600)
-    }
-
-    async function debouncedFetchTracksByArtists(query: string) {
-
-        try {
-            const result = await fetchUsers(query);
-
-            if(searchRef.current !== query) {
-                setIsLoaded(true);
-                return;
-            }
-
-            const newList: ArtistObject[] = toArtistObjects(result.data);
-
-            setArtistList(newList);
-            setIsLoaded(true);
-        }
-        catch(e) {
-            if(searchRef.current !== query) {
-                setIsLoaded(true);
-                return;
-            }
-            setIsLoaded(true);
-            showSnackbar("Could not search for artists.");
-            console.error(e);
-        }
-    }
-
-    async function handleFetchTracksByUserId(id: number) {
-
-        setIsLoaded(false);
-
-        try {
-            const result = await fetchTracksByUser(id);
-
-            setTrackList(toTrackObjects(result.data));
-            setIsLoaded(true);
-        }
-        catch(e) {
-            setIsLoaded(true);
-            showSnackbar("Could not search for tracks by user.");
-            console.error(e);
-        }
-    }
+    const {
+        searchType,
+        searchTypes,
+        trackList,
+        artistList,
+        searchTrack,
+        searchArtist,
+        isLoaded,
+        onHandleSearchType,
+        onHandleSearchTracks,
+        onHandleSearchArtists,
+        onHandleFetchTracksByUserId,
+        onSetArtistList,
+    } = useSearchPane();
 
     return (
         <>
             <div className="GlassCard Pane SlideLeft">
-                <SearchController 
+                <SearchController
                     searchType={searchType}
                     searchTypes={searchTypes}
                     searchTrack={searchTrack}
                     searchArtist={searchArtist}
-                    onHandleSearchTracks={handleSearchTracks}
-                    onHandleSearchArtists={handleSearchArtists}
-                    onHandleSearchType={handleSearchType}
+                    onHandleSearchTracks={onHandleSearchTracks}
+                    onHandleSearchArtists={onHandleSearchArtists}
+                    onHandleSearchType={onHandleSearchType}
                 />
                 <SkeletonSearchListPane isLoaded={isLoaded}>
-                    <TrackSearchList 
+                    <TrackSearchList
                         list={trackList}
                     />
-                    <ArtistSearchList 
+                    <ArtistSearchList
                         list={artistList}
-                        onHandleFetchTracksByUserId={handleFetchTracksByUserId}
-                        onSetArtistList={setArtistList}
+                        onHandleFetchTracksByUserId={onHandleFetchTracksByUserId}
+                        onSetArtistList={onSetArtistList}
                     />
                 </SkeletonSearchListPane>
             </div>
