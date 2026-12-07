@@ -11,6 +11,7 @@ import { useLibrary } from "../../../hooks/LibraryContext";
 import { useSearchPane } from "../../../hooks/SearchContext";
 import { fetchTracksByUserHandle } from "../../../utils/data";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
+import SleepTimerMenu from "./SleepTimerMenu";
 
 export default function MainAudioPlayer({
     track,
@@ -21,6 +22,8 @@ export default function MainAudioPlayer({
     isShuffle,
     isScrolled,
     isMuted,
+    isSleepTimerEnabled,
+    sleepEndsAt,
     volume,
     repeatMode,
     REPEAT_MODES,
@@ -115,6 +118,7 @@ export default function MainAudioPlayer({
                     <button className="ActionBtn" onClick={onHandleUpNextVisibility} aria-label="queue">
                         <img src={"/assets/audio_player_icons/playlist.svg"} alt="queue" />
                     </button>
+                    <SleepTimerMenu isSleepTimerEnabled={isSleepTimerEnabled} sleepEndsAt={sleepEndsAt} />
                 </div>
                 <div className="RowCenter">
                     <input
