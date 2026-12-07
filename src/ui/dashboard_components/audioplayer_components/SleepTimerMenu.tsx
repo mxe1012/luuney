@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { SleepTimerMenuProps } from "../../../utils/types";
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
+import { useSnackbar } from "../../../hooks/SnackbarContext";
 
 const SLEEP_TIMER_MINUTES = [15, 30, 45, 60];
 
@@ -16,6 +17,8 @@ export default function SleepTimerMenu({ isSleepTimerEnabled, sleepEndsAt }: Sle
     // wraps the moon button too, so clicking it while the menu is open closes the menu instead of reopening it
     const wrapperRef = useRef<HTMLDivElement>(null);
 
+    const { showSnackbar } = useSnackbar();
+
     // the minutes left are worked out when the menu opens, since reading the clock while rendering isn't allowed
     function handleToggleMenu() {
         setMinutesLeft(Math.max(1, Math.ceil((sleepEndsAt - Date.now()) / 60000)));
@@ -23,6 +26,8 @@ export default function SleepTimerMenu({ isSleepTimerEnabled, sleepEndsAt }: Sle
     }
 
     function handleSleepTimer(minutes: number | null) {
+        showSnackbar(`Sleep timer: ${minutes}`)
+
         onSetSleepTimer(minutes);
         setIsMenuVisible(false);
     }
