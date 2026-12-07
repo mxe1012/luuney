@@ -14,6 +14,8 @@ export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerStateProps>
         isShuffle: false,
         isScrolled: false,
         isMuted: false,
+        isSleepTimerEnabled: false,
+        sleepEndsAt: 0,
         volume: 0.8,
         repeatMode: "off",
         REPEAT_MODES: ["off", "one", "all"] as const,
@@ -37,6 +39,7 @@ export function makeAudioPlayerControls(overrides: Partial<AudioPlayerControlsCo
         onHandleToggleMute: vi.fn(),
         onHandleVolumeChange: vi.fn(),
         onCycleRepeatMode: vi.fn(),
+        onSetSleepTimer: vi.fn(),
         ...overrides,
     };
 }
