@@ -205,6 +205,8 @@ export interface AudioPlayerStateProps {
     isShuffle: boolean;
     isScrolled: boolean;
     isMuted: boolean;
+    isSleepTimerEnabled: boolean;
+    sleepEndsAt: number;
     volume: number;
     repeatMode: "off" | "one" | "all";
     REPEAT_MODES: readonly ["off", "one", "all"];
@@ -222,6 +224,11 @@ export interface MiniIconProps {
     src: string;
     alt?: string;
     size?: number;
+}
+
+export interface SleepTimerMenuProps {
+    isSleepTimerEnabled: boolean;
+    sleepEndsAt: number;
 }
 
 export interface UpNextListProps {
