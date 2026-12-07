@@ -48,7 +48,7 @@ describe("Audius data layer", () => {
             call: () => fetchUsers("dj"),
             url: `${BASE}/users/search?limit=1000&query=dj`,
         },
-        { name: "fetchTracksByUser", call: () => fetchTracksByUser(7), url: `${BASE}/users/7/tracks` },
+        { name: "fetchTracksByUser", call: () => fetchTracksByUser(7), url: `${BASE}/users/7/tracks?limit=100` },
     ];
 
     describe.each(cases)("$name", ({ call, url }) => {
