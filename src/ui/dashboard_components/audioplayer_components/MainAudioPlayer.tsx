@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRef } from "react";
-import { formatTime, switchVolumeIcon } from "../../../utils/helpers";
+import { formatTime, switchVolumeIcon, toTrackObjects } from "../../../utils/helpers";
 import type { AudioPlayerStateProps } from "../../../utils/types";
 import CoverImage from "../../CoverImage";
 import AudioPlayerButton from "./AudioPlayerButton";
@@ -8,6 +8,9 @@ import AudioPlayerModeButton from "./AudioPlayerModeButton";
 import AddToPlaylist from "../../AddToPlaylist";
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
 import { useLibrary } from "../../../hooks/LibraryContext";
+import { useSearchPane } from "../../../hooks/SearchContext";
+import { fetchTracksByUserHandle } from "../../../utils/data";
+import { useSnackbar } from "../../../hooks/SnackbarContext";
 
 export default function MainAudioPlayer({
     track,
@@ -26,6 +29,8 @@ export default function MainAudioPlayer({
     onHandleUpNextVisibility}: AudioPlayerStateProps) {
     
     const { onAddToFavorites } = useLibrary();
+    const { onShowTracks } = useSearchPane();
+    const { showSnackbar } = useSnackbar();
 
     const { 
         onHandleSeek,
@@ -45,6 +50,31 @@ export default function MainAudioPlayer({
     const playlistWrapperRef = useRef<HTMLDivElement>(null);
     
     const isLongTitle = track.title.length >= 22;
+
+    async function handleSearchArtistTracks() {
+        if (track.track_id === -1) {
+            showSnackbar("No track loaded!\nPlay a track to search for tracks by a specific artist!")
+            return;
+        }
+        
+        try {
+
+            const result = await fetchTracksByUserHandle(track.handle);
+            const tracks = toTrackObjects(result.data);
+
+            if (tracks.length === 0) {
+                showSnackbar(`No playable tracks by\n${track.handle}`);
+                return;
+            }
+
+            onShowTracks(tracks);
+            showSnackbar(`Showing tracks by ${track.handle}`);
+        }
+        catch (e) {
+            console.error(e);
+            showSnackbar(`Unable to show tracks by ${track.handle}`);
+        }
+    }
 
     useEffect(() => {
         const handler = (e: MouseEvent) => {
@@ -66,7 +96,7 @@ export default function MainAudioPlayer({
                     <h2 className={isLongTitle ? "ScrollContainer CreamColor CenterText" : "CreamColor CenterText"}>
                         {isLongTitle ? <span className="ScrollText">{track.title}</span> : track.title}
                     </h2>
-                    <h3 className="MutedLavenderColor CenterText">{track.handle}</h3>   
+                    <h3 className="MutedLavenderColor CenterText ArtistHandle" onClick={handleSearchArtistTracks}>{track.handle}</h3>   
                 </div>
                 <div className="RowCenter ActionButtonRow">
                     <div className="PopupMenuWrapper">
