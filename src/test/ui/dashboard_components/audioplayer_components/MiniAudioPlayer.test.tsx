@@ -100,8 +100,9 @@ describe("MiniAudioPlayer", () => {
             const { container } = setup();
             const cover = container.querySelector(".MiniCover") as HTMLElement;
 
-            expect(cover.children[0].tagName).toBe("IMG");
-            expect(cover.children[1].className).toBe("MiniTitle");
+            // the cover's loading skeleton sits beside the image, so the image is found rather than counted
+            expect(cover.querySelector(":scope > img")).not.toBeNull();
+            expect(cover.lastElementChild?.className).toBe("MiniTitle");
             expect(titleText().textContent?.trim()).toBe("Track 1");
         });
 
