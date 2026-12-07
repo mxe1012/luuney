@@ -444,6 +444,100 @@ describe("AudioPlayer", () => {
         });
     });
 
+    describe("sleep timer", () => {
+        const MINUTE = 60 * 1000;
+        const START = new Date(2026, 0, 1, 22, 0, 0).getTime();
+
+        beforeEach(() => {
+            vi.useFakeTimers();
+            vi.setSystemTime(START);
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        function setTimer(option: string) {
+            fireEvent.click(mainButton("sleep timer"));
+            fireEvent.click(screen.getByText(option));
+        }
+
+        // moves the clock to the given time after the timer was set, and lets the track report its progress
+        function playUntil(audio: HTMLAudioElement, msAfterStart: number) {
+            vi.setSystemTime(START + msAfterStart);
+            fireEvent.timeUpdate(audio);
+        }
+
+        function moonIcon() {
+            return mainButton("sleep timer").querySelector("img")?.getAttribute("src");
+        }
+
+        it("starts a timer and fills the moon", () => {
+            setup({ tracks: [makeTrack(1)] });
+
+            setTimer("30 minutes");
+
+            expect(snackbarText()).toBe("Sleep timer: 30 minutes");
+            expect(moonIcon()).toBe("/assets/audio_player_icons/moon-filled.svg");
+        });
+
+        it("keeps playing until the time is up, then pauses", () => {
+            const { audio, media } = setup({ tracks: [makeTrack(1)] });
+            setTimer("15 minutes");
+
+            playUntil(audio, 14 * MINUTE);
+            expect(media.pause).not.toHaveBeenCalled();
+
+            playUntil(audio, 15 * MINUTE);
+            expect(media.pause).toHaveBeenCalledTimes(1);
+            expect(snackbarText()).toBe("Sleep timer ended");
+            expect(moonIcon()).toBe("/assets/audio_player_icons/moon.svg");
+        });
+
+        it("fades the volume over the last 20 seconds and puts it back after pausing", () => {
+            const { audio, media } = setup({ tracks: [makeTrack(1)] });
+            media.state.volume = 0.8;
+            setTimer("15 minutes");
+
+            playUntil(audio, 15 * MINUTE - 10000);
+            expect(media.state.volume).toBeCloseTo(0.4);
+
+            playUntil(audio, 15 * MINUTE - 5000);
+            expect(media.state.volume).toBeCloseTo(0.2);
+
+            playUntil(audio, 15 * MINUTE);
+            expect(media.pause).toHaveBeenCalledTimes(1);
+            expect(media.state.volume).toBe(0.8);
+        });
+
+        it("turning it off during the fade puts the volume back and stops the timer", () => {
+            const { audio, media } = setup({ tracks: [makeTrack(1)] });
+            media.state.volume = 0.8;
+            setTimer("15 minutes");
+            playUntil(audio, 15 * MINUTE - 10000);
+
+            setTimer("Turn Off");
+
+            expect(media.state.volume).toBe(0.8);
+            expect(snackbarText()).toBe("Sleep timer off");
+
+            playUntil(audio, 16 * MINUTE);
+            expect(media.pause).not.toHaveBeenCalled();
+        });
+
+        it("keeps counting while paused, and is turned off if it ran out before playing again", () => {
+            const { audio, media } = setup({ tracks: [makeTrack(1)] });
+            setTimer("15 minutes");
+
+            vi.setSystemTime(START + 20 * MINUTE);
+            fireEvent.play(audio);
+            fireEvent.timeUpdate(audio);
+
+            expect(media.pause).not.toHaveBeenCalled();
+            expect(moonIcon()).toBe("/assets/audio_player_icons/moon.svg");
+        });
+    });
+
     describe("when a stream fails", () => {
         beforeEach(() => {
             vi.useFakeTimers();

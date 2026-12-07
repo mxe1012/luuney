@@ -48,4 +48,5 @@ export interface AudioPlayerControlsContextType {
     onHandleToggleMute: () => void;
     onHandleVolumeChange: (e: ChangeEvent<HTMLInputElement, Element>) => void;
     onCycleRepeatMode: () => void;
+    onSetSleepTimer: (minutes: number | null) => void;
 }

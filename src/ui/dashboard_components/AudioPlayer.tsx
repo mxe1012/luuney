@@ -20,6 +20,7 @@ const SCROLL_THRESHOLD = 555;
 const SKIP_PREV_THRESHOLD = 3;
 const STREAM_ERROR_SKIP_DELAY = 1500; // long enough to read the error before the next track's "Loading track..." replaces it
 const SEEK_STEP = 10;
+const SLEEP_FADE_MS = 20000; // the sleep timer fades the volume out over its last 20 seconds
 
 export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onRemoveFromQueue, onClearQueue}: AudioPlayerProps) {
 
@@ -61,6 +62,12 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     // a saved queue is already in place on the first render, with its own shuffled order,
     // so it is only reshuffled once the queue actually changes
     const previousTracksRef = useRef(tracks);
+
+    const [isSleepTimerEnabled, setIsSleepTimerEnabled] = useState(false);
+    const [sleepEndsAt, setSleepEndsAt] = useState(Date.now);
+
+    // the volume from before the sleep timer's fade started, so it can be put back
+    const fadeVolumeRef = useRef<number | null>(null);
 
     const cycleRepeatMode = () => {
         const nextMode = REPEAT_MODES[(REPEAT_MODES.indexOf(repeatMode) + 1) % REPEAT_MODES.length];
@@ -158,6 +165,59 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     
         if(!audio) return;
         setCurrentTime(audio.currentTime);
+        checkSleepTimer(audio);
+    }
+
+    // puts back the volume from before the sleep timer's fade, if the fade had started
+    function restoreFadedVolume() {
+        const audio = audioRef.current;
+        if (audio && fadeVolumeRef.current !== null) audio.volume = fadeVolumeRef.current;
+        fadeVolumeRef.current = null;
+    }
+
+    // starts a sleep timer for the given minutes, or turns it off with null
+    function handleSetSleepTimer(minutes: number | null) {
+        restoreFadedVolume();
+
+        if (minutes === null) {
+            setIsSleepTimerEnabled(false);
+            showSnackbar("Sleep timer off");
+            return;
+        }
+
+        setSleepEndsAt(Date.now() + minutes * 60 * 1000);
+        setIsSleepTimerEnabled(true);
+        showSnackbar(`Sleep timer: ${minutes} minutes`);
+    }
+
+    // checked as the track plays, since timeupdate keeps firing in a background tab where timers are slowed down
+    function checkSleepTimer(audio: HTMLAudioElement) {
+        if (!isSleepTimerEnabled) return;
+
+        const remaining = sleepEndsAt - Date.now();
+
+        if (remaining <= 0) {
+            audio.pause();
+            restoreFadedVolume();
+            setIsSleepTimerEnabled(false);
+            showSnackbar("Sleep timer ended");
+            return;
+        }
+
+        if (remaining <= SLEEP_FADE_MS) {
+            if (fadeVolumeRef.current === null) fadeVolumeRef.current = audio.volume;
+            audio.volume = fadeVolumeRef.current * (remaining / SLEEP_FADE_MS);
+        }
+    }
+
+    // the timer keeps counting while paused, so one that ran out in the meantime is simply turned off
+    function handlePlay() {
+        onIsPlaying(true);
+
+        if (isSleepTimerEnabled && Date.now() >= sleepEndsAt) {
+            restoreFadedVolume();
+            setIsSleepTimerEnabled(false);
+        }
     }
     
     function handleSeek(e: ChangeEvent<HTMLInputElement>) {
@@ -404,7 +464,8 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onHandleFastForward:  handleFastForward,
         onHandleToggleMute: handleToggleMute,
         onHandleVolumeChange: handleVolumeChange,
-        onCycleRepeatMode: cycleRepeatMode
+        onCycleRepeatMode: cycleRepeatMode,
+        onSetSleepTimer: handleSetSleepTimer,
     }
 
     const uiProps: AudioPlayerStateProps = {
@@ -416,6 +477,8 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         isShuffle,
         isScrolled,
         isMuted,
+        isSleepTimerEnabled,
+        sleepEndsAt,
         volume,
         repeatMode,
         REPEAT_MODES,
@@ -432,7 +495,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
                 crossOrigin="anonymous" 
                 ref={audioRef}
                 src={track.url || undefined}
-                onPlay={() => onIsPlaying(true)}
+                onPlay={handlePlay}
                 onPlaying={() => { failedStreamsRef.current = 0; }}
                 onPause={() => onIsPlaying(false)}
                 onEnded={handleOnEnded}

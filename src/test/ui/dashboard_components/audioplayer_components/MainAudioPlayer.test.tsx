@@ -208,6 +208,14 @@ describe("MainAudioPlayer", () => {
         });
     });
 
+    describe("sleep timer", () => {
+        it("shows the moon, filled while the timer runs", () => {
+            setup({ isSleepTimerEnabled: true, sleepEndsAt: Date.now() + 60 * 1000 });
+
+            expect(screen.getByLabelText("sleep timer").querySelector("img")?.getAttribute("src")).toBe("/assets/audio_player_icons/moon-filled.svg");
+        });
+    });
+
     describe("playlist menu", () => {
         function openMenu() {
             fireEvent.click(screen.getByLabelText("playlist menu"));
