@@ -102,7 +102,26 @@ export async function fetchUsers(query: string) {
 export async function fetchTracksByUser(id: number) {
 
     try {
-        const result = await fetch(`https://api.audius.co/v1/users/${id}/tracks`)
+        const result = await fetch(`https://api.audius.co/v1/users/${id}/tracks?limit=100`) 
+
+        if(result.ok) {
+            const data = await result.json();
+            return data;
+        }
+
+        throw new Error(`Failed with code ${result.status}`)
+
+    }
+    catch(e) {
+        console.error(e);
+        throw e;
+    }
+}
+
+export async function fetchTracksByUserHandle(handle: string) {
+
+    try {
+        const result = await fetch(`https://api.audius.co/v1/users/handle/${handle}/tracks?limit=100`)
 
         if(result.ok) {
             const data = await result.json();
