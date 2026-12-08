@@ -19,15 +19,19 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                     <div className="GlassCard ExtraListPane">
                         <div className="RowBetween">
                             <div>
-                                <div className="RowStart">
-                                    <h1 className="CreamColor">{heading}</h1>
-                                    {isFilterable && 
-                                        <select value={filter} className="PillButton" onChange={onHandleFilterType}>
-                                            {filterType?.map((type) => (
-                                                <option key={type.value} value={type.value}>{type.label}</option>
-                                            ))}
-                                        </select>
-                                    }
+                                <div className="RowStart SmallGap">
+                                    <div>
+                                        <h1 className="CreamColor">{heading}</h1>
+                                    </div>
+                                    <div className="ColumnCenter">
+                                        {isFilterable && 
+                                            <select value={filter} className="PillButton" onChange={onHandleFilterType}>
+                                                {filterType?.map((type) => (
+                                                    <option key={type.value} value={type.value}>{type.label}</option>
+                                                ))}
+                                            </select>
+                                        }
+                                    </div>
                                 </div>
                             </div>
                             <div>

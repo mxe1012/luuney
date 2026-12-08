@@ -28,6 +28,9 @@
 .ListMeta    { text-align: right; min-width: 0; }
 .ListActions { display: grid; align-items: center; flex-shrink: 0; }
 
+/* spacing */
+.SmallGap { gap: 6px };
+
 /* one-offs */
 .ExtraItem { display: grid; align-items: flex-start; gap: 12px; }
 .MiniInfo   { display: grid; align-items: flex-start; flex: 1; min-width: 0; gap: 2px; }
