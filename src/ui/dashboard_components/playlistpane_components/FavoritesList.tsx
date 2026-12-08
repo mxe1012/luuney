@@ -1,4 +1,6 @@
 import { useLibrary } from "../../../hooks/LibraryContext";
+import { useDragReorder } from "../../../hooks/useDragReorder";
+import { moveItem } from "../../../utils/helpers";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import usePagination from "../../../hooks/usePagination";
 import type { MainListProps } from "../../../utils/types";
@@ -15,6 +17,8 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
 
     const { showSnackbar } = useSnackbar();
 
+    const { dragProps } = useDragReorder((from, to) => onFavoritesList?.(prev => moveItem(prev, from, to)));
+
     function handlePlayAll() {
         // with shuffle on, a random track plays first and the rest are shuffled after it
         const startIndex = isShuffle ? Math.floor(Math.random() * list.length) : 0;
@@ -28,7 +32,7 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
         <>
             <ul className={visible ? "ScrollList" : "ScrollList hidden"}>
                 {pageItems.map((element, index) => (
-                    <li className="ScrollListItem" key={element.track_id}>
+                    <li className="ScrollListItem" key={element.track_id} {...dragProps(start + index)}>
                         <ListButton 
                             list={list}
                             track={element}
