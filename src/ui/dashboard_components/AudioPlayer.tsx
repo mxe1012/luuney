@@ -22,7 +22,7 @@ const STREAM_ERROR_SKIP_DELAY = 1500; // long enough to read the error before th
 const SEEK_STEP = 10;
 const SLEEP_FADE_MS = 20000; // the sleep timer fades the volume out over its last 20 seconds
 
-export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onRemoveFromQueue, onClearQueue}: AudioPlayerProps) {
+export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onRemoveFromQueue, onMoveInUpNext, onClearQueue}: AudioPlayerProps) {
 
     // onSetTrackQueue stays a prop: the library's version starts a queue from a list and records that list as its source,
     // while the player only reorders the current queue and must keep its source
@@ -509,7 +509,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
                 <MiniAudioPlayer {...uiProps} />
             </AudioPlayerControlsContext>
             <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
-            <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue} onClearQueue={onClearQueue}/>
+            <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue} onMoveInUpNext={onMoveInUpNext} onClearQueue={onClearQueue}/>
         </>
     )
 }
