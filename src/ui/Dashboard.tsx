@@ -22,6 +22,7 @@ import { coverThemeSwap, isOnline, isSameEntry, toArtistObjects, toTrackObject, 
 import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
+import useTimeFilter from "../hooks/useTimeFilter";
 
 const MAX_LENGTH = 50;
 
@@ -76,6 +77,12 @@ export default function Dashboard() {
         clearQueue,
     } = useQueue(track);
 
+    const {
+        filter,
+        filterTypes,
+        handleFilterType
+    } = useTimeFilter();
+
     const latestTrackRequestId = useRef(0);
 
     const { showSnackbar, hideSnackbar } = useSnackbar();
@@ -108,29 +115,35 @@ export default function Dashboard() {
         
     }
 
-    async function handleGetTrendingAndLatest() {
+    async function handleGetTrending(filter: string) {
 
-        const [trendingResult, latestResult] = await Promise.allSettled([
-            fetchTrackTrending(),
-            fetchTrackLatest(),
-        ]);
+        setIsLoadedTrending(false)
 
-        if (trendingResult.status === "fulfilled") {
-            setTrending(toTrackObjects(trendingResult.value.data));
-            setIsLoadedTrending(true);
-        } 
-        else {
+        try {
+            const result = await fetchTrackTrending(filter);
+
+            setTrending(toTrackObjects(result.data));
+        }
+        catch(e) {
             showSnackbar("Failed to fetch trending tracks.");
-            console.error("Failed to fetch trending tracks:", trendingResult.reason);
+            console.error("Failed to fetch trending tracks:", e);
         }
 
-        if (latestResult.status === "fulfilled") {
-            setLatest(toTrackObjects(latestResult.value.data));
+        // set even on failure, so the skeleton never hides the time filter
+        setIsLoadedTrending(true);
+    }
+
+    async function handleGetLatest() {
+
+        try {
+            const result = await fetchTrackLatest();
+
+            setLatest(toTrackObjects(result.data));
             setIsLoadedLatest(true);
-        } 
-        else {
+        }
+        catch(e) {
             showSnackbar("Failed to fetch latest tracks.");
-            console.error("Failed to fetch latest tracks:", latestResult.reason);
+            console.error("Failed to fetch latest tracks:", e);
         }
     }
 
@@ -261,10 +274,16 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrendingAndLatest()
+        handleGetLatest();
         handleGetTopArtists();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        handleGetTrending(filter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [filter])
 
     useEffect(() => {
         const notify = () => {
@@ -342,6 +361,10 @@ export default function Dashboard() {
                 isLoaded={isLoadedTrending}
                 list={trending}
                 heading="Trending Tracks"
+                isFilterable={true}
+                filter={filter}
+                filterType={filterTypes}
+                onHandleFilterType={handleFilterType}
             />
             <ExtraArtistListPane 
                 isLoaded={isLoadedTopArtists}
@@ -352,6 +375,7 @@ export default function Dashboard() {
                 isLoaded={isLoadedLatest}
                 list={latest}
                 heading="Latest Tracks"
+                isFilterable={false}
             />
         </SearchProvider>
         </LibraryContext>

@@ -6,7 +6,7 @@ import CoverImage from "../CoverImage";
 import PaginationController from "../PaginationController";
 import SkeletonExtraListPane from "../skeletons/SkeletonExtraListPane";
 
-export default function ExtraTrackListPane({list, heading, isLoaded}: ExtraTrackListPaneProps) {
+export default function ExtraTrackListPane({list, heading, isLoaded, isFilterable, filter, filterType, onHandleFilterType}: ExtraTrackListPaneProps) {
 
     const { onHandleFetch, onIsPlaying, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
 
@@ -19,7 +19,20 @@ export default function ExtraTrackListPane({list, heading, isLoaded}: ExtraTrack
                     <div className="GlassCard ExtraListPane">
                         <div className="RowBetween">
                             <div>
-                                <h1 className="CreamColor">{heading}</h1>
+                                <div className="RowStart SmallGap">
+                                    <div>
+                                        <h1 className="CreamColor">{heading}</h1>
+                                    </div>
+                                    <div className="ColumnCenter">
+                                        {isFilterable && 
+                                            <select value={filter} className="PillButton" onChange={onHandleFilterType}>
+                                                {filterType?.map((type) => (
+                                                    <option key={type.value} value={type.value}>{type.label}</option>
+                                                ))}
+                                            </select>
+                                        }
+                                    </div>
+                                </div>
                             </div>
                             <div>
                                 <PaginationController

@@ -130,14 +130,15 @@ describe("Dashboard", () => {
             );
         });
 
-        it("keeps a skeleton and shows a snackbar when one feed fails", async () => {
+        it("shows the trending pane with its filter and a snackbar when trending fails", async () => {
             mockFetchTrending.mockRejectedValue(new Error("down"));
             const { container } = render_();
 
             await flushInitialFetch();
 
             expect(snackbarText()).toBe("Failed to fetch trending tracks.");
-            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(1);
+            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(0);
+            expect(within(sectionFor("Trending Tracks")).getByRole("combobox")).toBeTruthy();
             expect(within(sectionFor("Latest Tracks")).getByText("Track 3")).toBeTruthy();
         });
 

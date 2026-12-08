@@ -1,3 +1,4 @@
+import type { ChangeEvent } from "react";
 import type React from "react";
 
 export interface ChildrenProps {
@@ -148,10 +149,19 @@ export interface ListButtonProps {
     hasFavoriteButton: boolean;
 }
 
+export interface TimeFilterOption {
+    value: string;
+    label: string;
+}
+
 export interface ExtraTrackListPaneProps {
     list: TrackObject[];
     heading: string;
     isLoaded: boolean;
+    isFilterable?: boolean;
+    filter?: string;
+    filterType?: TimeFilterOption[];
+    onHandleFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
 }
 
 export interface ExtraArtistListPaneProps {
