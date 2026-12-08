@@ -74,6 +74,7 @@ export default function Dashboard() {
         removeFromQueue,
         removeFromSource,
         playInQueue,
+        moveInUpNext,
         clearQueue,
     } = useQueue(track);
 
@@ -350,6 +351,7 @@ export default function Dashboard() {
                         onSetShuffleTrackQueue={setShuffleTrackQueue}
                         onSetTrackQueue={setTrackQueue}
                         onRemoveFromQueue={removeFromQueue}
+                        onMoveInUpNext={moveInUpNext}
                         onClearQueue={clearQueue}
                     />
                 </div>
