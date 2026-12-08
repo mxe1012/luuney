@@ -153,7 +153,7 @@ export interface ExtraTrackListPaneProps {
     list: TrackObject[];
     heading: string;
     isLoaded: boolean;
-    isFilterable: boolean;
+    isFilterable?: boolean;
     filter?: string;
     filterType?: string[];
     onHandleFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
