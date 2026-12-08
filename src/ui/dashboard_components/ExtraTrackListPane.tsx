@@ -23,9 +23,9 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                                     <h1 className="CreamColor">{heading}</h1>
                                     {isFilterable && 
                                         <select value={filter} className="PillButton" onChange={onHandleFilterType}>
-                                            <option value={filterType?.[0]}>Week</option>
-                                            <option value={filterType?.[1]}>Month</option>
-                                            <option value={filterType?.[2]}>All-time</option>
+                                            {filterType?.map((type) => (
+                                                <option key={type.value} value={type.value}>{type.label}</option>
+                                            ))}
                                         </select>
                                     }
                                 </div>
