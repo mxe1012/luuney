@@ -58,6 +58,10 @@ export default function Dashboard() {
     const [isLoadedTrending, setIsLoadedTrending] = useState(false);
     const [isLoadedLatest, setIsLoadedLatest] = useState(false);
 
+
+    const filterTypes = ["week", "month", "year", "allTime"];
+    const [filter, setFilter] = useState(filterTypes[0]);
+
     const [isLoadedTopArtists, setIsLoadedTopArtists] = useState(false);
 
     const {
@@ -108,10 +112,10 @@ export default function Dashboard() {
         
     }
 
-    async function handleGetTrendingAndLatest() {
+    async function handleGetTrendingAndLatest(filter: string) {
 
         const [trendingResult, latestResult] = await Promise.allSettled([
-            fetchTrackTrending(),
+            fetchTrackTrending(filter),
             fetchTrackLatest(),
         ]);
 
@@ -149,6 +153,13 @@ export default function Dashboard() {
             console.error(e);
         }
 
+    }
+
+    function handleFilterType(e: React.ChangeEvent<HTMLSelectElement>) {
+        const type = e.target.value;
+        setFilter(type);
+
+        setIsLoadedTrending(false);
     }
 
     function handleAddToRecents(entry: TrackObject) {
@@ -261,10 +272,10 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrendingAndLatest()
+        handleGetTrendingAndLatest(filter)
         handleGetTopArtists();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    }, [filter])
 
     useEffect(() => {
         const notify = () => {
@@ -342,6 +353,10 @@ export default function Dashboard() {
                 isLoaded={isLoadedTrending}
                 list={trending}
                 heading="Trending Tracks"
+                isFilterable={true}
+                filter={filter}
+                filterType={filterTypes}
+                onHandleFilterType={handleFilterType}
             />
             <ExtraArtistListPane 
                 isLoaded={isLoadedTopArtists}
@@ -352,6 +367,7 @@ export default function Dashboard() {
                 isLoaded={isLoadedLatest}
                 list={latest}
                 heading="Latest Tracks"
+                isFilterable={false}
             />
         </SearchProvider>
         </LibraryContext>
