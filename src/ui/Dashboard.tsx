@@ -22,6 +22,7 @@ import { coverThemeSwap, isOnline, isSameEntry, toArtistObjects, toTrackObject, 
 import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
+import useTimeFilter from "../hooks/useTimeFilter";
 
 const MAX_LENGTH = 50;
 
@@ -58,10 +59,6 @@ export default function Dashboard() {
     const [isLoadedTrending, setIsLoadedTrending] = useState(false);
     const [isLoadedLatest, setIsLoadedLatest] = useState(false);
 
-
-    const filterTypes = ["week", "month", "year", "allTime"];
-    const [filter, setFilter] = useState(filterTypes[0]);
-
     const [isLoadedTopArtists, setIsLoadedTopArtists] = useState(false);
 
     const {
@@ -79,6 +76,12 @@ export default function Dashboard() {
         playInQueue,
         clearQueue,
     } = useQueue(track);
+
+    const {
+        filter,
+        filterTypes,
+        handleFilterType
+    } = useTimeFilter();
 
     const latestTrackRequestId = useRef(0);
 
@@ -113,6 +116,8 @@ export default function Dashboard() {
     }
 
     async function handleGetTrending(filter: string) {
+
+        setIsLoadedTrending(false)
 
         try {
             const result = await fetchTrackTrending(filter);
@@ -157,13 +162,6 @@ export default function Dashboard() {
             console.error(e);
         }
 
-    }
-
-    function handleFilterType(e: React.ChangeEvent<HTMLSelectElement>) {
-        const type = e.target.value;
-        setFilter(type);
-
-        setIsLoadedTrending(false);
     }
 
     function handleAddToRecents(entry: TrackObject) {
