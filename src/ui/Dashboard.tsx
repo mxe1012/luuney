@@ -112,29 +112,33 @@ export default function Dashboard() {
         
     }
 
-    async function handleGetTrendingAndLatest(filter: string) {
+    async function handleGetTrending(filter: string) {
 
-        const [trendingResult, latestResult] = await Promise.allSettled([
-            fetchTrackTrending(filter),
-            fetchTrackLatest(),
-        ]);
+        try {
+            const result = await fetchTrackTrending(filter);
 
-        if (trendingResult.status === "fulfilled") {
-            setTrending(toTrackObjects(trendingResult.value.data));
-            setIsLoadedTrending(true);
-        } 
-        else {
+            setTrending(toTrackObjects(result.data));
+        }
+        catch(e) {
             showSnackbar("Failed to fetch trending tracks.");
-            console.error("Failed to fetch trending tracks:", trendingResult.reason);
+            console.error("Failed to fetch trending tracks:", e);
         }
 
-        if (latestResult.status === "fulfilled") {
-            setLatest(toTrackObjects(latestResult.value.data));
+        // set even on failure, so the skeleton never hides the time filter
+        setIsLoadedTrending(true);
+    }
+
+    async function handleGetLatest() {
+
+        try {
+            const result = await fetchTrackLatest();
+
+            setLatest(toTrackObjects(result.data));
             setIsLoadedLatest(true);
-        } 
-        else {
+        }
+        catch(e) {
             showSnackbar("Failed to fetch latest tracks.");
-            console.error("Failed to fetch latest tracks:", latestResult.reason);
+            console.error("Failed to fetch latest tracks:", e);
         }
     }
 
@@ -272,8 +276,15 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrendingAndLatest(filter)
+        handleGetLatest();
         handleGetTopArtists();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+
+    // only trending refetches when the time filter changes
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        handleGetTrending(filter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filter])
 
