@@ -25,8 +25,7 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                                         <select value={filter} className="PillButton" onChange={onHandleFilterType}>
                                             <option value={filterType?.[0]}>Week</option>
                                             <option value={filterType?.[1]}>Month</option>
-                                            <option value={filterType?.[2]}>Year</option>
-                                            <option value={filterType?.[3]}>All-time</option>
+                                            <option value={filterType?.[2]}>All-time</option>
                                         </select>
                                     }
                                 </div>
