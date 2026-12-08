@@ -63,6 +63,12 @@ export function shuffleWithPlayingFirst(tracks: TrackObject[], playing: TrackObj
     return playing ? [playing, ...rest] : rest;
 }
 
+// a copy of the list with the item at from moved to to
+export function moveItem<T>(list: T[], from: number, to: number): T[] {
+    const moved = list.toSpliced(from, 1);
+    return moved.toSpliced(to, 0, list[from]);
+}
+
 export function formatTime(seconds: number): string {
     if (!Number.isFinite(seconds)) return "0:00";
 
