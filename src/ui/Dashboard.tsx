@@ -279,7 +279,6 @@ export default function Dashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    // only trending refetches when the time filter changes
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         handleGetTrending(filter);
