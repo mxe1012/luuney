@@ -2,7 +2,8 @@ import { Fragment, useState } from "react";
 
 import type { PlaylistSelectionProps, TrackObject } from "../../../utils/types";
 
-import { coverThemeSwap, formatTime, getDurationSum } from "../../../utils/helpers";
+import { coverThemeSwap, formatTime, getDurationSum, moveItem } from "../../../utils/helpers";
+import { useDragReorder } from "../../../hooks/useDragReorder";
 
 import usePagination from "../../../hooks/usePagination"; 
 
@@ -21,7 +22,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
 
     const [playlistId, setPlaylistId] = useState("");
 
-    const { pageItems, page, pageCount, hasPrev, hasNext, next, prev } = usePagination(list, 10);
+    const { pageItems, page, pageCount, hasPrev, hasNext, next, prev, start } = usePagination(list, 10);
     
     const selectedPlaylist = list.find((p) => p.id === playlistId)?.tracks ?? EMPTY_TRACKS;
     const selectedPlaylistName = list.find((p) => p.id === playlistId)?.name ?? "";
@@ -38,6 +39,15 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
         prev: trackPrev,
         start: trackStart
     } = usePagination(selectedPlaylist, 10);
+
+    // one for the playlists themselves, one for the tracks of the open playlist
+    const { dragProps } = useDragReorder((from, to) => onSetPlaylist(prev => moveItem(prev, from, to)));
+
+    const { dragProps: trackDragProps } = useDragReorder((from, to) =>
+        onSetPlaylist(prev =>
+            prev.map(p => p.id === playlistId ? { ...p, tracks: moveItem(p.tracks, from, to) } : p)
+        )
+    );
 
     function handlePlayAll() {
         // with shuffle on, a random track plays first and the rest are shuffled after it
@@ -61,8 +71,8 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                     />
                 }
                 <ul className={visible ? "ScrollList Shorter" : "ScrollList Shorter hidden"}>
-                    {pageItems.map((playlist) => (
-                        <li key={playlist.id} className="ScrollListItem">
+                    {pageItems.map((playlist, index) => (
+                        <li key={playlist.id} className="ScrollListItem" {...dragProps(start + index)}>
                             <div className="ListRow">
                                 <button className="CardButton" onClick={() => {
                                     onIsSelectedPlaylist(true)
@@ -141,7 +151,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                     }} 
                     className="ScrollList Shorter">
                     {playlist.id === playlistId && trackPageItems.map((element, index) => (
-                        <li key={element.track_id} className="ScrollListItem">
+                        <li key={element.track_id} className="ScrollListItem" {...trackDragProps(trackStart + index)}>
                             <ListButton
                                 list={playlist.tracks}
                                 track={element}
