@@ -149,13 +149,18 @@ export interface ListButtonProps {
     hasFavoriteButton: boolean;
 }
 
+export interface TimeFilterOption {
+    value: string;
+    label: string;
+}
+
 export interface ExtraTrackListPaneProps {
     list: TrackObject[];
     heading: string;
     isLoaded: boolean;
     isFilterable?: boolean;
     filter?: string;
-    filterType?: string[];
+    filterType?: TimeFilterOption[];
     onHandleFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
 }
 
