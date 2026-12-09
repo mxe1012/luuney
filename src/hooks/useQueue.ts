@@ -3,6 +3,7 @@ import type { TrackObject } from "../utils/types";
 import { useLocalStorage } from "./useLocalStorage";
 import { useSnackbar } from "./SnackbarContext";
 import { STORAGE_KEYS } from "../utils/storage";
+import { moveItem } from "../utils/helpers";
 
 // the play queue: its tracks, the shuffled order, the playing position, and the list it was started from
 export function useQueue(track: TrackObject) {
@@ -82,6 +83,17 @@ export function useQueue(track: TrackObject) {
         else setTrackQueue(updatedQueue);
     }
 
+    // moves a track within the up next list, whose positions start right after the playing track
+    function moveInUpNext(from: number, to: number) {
+        const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
+        const offset = currentTrackIndex + 1;
+        const updatedQueue = moveItem(activeQueue, offset + from, offset + to);
+
+        // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
+        if (isShuffle) setShuffleTrackQueue(updatedQueue);
+        else setTrackQueue(updatedQueue);
+    }
+
     function clearQueue(source?: string) {
         if (source !== undefined && source !== queueSource) return;
 
@@ -103,6 +115,7 @@ export function useQueue(track: TrackObject) {
         removeFromQueue,
         removeFromSource,
         playInQueue,
+        moveInUpNext,
         clearQueue,
     };
 }

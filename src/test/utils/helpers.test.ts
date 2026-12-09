@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { coverThemeSwap, formatTime, getDurationSum, isOnline, isSameEntry, shuffleWithPlayingFirst, switchVolumeIcon, themedCover, toTrackObject, toTrackObjects } from "../../utils/helpers";
+import { coverThemeSwap, formatTime, getDurationSum, isOnline, isSameEntry, moveItem, shuffleWithPlayingFirst, switchVolumeIcon, themedCover, toTrackObject, toTrackObjects } from "../../utils/helpers";
 import type { ApiTrack } from "../../utils/types";
 import { makeApiTrack, makePlaylist, makeTrack, makeTracks } from "../fixtures";
 
@@ -203,5 +203,21 @@ describe("themedCover", () => {
     it("leaves real artwork alone", () => {
         localStorage.setItem("user_theme", JSON.stringify("dawn"));
         expect(themedCover("https://example.com/art/1.jpg")).toBe("https://example.com/art/1.jpg");
+    });
+});
+
+describe("moveItem", () => {
+    it("moves an item down the list", () => {
+        expect(moveItem(["a", "b", "c", "d"], 0, 2)).toEqual(["b", "c", "a", "d"]);
+    });
+
+    it("moves an item up the list", () => {
+        expect(moveItem(["a", "b", "c", "d"], 3, 1)).toEqual(["a", "d", "b", "c"]);
+    });
+
+    it("leaves the original list unchanged", () => {
+        const list = ["a", "b", "c"];
+        moveItem(list, 0, 2);
+        expect(list).toEqual(["a", "b", "c"]);
     });
 });

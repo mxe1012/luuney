@@ -54,6 +54,7 @@ function Harness({ initialIndex = 0, spies, ...rest }: HarnessProps) {
                 tracks={tracks}
                 isFavorited={false}
                 onRemoveFromQueue={vi.fn()}
+                onMoveInUpNext={vi.fn()}
                 onClearQueue={vi.fn()}
                 {...rest}
                 currentTrackIndex={index}

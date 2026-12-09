@@ -53,6 +53,7 @@ export interface AudioPlayerProps {
     onSetShuffleTrackQueue: React.Dispatch<React.SetStateAction<TrackObject[]>>;
     onSetTrackQueue: React.Dispatch<React.SetStateAction<TrackObject[]>>;
     onRemoveFromQueue: (entry: TrackObject) => void;
+    onMoveInUpNext: (from: number, to: number) => void;
     onClearQueue: (source?: string) => void;
 }
 
@@ -245,6 +246,7 @@ export interface UpNextListProps {
     queue: TrackObject[]
     isUpNextVisible: boolean;
     onRemoveFromQueue: (entry: TrackObject) => void;
+    onMoveInUpNext: (from: number, to: number) => void;
     onClearQueue: (source?: string) => void;
 }
 

@@ -155,6 +155,31 @@ describe("useQueue", () => {
         });
     });
 
+    describe("moveInUpNext", () => {
+        it("moves a track within the tracks after the playing one", () => {
+            const { result } = setupQueue("favorites", 1);
+
+            // up next is Tracks 3 and 4, so their positions 0 and 1 swap
+            act(() => result.current.moveInUpNext(1, 0));
+
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 4", "Track 3"]);
+            expect(result.current.currentTrackIndex).toBe(1);
+        });
+
+        it("while shuffled, only changes the shuffled order", () => {
+            const { result } = setupQueue();
+            act(() => {
+                result.current.setIsShuffle(true);
+                result.current.setShuffleTrackQueue([TRACKS[0], TRACKS[3], TRACKS[2], TRACKS[1]]);
+            });
+
+            act(() => result.current.moveInUpNext(0, 2));
+
+            expect(titles(result.current.shuffleTrackQueue)).toEqual(["Track 1", "Track 3", "Track 2", "Track 4"]);
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4"]);
+        });
+    });
+
     describe("clearQueue", () => {
         it("empties a queue that came from the cleared list", () => {
             const { result } = setupQueue("p1", 2);
