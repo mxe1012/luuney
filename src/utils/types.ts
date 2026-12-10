@@ -160,9 +160,9 @@ export interface ExtraTrackListPaneProps {
     heading: string;
     isLoaded: boolean;
     isFilterable?: boolean;
-    filter?: string;
-    filterType?: TimeFilterOption[];
-    onHandleFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
+    timeFilter?: string;
+    timeFilterType?: TimeFilterOption[];
+    onHandleTimeFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
 }
 
 export interface ExtraArtistListPaneProps {
