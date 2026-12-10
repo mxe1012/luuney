@@ -79,9 +79,9 @@ export default function Dashboard() {
     } = useQueue(track);
 
     const {
-        filter,
-        filterTypes,
-        handleFilterType
+        timeFilter,
+        timeFilterTypes,
+        handleTimeFilterType
     } = useTimeFilter();
 
     const latestTrackRequestId = useRef(0);
@@ -282,9 +282,9 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrending(filter);
+        handleGetTrending(timeFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filter])
+    }, [timeFilter])
 
     useEffect(() => {
         const notify = () => {
@@ -364,9 +364,9 @@ export default function Dashboard() {
                 list={trending}
                 heading="Trending Tracks"
                 isFilterable={true}
-                filter={filter}
-                filterType={filterTypes}
-                onHandleFilterType={handleFilterType}
+                timeFilter={timeFilter}
+                timeFilterType={timeFilterTypes}
+                onHandleTimeFilterType={handleTimeFilterType}
             />
             <ExtraArtistListPane 
                 isLoaded={isLoadedTopArtists}
