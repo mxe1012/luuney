@@ -116,12 +116,12 @@ export default function Dashboard() {
         
     }
 
-    async function handleGetTrending(filter: string) {
+    async function handleGetTrending(timeFilter: string) {
 
         setIsLoadedTrending(false)
 
         try {
-            const result = await fetchTrackTrending(filter);
+            const result = await fetchTrackTrending(timeFilter);
 
             setTrending(toTrackObjects(result.data));
         }
