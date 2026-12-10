@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import type { TimeFilterOption } from "../utils/types";
+import type { FilterOption } from "../utils/types";
 
-const timeFilterTypes: TimeFilterOption[] = [
+const timeFilterTypes: FilterOption[] = [
     { value: "week", label: "Week" },
     { value: "month", label: "Month" },
     { value: "allTime", label: "All-time" },
