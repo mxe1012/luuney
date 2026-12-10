@@ -22,8 +22,7 @@ import { coverThemeSwap, isOnline, isSameEntry, toArtistObjects, toTrackObject, 
 import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
-import useTimeFilter from "../hooks/useTimeFilter";
-import useGenreFilter from "../hooks/useGenreFilter";
+import useFilter from "../hooks/useFilter";
 
 const MAX_LENGTH = 50;
 
@@ -81,15 +80,12 @@ export default function Dashboard() {
 
     const {
         timeFilter,
-        timeFilterTypes,
-        handleTimeFilterType
-    } = useTimeFilter();
-
-    const {
         genreFilter,
+        timeFilterTypes,
         genreFilterTypes,
+        handleTimeFilterType,
         handleGenreFilterType
-    } = useGenreFilter();
+    } = useFilter();
 
     const latestTrackRequestId = useRef(0);
 
