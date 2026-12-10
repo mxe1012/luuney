@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import Dashboard from "../../ui/Dashboard";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { makeApiTrack, makeApiUser, makePlaylist, makeTrack, makeTracks } from "../fixtures";
-import { fetchTopArtists, fetchTrackById, fetchTrackLatest, fetchTracksByUser, fetchTrackTrending } from "../../utils/data";
+import { fetchTopArtists, fetchTrackById, fetchTrackLatest, fetchTracksByUserId, fetchTrackTrending } from "../../utils/data";
 import type { Playlist, TrackObject } from "../../utils/types";
 
 vi.mock("../../utils/data", () => ({
@@ -13,7 +13,7 @@ vi.mock("../../utils/data", () => ({
     fetchTrackLatest: vi.fn(),
     fetchTrackByQuery: vi.fn(),
     fetchUsers: vi.fn(),
-    fetchTracksByUser: vi.fn(),
+    fetchTracksByUserId: vi.fn(),
     fetchTopArtists: vi.fn(),
 }));
 
@@ -24,7 +24,7 @@ const mockFetchTrackById = vi.mocked(fetchTrackById);
 const mockFetchTrending = vi.mocked(fetchTrackTrending);
 const mockFetchLatest = vi.mocked(fetchTrackLatest);
 const mockFetchTopArtists = vi.mocked(fetchTopArtists);
-const mockFetchTracksByUser = vi.mocked(fetchTracksByUser);
+const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 
 function render_() {
     return render(<Dashboard />, { wrapper: SnackbarProvider });
@@ -81,7 +81,7 @@ describe("Dashboard", () => {
         mockFetchTrending.mockReset().mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
         mockFetchLatest.mockReset().mockResolvedValue({ data: [makeApiTrack(3)] });
         mockFetchTopArtists.mockReset().mockResolvedValue({ data: [] });
-        mockFetchTracksByUser.mockReset();
+        mockFetchTracksByUserId.mockReset();
         mockFetchTrackById.mockImplementation(async (id: number) => trackFromApi(id));
 
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -176,7 +176,7 @@ describe("Dashboard", () => {
 
         it("plays an artist's tracks from the first one when the artist is clicked", async () => {
             mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(7)] });
-            mockFetchTracksByUser.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22), makeApiTrack(23)] });
+            mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22), makeApiTrack(23)] });
             render_();
             await flushInitialFetch();
 
@@ -184,7 +184,7 @@ describe("Dashboard", () => {
                 fireEvent.click(within(sectionFor("Top Artists")).getByText("Artist 7").closest("button")!);
             });
 
-            expect(mockFetchTracksByUser).toHaveBeenCalledWith(7);
+            expect(mockFetchTracksByUserId).toHaveBeenCalledWith(7);
             expect(mockFetchTrackById).toHaveBeenLastCalledWith(21);
             expect(stored<TrackObject[]>("track_queue").map((track) => track.track_id)).toEqual([21, 22, 23]);
             expect(stored<number>("current_track_index")).toBe(0);
@@ -192,7 +192,7 @@ describe("Dashboard", () => {
 
         it("lists the clicked artist's tracks in the search pane", async () => {
             mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(7)] });
-            mockFetchTracksByUser.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22)] });
+            mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22)] });
             render_();
             await flushInitialFetch();
 
@@ -202,7 +202,7 @@ describe("Dashboard", () => {
 
             expect(searchPane().getByText("Track 21")).toBeTruthy();
             expect(searchPane().getByText("Track 22")).toBeTruthy();
-            expect(mockFetchTracksByUser).toHaveBeenCalledTimes(1);
+            expect(mockFetchTracksByUserId).toHaveBeenCalledTimes(1);
         });
     });
 
