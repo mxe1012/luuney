@@ -141,7 +141,6 @@ export default function Dashboard() {
             const result = await fetchTrackLatest(genreFilter);
 
             setLatest(toTrackObjects(result.data));
-            setIsLoadedLatest(true);
         }
         catch(e) {
             showSnackbar("Failed to fetch latest tracks.");
