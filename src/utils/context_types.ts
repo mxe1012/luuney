@@ -33,6 +33,8 @@ export interface SearchContextType {
     onHandleSearchTracks: (e: ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
     onHandleSearchArtists: (e: ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
     onHandleFetchTracksByUserId: (id: number) => Promise<void>;
+    onHandleSearchArtistTracksByHandle: (track: TrackObject) => Promise<void>;
+    onHandlePlayArtist: (artist: ArtistObject) => Promise<void>;
     onSetArtistList: React.Dispatch<React.SetStateAction<ArtistObject[]>>;
     onShowTracks: (tracks: TrackObject[]) => void;
 }

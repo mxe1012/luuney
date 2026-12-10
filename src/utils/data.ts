@@ -99,7 +99,7 @@ export async function fetchUsers(query: string) {
     }
 }
 
-export async function fetchTracksByUser(id: number) {
+export async function fetchTracksByUserId(id: number) {
 
     try {
         const result = await fetch(`https://api.audius.co/v1/users/${id}/tracks?limit=100`) 
