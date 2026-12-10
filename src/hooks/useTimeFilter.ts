@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { TimeFilterOption } from "../utils/types";
 
-const filterTypes: TimeFilterOption[] = [
+const timeFilterTypes: TimeFilterOption[] = [
     { value: "week", label: "Week" },
     { value: "month", label: "Month" },
     { value: "allTime", label: "All-time" },
@@ -10,17 +10,17 @@ const filterTypes: TimeFilterOption[] = [
 
 export default function useTimeFilter() {
 
-    const [filter, setFilter] = useState(filterTypes[0].value);
+    const [timeFilter, setTimeFilter] = useState(timeFilterTypes[0].value);
 
-    function handleFilterType(e: React.ChangeEvent<HTMLSelectElement>) {
+    function handleTimeFilterType(e: React.ChangeEvent<HTMLSelectElement>) {
         const type = e.target.value;
-        setFilter(type);
+        setTimeFilter(type);
     }
 
     return {
-        filterTypes,
-        filter,
-        handleFilterType
+        timeFilterTypes,
+        timeFilter,
+        handleTimeFilterType
     }
 
 }
