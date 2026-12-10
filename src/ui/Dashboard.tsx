@@ -23,6 +23,7 @@ import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
 import useTimeFilter from "../hooks/useTimeFilter";
+import useGenreFilter from "../hooks/useGenreFilter";
 
 const MAX_LENGTH = 50;
 
@@ -84,6 +85,12 @@ export default function Dashboard() {
         handleTimeFilterType
     } = useTimeFilter();
 
+    const {
+        genreFilter,
+        genreFilterTypes,
+        handleGenreFilterType
+    } = useGenreFilter();
+
     const latestTrackRequestId = useRef(0);
 
     const { showSnackbar, hideSnackbar } = useSnackbar();
@@ -116,12 +123,12 @@ export default function Dashboard() {
         
     }
 
-    async function handleGetTrending(timeFilter: string) {
+    async function handleGetTrending(timeFilter: string, genreFilter: string) {
 
         setIsLoadedTrending(false)
 
         try {
-            const result = await fetchTrackTrending(timeFilter);
+            const result = await fetchTrackTrending(timeFilter, genreFilter);
 
             setTrending(toTrackObjects(result.data));
         }
@@ -282,9 +289,9 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrending(timeFilter);
+        handleGetTrending(timeFilter, genreFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [timeFilter])
+    }, [timeFilter, genreFilter])
 
     useEffect(() => {
         const notify = () => {
@@ -365,8 +372,11 @@ export default function Dashboard() {
                 heading="Trending Tracks"
                 isFilterable={true}
                 timeFilter={timeFilter}
+                genreFilter={genreFilter}
                 timeFilterType={timeFilterTypes}
+                genreFilterType={genreFilterTypes}
                 onHandleTimeFilterType={handleTimeFilterType}
+                onHandleGenreFilterType={handleGenreFilterType}
             />
             <ExtraArtistListPane 
                 isLoaded={isLoadedTopArtists}
