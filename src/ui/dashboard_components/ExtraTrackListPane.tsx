@@ -6,7 +6,7 @@ import CoverImage from "../CoverImage";
 import PaginationController from "../PaginationController";
 import SkeletonExtraListPane from "../skeletons/SkeletonExtraListPane";
 
-export default function ExtraTrackListPane({list, heading, isLoaded, isFilterable, filter, filterType, onHandleFilterType}: ExtraTrackListPaneProps) {
+export default function ExtraTrackListPane({list, heading, isLoaded, isFilterable, timeFilter, timeFilterType, onHandleTimeFilterType}: ExtraTrackListPaneProps) {
 
     const { onHandleFetch, onIsPlaying, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
 
@@ -25,8 +25,8 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                                     </div>
                                     <div className="ColumnCenter">
                                         {isFilterable && 
-                                            <select value={filter} className="PillButton" onChange={onHandleFilterType}>
-                                                {filterType?.map((type) => (
+                                            <select value={timeFilter} className="PillButton" onChange={onHandleTimeFilterType}>
+                                                {timeFilterType?.map((type) => (
                                                     <option key={type.value} value={type.value}>{type.label}</option>
                                                 ))}
                                             </select>
