@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 
-import { fetchTrackByQuery, fetchTracksByUser, fetchTracksByUserHandle, fetchUsers } from "../utils/data";
+import { fetchTrackByQuery, fetchTracksByUserHandle, fetchTracksByUserId, fetchUsers } from "../utils/data";
 
 import type { ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
@@ -118,7 +118,7 @@ export function useSearch(): SearchContextType {
         }
 
         debounceTimer.current = setTimeout(() => {
-            debouncedFetchTracksByArtists(query)
+            debouncedFetchArtists(query)
         }, DEBOUNCE_MS)
     }
 
@@ -161,7 +161,7 @@ export function useSearch(): SearchContextType {
         searchRef.current = key;
 
         try {
-            const result = await fetchTracksByUser(artist.user_id);
+            const result = await fetchTracksByUserId(artist.user_id);
             const tracks = toTrackObjects(result.data);
 
             if (searchRef.current !== key) return;
@@ -185,7 +185,7 @@ export function useSearch(): SearchContextType {
         }
     }
 
-    async function debouncedFetchTracksByArtists(query: string) {
+    async function debouncedFetchArtists(query: string) {
 
         try {
             const result = await fetchUsers(query);
@@ -224,7 +224,7 @@ export function useSearch(): SearchContextType {
         setIsLoaded(false);
 
         try {
-            const result = await fetchTracksByUser(id);
+            const result = await fetchTracksByUserId(id);
 
             if(searchRef.current !== key) return;
 
