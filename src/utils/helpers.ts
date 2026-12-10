@@ -1,6 +1,34 @@
-import type { ApiArtist, ApiTrack, ArtistObject, Playlist, TrackObject } from "./types";
+import type { ApiArtist, ApiTrack, ArtistObject, FilterOption, Playlist, TrackObject } from "./types";
 
 import { STORAGE_KEYS } from "./storage";
+
+export const timeFilterTypes: FilterOption[] = [
+    { value: "week", label: "Week" },
+    { value: "month", label: "Month" },
+    { value: "allTime", label: "All-time" },
+];
+
+export const genreFilterTypes: FilterOption[] = [
+    { value: "", label: "All Genres"},
+    { value: "Electronic", label: "Electronic" },
+    { value: "Hip-Hop/Rap", label: "Hip-Hop/Rap" },
+    { value: "Metal", label: "Metal" },
+    { value: "Rock", label: "Rock" },
+    { value: "Alternative", label: "Alternative" },
+    { value: "Experimental", label: "Experimental" },
+    { value: "Pop", label: "Pop" },
+    { value: "Soundtrack", label: "Soundtrack" },
+    { value: "Ambient", label: "Ambient" },
+    { value: "Dubstep", label: "Dubstep" },
+    { value: "Folk", label: "Folk" },
+    { value: "House", label: "House" },
+    { value: "R&B/Soul", label: "R&B/Soul" },
+    { value: "Trap", label: "Trap" },
+    { value: "Classical", label: "Classical" },
+    { value: "Drum & Bass", label: "Drum & Bass" },
+    { value: "Latin", label: "Latin" },
+];
+
 
 export function isSameEntry(a: TrackObject, b: TrackObject): boolean {
     return a.track_id === b.track_id;
