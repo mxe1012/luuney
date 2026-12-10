@@ -159,7 +159,8 @@ export interface ExtraTrackListPaneProps {
     list: TrackObject[];
     heading: string;
     isLoaded: boolean;
-    isFilterable?: boolean;
+    isFilterableByTime?: boolean;
+    isFilterableByGenre?: boolean;
     timeFilter?: string;
     timeFilterType?: FilterOption[];
     onHandleTimeFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;

@@ -81,6 +81,8 @@ export default function Dashboard() {
     const timeFiltersTrending = useFilter(timeFilterTypes);
     const genreFiltersTrending = useFilter(genreFilterTypes);
 
+    const genreFiltersLatest = useFilter(genreFilterTypes);
+
     const latestTrackRequestId = useRef(0);
 
     const { showSnackbar, hideSnackbar } = useSnackbar();
@@ -115,7 +117,7 @@ export default function Dashboard() {
 
     async function handleGetTrending(timeFilter: string, genreFilter: string) {
 
-        setIsLoadedTrending(false)
+        setIsLoadedTrending(false);
 
         try {
             const result = await fetchTrackTrending(timeFilter, genreFilter);
@@ -127,22 +129,26 @@ export default function Dashboard() {
             console.error("Failed to fetch trending tracks:", e);
         }
 
-        // set even on failure, so the skeleton never hides the time filter
+        // set even on failure, so the skeleton never hides the time and genre filter
         setIsLoadedTrending(true);
     }
 
-    async function handleGetLatest() {
+    async function handleGetLatest(genreFilter: string) {
+
+        setIsLoadedLatest(false);
 
         try {
-            const result = await fetchTrackLatest();
+            const result = await fetchTrackLatest(genreFilter);
 
             setLatest(toTrackObjects(result.data));
-            setIsLoadedLatest(true);
         }
         catch(e) {
             showSnackbar("Failed to fetch latest tracks.");
             console.error("Failed to fetch latest tracks:", e);
         }
+
+        // set even on failure, so the skeleton never hides the genre filter
+        setIsLoadedLatest(true);
     }
 
     async function handleGetTopArtists() {
@@ -272,10 +278,15 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetLatest();
         handleGetTopArtists();
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
+
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        handleGetLatest(genreFiltersLatest.filter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [genreFiltersLatest.filter])
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -360,7 +371,8 @@ export default function Dashboard() {
                 isLoaded={isLoadedTrending}
                 list={trending}
                 heading="Trending Tracks"
-                isFilterable={true}
+                isFilterableByTime={true}
+                isFilterableByGenre={true}
                 timeFilter={timeFiltersTrending.filter}
                 genreFilter={genreFiltersTrending.filter}
                 timeFilterType={timeFiltersTrending.options}
@@ -377,7 +389,11 @@ export default function Dashboard() {
                 isLoaded={isLoadedLatest}
                 list={latest}
                 heading="Latest Tracks"
-                isFilterable={false}
+                isFilterableByTime={false}
+                isFilterableByGenre={true}
+                genreFilter={genreFiltersLatest.filter}
+                genreFilterType={genreFiltersLatest.options}
+                onHandleGenreFilterType={genreFiltersLatest.handleFilter}
             />
         </SearchProvider>
         </LibraryContext>

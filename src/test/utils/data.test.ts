@@ -42,7 +42,7 @@ describe("Audius data layer", () => {
             url: `${BASE}/tracks/search?limit=1000&query=lofi%20beats`,
         },
         { name: "fetchTrackTrending", call: () => fetchTrackTrending(), url: `${BASE}/tracks/trending?genre=&time=week` },
-        { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest` },
+        { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest?genre=` },
         {
             name: "fetchUsers",
             call: () => fetchUsers("dj"),
