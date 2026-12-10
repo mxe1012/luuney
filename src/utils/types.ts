@@ -150,7 +150,7 @@ export interface ListButtonProps {
     hasFavoriteButton: boolean;
 }
 
-export interface TimeFilterOption {
+export interface FilterOption {
     value: string;
     label: string;
 }
@@ -160,9 +160,12 @@ export interface ExtraTrackListPaneProps {
     heading: string;
     isLoaded: boolean;
     isFilterable?: boolean;
-    filter?: string;
-    filterType?: TimeFilterOption[];
-    onHandleFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
+    timeFilter?: string;
+    timeFilterType?: FilterOption[];
+    onHandleTimeFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
+    genreFilter?: string;
+    genreFilterType?: FilterOption[];
+    onHandleGenreFilterType?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
 }
 
 export interface ExtraArtistListPaneProps {

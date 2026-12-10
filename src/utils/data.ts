@@ -40,10 +40,12 @@ export async function fetchTrackByQuery(query: string) {
     }
 }
 
-export async function fetchTrackTrending(timeFilter="week") {
+export async function fetchTrackTrending(timeFilter="week", genreFilter="") {
+
+    const encodedGenreFilter = encodeURIComponent(genreFilter);
 
     try {
-        const result = await fetch(`https://api.audius.co/v1/tracks/trending?time=${timeFilter}`);
+        const result = await fetch(`https://api.audius.co/v1/tracks/trending?genre=${encodedGenreFilter}&time=${timeFilter}`);
 
         if(result.ok) {
             const data = await result.json();

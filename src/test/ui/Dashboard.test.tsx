@@ -130,7 +130,7 @@ describe("Dashboard", () => {
             );
         });
 
-        it("shows the trending pane with its filter and a snackbar when trending fails", async () => {
+        it("shows the trending pane with its filters and a snackbar when trending fails", async () => {
             mockFetchTrending.mockRejectedValue(new Error("down"));
             const { container } = render_();
 
@@ -138,7 +138,8 @@ describe("Dashboard", () => {
 
             expect(snackbarText()).toBe("Failed to fetch trending tracks.");
             expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(0);
-            expect(within(sectionFor("Trending Tracks")).getByRole("combobox")).toBeTruthy();
+            expect(within(sectionFor("Trending Tracks")).getByRole("combobox", { name: "Time filter" })).toBeTruthy();
+            expect(within(sectionFor("Trending Tracks")).getByRole("combobox", { name: "Genre filter" })).toBeTruthy();
             expect(within(sectionFor("Latest Tracks")).getByText("Track 3")).toBeTruthy();
         });
 

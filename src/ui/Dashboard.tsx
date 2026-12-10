@@ -18,11 +18,11 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
 import ExtraTrackListPane from "./dashboard_components/ExtraTrackListPane";
-import { coverThemeSwap, isOnline, isSameEntry, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
+import { coverThemeSwap, genreFilterTypes, isOnline, isSameEntry, timeFilterTypes, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
-import useTimeFilter from "../hooks/useTimeFilter";
+import useFilter from "../hooks/useFilter";
 
 const MAX_LENGTH = 50;
 
@@ -78,11 +78,8 @@ export default function Dashboard() {
         clearQueue,
     } = useQueue(track);
 
-    const {
-        filter,
-        filterTypes,
-        handleFilterType
-    } = useTimeFilter();
+    const timeFiltersTrending = useFilter(timeFilterTypes);
+    const genreFiltersTrending = useFilter(genreFilterTypes);
 
     const latestTrackRequestId = useRef(0);
 
@@ -116,12 +113,12 @@ export default function Dashboard() {
         
     }
 
-    async function handleGetTrending(filter: string) {
+    async function handleGetTrending(timeFilter: string, genreFilter: string) {
 
         setIsLoadedTrending(false)
 
         try {
-            const result = await fetchTrackTrending(filter);
+            const result = await fetchTrackTrending(timeFilter, genreFilter);
 
             setTrending(toTrackObjects(result.data));
         }
@@ -282,9 +279,9 @@ export default function Dashboard() {
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrending(filter);
+        handleGetTrending(timeFiltersTrending.filter, genreFiltersTrending.filter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filter])
+    }, [timeFiltersTrending.filter, genreFiltersTrending.filter])
 
     useEffect(() => {
         const notify = () => {
@@ -364,9 +361,12 @@ export default function Dashboard() {
                 list={trending}
                 heading="Trending Tracks"
                 isFilterable={true}
-                filter={filter}
-                filterType={filterTypes}
-                onHandleFilterType={handleFilterType}
+                timeFilter={timeFiltersTrending.filter}
+                genreFilter={genreFiltersTrending.filter}
+                timeFilterType={timeFiltersTrending.options}
+                genreFilterType={genreFiltersTrending.options}
+                onHandleTimeFilterType={timeFiltersTrending.handleFilter}
+                onHandleGenreFilterType={genreFiltersTrending.handleFilter}
             />
             <ExtraArtistListPane 
                 isLoaded={isLoadedTopArtists}
