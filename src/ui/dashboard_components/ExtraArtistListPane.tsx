@@ -1,9 +1,6 @@
 import usePagination from "../../hooks/usePagination";
-import { coverThemeSwap, toTrackObjects } from "../../utils/helpers";
-import type { ArtistObject, ExtraArtistListPaneProps } from "../../utils/types";
-import { fetchTracksByUser } from "../../utils/data";
-import { useLibrary } from "../../hooks/LibraryContext";
-import { useSnackbar } from "../../hooks/SnackbarContext";
+import { coverThemeSwap } from "../../utils/helpers";
+import type { ExtraArtistListPaneProps } from "../../utils/types";
 import { useSearchPane } from "../../hooks/SearchContext";
 import CoverImage from "../CoverImage";
 import PaginationController from "../PaginationController";
@@ -13,33 +10,7 @@ export default function ExtraArtistListPane({list, heading, isLoaded}: ExtraArti
 
     const { pageItems, page, pageCount, hasPrev, hasNext, next, prev } = usePagination(list, 10);
 
-    const { onHandleFetch, onIsPlaying, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
-
-    const { showSnackbar } = useSnackbar();
-
-    const { onShowTracks } = useSearchPane();
-
-    async function handlePlayArtist(artist: ArtistObject) {
-        try {
-            const result = await fetchTracksByUser(artist.user_id);
-            const tracks = toTrackObjects(result.data);
-
-            if (tracks.length === 0) {
-                showSnackbar(`No playable tracks by\n${artist.name}`);
-                return;
-            }
-
-            onHandleFetch(tracks[0].track_id);
-            onIsPlaying(false);
-            onSetCurrentTrackIndex(0);
-            onSetTrackQueue(tracks);
-            onShowTracks(tracks);
-        }
-        catch (e) {
-            showSnackbar("Could not load tracks by artist.");
-            console.error(e);
-        }
-    }
+    const { onHandlePlayArtist } = useSearchPane();
 
     return (
         <>  
@@ -66,7 +37,7 @@ export default function ExtraArtistListPane({list, heading, isLoaded}: ExtraArti
                             {pageItems.map((element) => (
                                 <li className="ExtraListItems" key={element.user_id}>
                                     <button className="CardButton ExtraListPaneButton" 
-                                        onClick={() => handlePlayArtist(element)}>
+                                        onClick={() => onHandlePlayArtist(element)}>
                                         <div className="ExtraItem">
                                             <div className="RowCenter ListCover"> 
                                                 <CoverImage 
