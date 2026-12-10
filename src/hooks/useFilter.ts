@@ -2,6 +2,12 @@ import { useState } from "react";
 
 import type { FilterOption } from "../utils/types";
 
+const timeFilterTypes: FilterOption[] = [
+    { value: "week", label: "Week" },
+    { value: "month", label: "Month" },
+    { value: "allTime", label: "All-time" },
+];
+
 const genreFilterTypes: FilterOption[] = [
     { value: "", label: "All Genres"},
     { value: "Electronic", label: "Electronic" },
@@ -23,9 +29,16 @@ const genreFilterTypes: FilterOption[] = [
     { value: "Latin", label: "Latin" },
 ];
 
-export default function useGenreFilter() {
 
+export default function useFilter() {
+
+    const [timeFilter, setTimeFilter] = useState(timeFilterTypes[0].value);
     const [genreFilter, setGenreFilter] = useState(genreFilterTypes[0].value);
+
+    function handleTimeFilterType(e: React.ChangeEvent<HTMLSelectElement>) {
+        const type = e.target.value;
+        setTimeFilter(type);
+    }
 
     function handleGenreFilterType(e: React.ChangeEvent<HTMLSelectElement>) {
         const type = e.target.value;
@@ -33,8 +46,11 @@ export default function useGenreFilter() {
     }
 
     return {
+        timeFilterTypes,
         genreFilterTypes,
+        timeFilter,
         genreFilter,
+        handleTimeFilterType,
         handleGenreFilterType
     }
 
