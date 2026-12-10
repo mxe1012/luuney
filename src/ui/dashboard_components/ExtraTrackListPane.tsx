@@ -26,12 +26,12 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                                     <div className="ColumnCenter">
                                         {isFilterable && 
                                             <>
-                                            <select value={timeFilter} className="PillButton" onChange={onHandleTimeFilterType}>
+                                            <select value={timeFilter} className="PillButton" onChange={onHandleTimeFilterType} aria-label="Time filter">
                                                 {timeFilterType?.map((type) => (
                                                     <option key={type.value} value={type.value}>{type.label}</option>
                                                 ))}
                                             </select>
-                                            <select value={genreFilter} className="PillButton" onChange={onHandleGenreFilterType}>
+                                            <select value={genreFilter} className="PillButton" onChange={onHandleGenreFilterType} aria-label="Genre filter">
                                                 {genreFilterType?.map((type) => (
                                                     <option key={type.value} value={type.value}>{type.label}</option>
                                                 ))}
