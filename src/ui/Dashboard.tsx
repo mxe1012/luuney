@@ -133,7 +133,7 @@ export default function Dashboard() {
         setIsLoadedTrending(true);
     }
 
-    async function handleGetLatest(genreFilter) {
+    async function handleGetLatest(genreFilter: string) {
 
         setIsLoadedLatest(false);
 
