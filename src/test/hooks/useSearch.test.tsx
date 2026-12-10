@@ -5,7 +5,7 @@ import type { ChangeEvent } from "react";
 import { useSearch } from "../../hooks/useSearch";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { LibraryContext } from "../../hooks/LibraryContext";
-import { fetchTrackByQuery, fetchTracksByUser, fetchTracksByUserHandle, fetchUsers } from "../../utils/data";
+import { fetchTrackByQuery, fetchTracksByUserId, fetchTracksByUserHandle, fetchUsers } from "../../utils/data";
 import type { ChildrenProps } from "../../utils/types";
 import { makeApiTrack, makeApiUser, makeArtist, makeTrack, makeTracks } from "../fixtures";
 import { makeLibrary } from "../library";
@@ -13,13 +13,13 @@ import { makeLibrary } from "../library";
 vi.mock("../../utils/data", () => ({
     fetchTrackByQuery: vi.fn(),
     fetchUsers: vi.fn(),
-    fetchTracksByUser: vi.fn(),
+    fetchTracksByUserId: vi.fn(),
     fetchTracksByUserHandle: vi.fn(),
 }));
 
 const mockFetchTrackByQuery = vi.mocked(fetchTrackByQuery);
 const mockFetchUsers = vi.mocked(fetchUsers);
-const mockFetchTracksByUser = vi.mocked(fetchTracksByUser);
+const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 const mockFetchTracksByUserHandle = vi.mocked(fetchTracksByUserHandle);
 
 // useSearch plays an artist's tracks through the library, so it is given one, the way Dashboard does
@@ -62,7 +62,7 @@ describe("useSearch", () => {
         vi.useFakeTimers();
         mockFetchTrackByQuery.mockReset();
         mockFetchUsers.mockReset();
-        mockFetchTracksByUser.mockReset();
+        mockFetchTracksByUserId.mockReset();
         mockFetchTracksByUserHandle.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
@@ -122,21 +122,21 @@ describe("useSearch", () => {
 
     describe("onHandleFetchTracksByUserId", () => {
         it("shows the artist's playable tracks", async () => {
-            mockFetchTracksByUser.mockResolvedValue({ data: [makeApiTrack(5), makeApiTrack(6, { stream: {} })] });
+            mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(5), makeApiTrack(6, { stream: {} })] });
             const { result } = setup();
 
             await act(async () => {
                 await result.current.onHandleFetchTracksByUserId(9);
             });
 
-            expect(mockFetchTracksByUser).toHaveBeenCalledWith(9);
+            expect(mockFetchTracksByUserId).toHaveBeenCalledWith(9);
             expect(ids(result.current.trackList)).toEqual([5]);
             expect(result.current.isLoaded).toBe(true);
         });
 
         it("drops the artist's tracks if a new search starts while they load", async () => {
             let resolveTracks: (value: { data: unknown[] }) => void = () => {};
-            mockFetchTracksByUser.mockReturnValue(new Promise((resolve) => { resolveTracks = resolve; }));
+            mockFetchTracksByUserId.mockReturnValue(new Promise((resolve) => { resolveTracks = resolve; }));
             mockFetchTrackByQuery.mockResolvedValue({ data: [makeApiTrack(1)] });
             const { result } = setup();
 
@@ -159,7 +159,7 @@ describe("useSearch", () => {
 
     describe("onHandlePlayArtist", () => {
         it("plays the artist's first track, queues the rest and shows them", async () => {
-            mockFetchTracksByUser.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
+            mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
             const library = makeLibrary();
             const { result } = setup(library);
 
@@ -172,7 +172,7 @@ describe("useSearch", () => {
 
         it("drops the artist's tracks if a new search starts while they load", async () => {
             const artistTracks = deferred();
-            mockFetchTracksByUser.mockReturnValue(artistTracks.promise);
+            mockFetchTracksByUserId.mockReturnValue(artistTracks.promise);
             mockFetchTrackByQuery.mockResolvedValue({ data: [makeApiTrack(1)] });
             const library = makeLibrary();
             const { result } = setup(library);
@@ -197,7 +197,7 @@ describe("useSearch", () => {
 
         it("keeps the newer artist's tracks when an older artist's arrive later", async () => {
             const firstArtist = deferred();
-            mockFetchTracksByUser.mockReturnValueOnce(firstArtist.promise).mockResolvedValueOnce({ data: [makeApiTrack(2)] });
+            mockFetchTracksByUserId.mockReturnValueOnce(firstArtist.promise).mockResolvedValueOnce({ data: [makeApiTrack(2)] });
             const library = makeLibrary();
             const { result } = setup(library);
 
@@ -218,7 +218,7 @@ describe("useSearch", () => {
 
         it("doesn't show an error for an artist that failed after a newer search started", async () => {
             let rejectTracks: (e: Error) => void = () => {};
-            mockFetchTracksByUser.mockReturnValue(new Promise((_, reject) => { rejectTracks = reject; }));
+            mockFetchTracksByUserId.mockReturnValue(new Promise((_, reject) => { rejectTracks = reject; }));
             const { result } = setup();
 
             let pending: Promise<void> = Promise.resolve();
