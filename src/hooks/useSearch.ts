@@ -1,12 +1,13 @@
 import { useState, useRef } from "react";
 
-import { fetchTrackByQuery, fetchTracksByUser, fetchUsers } from "../utils/data";
+import { fetchTrackByQuery, fetchTracksByUser, fetchTracksByUserHandle, fetchUsers } from "../utils/data";
 
 import type { ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
 
 import { useSnackbar } from "./SnackbarContext";
 import { toArtistObjects, toTrackObjects } from "../utils/helpers";
+import { useLibrary } from "./LibraryContext";
 
 const SEARCH_TYPES = ["tracks", "artists"];
 const DEBOUNCE_MS = 600;
@@ -27,6 +28,8 @@ export function useSearch(): SearchContextType {
 
     const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const searchRef = useRef<string>("");
+
+    const { onHandleFetch, onIsPlaying, onSetTrackQueue, onSetCurrentTrackIndex } = useLibrary();
 
     const { showSnackbar } = useSnackbar();
 
@@ -119,6 +122,69 @@ export function useSearch(): SearchContextType {
         }, DEBOUNCE_MS)
     }
 
+    async function handleSearchArtistTracksByHandle(track: TrackObject) {
+        if (track.track_id === -1) {
+            showSnackbar("No track loaded!\nPlay a track to search for tracks by a specific artist!")
+            return;
+        }
+
+        // keyed by the artist, so a newer search or artist drops these tracks when they arrive
+        const key = `handle:${track.handle}`;
+        searchRef.current = key;
+
+        try {
+            const result = await fetchTracksByUserHandle(track.handle);
+            const tracks = toTrackObjects(result.data);
+
+            if (searchRef.current !== key) return;
+
+            if (tracks.length === 0) {
+                showSnackbar(`No playable tracks by\n${track.handle}`);
+                return;
+            }
+
+            showTracks(tracks);
+            showSnackbar(`Showing tracks by ${track.handle}`);
+        }
+        catch (e) {
+            if (searchRef.current !== key) return;
+
+            console.error(e);
+            showSnackbar(`Unable to show tracks by ${track.handle}`);
+        }
+    }
+
+    async function handlePlayArtist(artist: ArtistObject) {
+
+        // keyed by the artist, so a newer search or artist drops these tracks when they arrive
+        const key = `artist:${artist.user_id}`;
+        searchRef.current = key;
+
+        try {
+            const result = await fetchTracksByUser(artist.user_id);
+            const tracks = toTrackObjects(result.data);
+
+            if (searchRef.current !== key) return;
+
+            if (tracks.length === 0) {
+                showSnackbar(`No playable tracks by\n${artist.name}`);
+                return;
+            }
+
+            onHandleFetch(tracks[0].track_id);
+            onIsPlaying(false);
+            onSetCurrentTrackIndex(0);
+            onSetTrackQueue(tracks);
+            showTracks(tracks);
+        }
+        catch (e) {
+            if (searchRef.current !== key) return;
+
+            showSnackbar("Could not load tracks by artist.");
+            console.error(e);
+        }
+    }
+
     async function debouncedFetchTracksByArtists(query: string) {
 
         try {
@@ -203,6 +269,8 @@ export function useSearch(): SearchContextType {
         onHandleSearchArtists: handleSearchArtists,
         onHandleFetchTracksByUserId: handleFetchTracksByUserId,
         onSetArtistList: setArtistList,
+        onHandleSearchArtistTracksByHandle: handleSearchArtistTracksByHandle,
+        onHandlePlayArtist: handlePlayArtist,
         onShowTracks: showTracks,
     };
 }
