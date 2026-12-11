@@ -18,6 +18,7 @@
 
 /* columns */
 .ColumnCenter {display: grid; align-items: center;}
+.ColumnStart {display: grid; align-items: flex-start;}
 
 /* list item layout (ListButton, playlists, artists) */
 .ListRow    { display: flex; justify-content: flex-start; gap: 6px; }

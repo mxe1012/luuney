@@ -29,6 +29,11 @@ export const genreFilterTypes: FilterOption[] = [
     { value: "Latin", label: "Latin" },
 ];
 
+export const sortTypes: FilterOption[] = [
+    { value: "relevant", label: "Relevant" },
+    { value: "popular", label: "Popular" },
+    { value: "recent", label: "Recent" },
+];
 
 export function isSameEntry(a: TrackObject, b: TrackObject): boolean {
     return a.track_id === b.track_id;

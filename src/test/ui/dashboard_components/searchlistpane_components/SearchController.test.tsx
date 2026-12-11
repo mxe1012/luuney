@@ -2,7 +2,12 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import SearchController from "../../../../ui/dashboard_components/searchlistpane_components/SearchController";
-import type { SearchControllerProps } from "../../../../utils/types";
+import type { FilterState, SearchControllerProps } from "../../../../utils/types";
+import { genreFilterTypes, sortTypes } from "../../../../utils/helpers";
+
+function makeFilter(options: FilterState["options"]): FilterState {
+    return { options, filter: options[0].value, handleFilter: vi.fn() };
+}
 
 function setup(overrides: Partial<SearchControllerProps> = {}) {
     const props: SearchControllerProps = {
@@ -10,6 +15,8 @@ function setup(overrides: Partial<SearchControllerProps> = {}) {
         searchTypes: ["tracks", "artists"],
         searchTrack: "",
         searchArtist: "",
+        searchGenreFilters: makeFilter(genreFilterTypes),
+        searchSortFilters: makeFilter(sortTypes),
         onHandleSearchTracks: vi.fn().mockResolvedValue(undefined),
         onHandleSearchArtists: vi.fn().mockResolvedValue(undefined),
         onHandleSearchType: vi.fn(),
@@ -23,8 +30,8 @@ function input() {
     return screen.getByRole("textbox") as HTMLInputElement;
 }
 
-function select() {
-    return screen.getByRole("combobox") as HTMLSelectElement;
+function select(name = "Search type") {
+    return screen.getByRole("combobox", { name }) as HTMLSelectElement;
 }
 
 describe("SearchController", () => {
@@ -85,5 +92,32 @@ describe("SearchController", () => {
         fireEvent.change(select(), { target: { value: "artists" } });
 
         expect(props.onHandleSearchType).toHaveBeenCalledTimes(1);
+    });
+
+    describe("genre and sort", () => {
+        it("shows both, starting on All Genres and Relevant", () => {
+            setup();
+
+            expect(select("Genre filter").value).toBe("");
+            expect(select("Genre filter").options).toHaveLength(genreFilterTypes.length);
+            expect(Array.from(select("Sort by").options).map((o) => o.textContent)).toEqual(["Relevant", "Popular", "Recent"]);
+        });
+
+        it("shows both in artists mode too, since artist search can be filtered and sorted", () => {
+            setup({ searchType: "artists" });
+
+            expect(screen.getByRole("combobox", { name: "Genre filter" })).toBeTruthy();
+            expect(screen.getByRole("combobox", { name: "Sort by" })).toBeTruthy();
+        });
+
+        it("calls each filter's handler when it changes", () => {
+            const props = setup();
+
+            fireEvent.change(select("Genre filter"), { target: { value: "Rock" } });
+            fireEvent.change(select("Sort by"), { target: { value: "popular" } });
+
+            expect(props.searchGenreFilters.handleFilter).toHaveBeenCalledTimes(1);
+            expect(props.searchSortFilters.handleFilter).toHaveBeenCalledTimes(1);
+        });
     });
 });

@@ -5,16 +5,16 @@ import SearchListPane from "../../../ui/dashboard_components/SearchListPane";
 import type { LibraryContextType } from "../../../utils/context_types";
 import { makeApiTrack, makeApiUser } from "../../fixtures";
 import { makeLibrary, withLibrary } from "../../library";
-import { fetchTrackByQuery, fetchTracksByUserId, fetchUsers } from "../../../utils/data";
+import { fetchTrackByQuery, fetchTracksByUserId, fetchArtistsByQuery } from "../../../utils/data";
 
 vi.mock("../../../utils/data", () => ({
     fetchTrackByQuery: vi.fn(),
-    fetchUsers: vi.fn(),
+    fetchArtistsByQuery: vi.fn(),
     fetchTracksByUserId: vi.fn(),
 }));
 
 const mockFetchTrackByQuery = vi.mocked(fetchTrackByQuery);
-const mockFetchUsers = vi.mocked(fetchUsers);
+const mockFetchArtistsByQuery = vi.mocked(fetchArtistsByQuery);
 const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 
 const DEBOUNCE_MS = 600;
@@ -51,7 +51,7 @@ describe("SearchListPane", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         mockFetchTrackByQuery.mockReset();
-        mockFetchUsers.mockReset();
+        mockFetchArtistsByQuery.mockReset();
         mockFetchTracksByUserId.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
@@ -79,7 +79,7 @@ describe("SearchListPane", () => {
                 await vi.advanceTimersByTimeAsync(1);
             });
             expect(mockFetchTrackByQuery).toHaveBeenCalledTimes(1);
-            expect(mockFetchTrackByQuery).toHaveBeenCalledWith("lofi");
+            expect(mockFetchTrackByQuery).toHaveBeenCalledWith("lofi", "", "relevant");
         });
 
         it("shows a skeleton while searching and the results afterwards", async () => {
@@ -174,7 +174,7 @@ describe("SearchListPane", () => {
 
     describe("artist search", () => {
         function switchToArtists() {
-            fireEvent.change(screen.getByRole("combobox"), { target: { value: "artists" } });
+            fireEvent.change(screen.getByRole("combobox", { name: "Search type" }), { target: { value: "artists" } });
         }
 
         it("switching type updates the placeholder and shows a snackbar", () => {
@@ -187,7 +187,7 @@ describe("SearchListPane", () => {
         });
 
         it("searches users and hides artists with no tracks", async () => {
-            mockFetchUsers.mockResolvedValue({
+            mockFetchArtistsByQuery.mockResolvedValue({
                 data: [makeApiUser(1), makeApiUser(2, { track_count: 0 }), makeApiUser(3, { profile_picture: null })],
             });
             const { container } = setup();
@@ -196,7 +196,7 @@ describe("SearchListPane", () => {
             type("dj");
             await flushDebounce();
 
-            expect(mockFetchUsers).toHaveBeenCalledWith("dj");
+            expect(mockFetchArtistsByQuery).toHaveBeenCalledWith("dj", "", "relevant");
             expect(screen.getByText("Artist 1")).toBeTruthy();
             expect(screen.queryByText("Artist 2")).toBeNull();
             expect(screen.getByText("Artist 3")).toBeTruthy();
@@ -206,7 +206,7 @@ describe("SearchListPane", () => {
         });
 
         it("shows an error snackbar when the artist search fails", async () => {
-            mockFetchUsers.mockRejectedValue(new Error("boom"));
+            mockFetchArtistsByQuery.mockRejectedValue(new Error("boom"));
             setup();
             switchToArtists();
 
@@ -217,7 +217,7 @@ describe("SearchListPane", () => {
         });
 
         it("clicking an artist replaces the list with their tracks", async () => {
-            mockFetchUsers.mockResolvedValue({ data: [makeApiUser(5)] });
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(5)] });
             mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(50), makeApiTrack(51)] });
             setup();
             switchToArtists();
@@ -235,7 +235,7 @@ describe("SearchListPane", () => {
         });
 
         it("shows an error snackbar when loading an artist's tracks fails", async () => {
-            mockFetchUsers.mockResolvedValue({ data: [makeApiUser(5)] });
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(5)] });
             mockFetchTracksByUserId.mockRejectedValue(new Error("boom"));
             setup();
             switchToArtists();
@@ -250,13 +250,13 @@ describe("SearchListPane", () => {
         });
 
         it("switching back to tracks clears artist results", async () => {
-            mockFetchUsers.mockResolvedValue({ data: [makeApiUser(1)] });
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(1)] });
             setup();
             switchToArtists();
             type("dj");
             await flushDebounce();
 
-            fireEvent.change(screen.getByRole("combobox"), { target: { value: "tracks" } });
+            fireEvent.change(screen.getByRole("combobox", { name: "Search type" }), { target: { value: "tracks" } });
 
             expect(screen.queryByText("Artist 1")).toBeNull();
             expect(input().placeholder).toBe("Search Tracks...");

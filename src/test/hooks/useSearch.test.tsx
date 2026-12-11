@@ -5,20 +5,20 @@ import type { ChangeEvent } from "react";
 import { useSearch } from "../../hooks/useSearch";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { LibraryContext } from "../../hooks/LibraryContext";
-import { fetchTrackByQuery, fetchTracksByUserId, fetchTracksByUserHandle, fetchUsers } from "../../utils/data";
+import { fetchTrackByQuery, fetchTracksByUserId, fetchTracksByUserHandle, fetchArtistsByQuery } from "../../utils/data";
 import type { ChildrenProps } from "../../utils/types";
 import { makeApiTrack, makeApiUser, makeArtist, makeTrack, makeTracks } from "../fixtures";
 import { makeLibrary } from "../library";
 
 vi.mock("../../utils/data", () => ({
     fetchTrackByQuery: vi.fn(),
-    fetchUsers: vi.fn(),
+    fetchArtistsByQuery: vi.fn(),
     fetchTracksByUserId: vi.fn(),
     fetchTracksByUserHandle: vi.fn(),
 }));
 
 const mockFetchTrackByQuery = vi.mocked(fetchTrackByQuery);
-const mockFetchUsers = vi.mocked(fetchUsers);
+const mockFetchArtistsByQuery = vi.mocked(fetchArtistsByQuery);
 const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 const mockFetchTracksByUserHandle = vi.mocked(fetchTracksByUserHandle);
 
@@ -61,7 +61,7 @@ describe("useSearch", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         mockFetchTrackByQuery.mockReset();
-        mockFetchUsers.mockReset();
+        mockFetchArtistsByQuery.mockReset();
         mockFetchTracksByUserId.mockReset();
         mockFetchTracksByUserHandle.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -85,7 +85,7 @@ describe("useSearch", () => {
 
     describe("onShowTracks", () => {
         it("switches to track search and shows the given tracks in place of any search", async () => {
-            mockFetchUsers.mockResolvedValue({ data: [makeApiUser(1)] });
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(1)] });
             const { result } = setup();
             act(() => result.current.onHandleSearchType(selectEvent("artists")));
             await act(async () => {
@@ -269,6 +269,112 @@ describe("useSearch", () => {
 
             expect(ids(result.current.trackList)).toEqual([1]);
             expect(result.current.searchTrack).toBe("new");
+        });
+    });
+
+    describe("search filters", () => {
+        it("doesn't search when it starts or when a filter changes with nothing typed", async () => {
+            const { result } = setup();
+
+            await act(async () => {
+                result.current.searchGenreFilters.handleFilter(selectEvent("Rock"));
+                await vi.advanceTimersByTimeAsync(600);
+            });
+
+            expect(mockFetchTrackByQuery).not.toHaveBeenCalled();
+            expect(result.current.trackList).toEqual([]);
+        });
+
+        it("searches the typed query with the chosen genre and sort", async () => {
+            mockFetchTrackByQuery.mockResolvedValue({ data: [makeApiTrack(1)] });
+            const { result } = setup();
+
+            act(() => result.current.searchGenreFilters.handleFilter(selectEvent("Rock")));
+            act(() => result.current.searchSortFilters.handleFilter(selectEvent("popular")));
+            await act(async () => {
+                result.current.onHandleSearchTracks(inputEvent("love"));
+                await vi.advanceTimersByTimeAsync(600);
+            });
+
+            expect(mockFetchTrackByQuery).toHaveBeenCalledWith("love", "Rock", "popular");
+            expect(ids(result.current.trackList)).toEqual([1]);
+        });
+
+        it("searches the typed query again when the genre changes", async () => {
+            mockFetchTrackByQuery
+                .mockResolvedValueOnce({ data: [makeApiTrack(1)] })
+                .mockResolvedValueOnce({ data: [makeApiTrack(2)] });
+            const { result } = setup();
+
+            await act(async () => {
+                result.current.onHandleSearchTracks(inputEvent("love"));
+                await vi.advanceTimersByTimeAsync(600);
+            });
+            await act(async () => {
+                result.current.searchGenreFilters.handleFilter(selectEvent("Rock"));
+            });
+
+            expect(mockFetchTrackByQuery).toHaveBeenLastCalledWith("love", "Rock", "relevant");
+            expect(ids(result.current.trackList)).toEqual([2]);
+        });
+
+        it("drops the results for an older genre when a newer one arrives first", async () => {
+            const rockResults = deferred();
+            mockFetchTrackByQuery
+                .mockResolvedValueOnce({ data: [makeApiTrack(1)] })
+                .mockReturnValueOnce(rockResults.promise)
+                .mockResolvedValueOnce({ data: [makeApiTrack(3)] });
+            const { result } = setup();
+
+            await act(async () => {
+                result.current.onHandleSearchTracks(inputEvent("love"));
+                await vi.advanceTimersByTimeAsync(600);
+            });
+            act(() => result.current.searchGenreFilters.handleFilter(selectEvent("Rock")));
+            await act(async () => {
+                result.current.searchGenreFilters.handleFilter(selectEvent("Pop"));
+            });
+            await act(async () => {
+                rockResults.resolve({ data: [makeApiTrack(2)] });
+            });
+
+            expect(ids(result.current.trackList)).toEqual([3]);
+        });
+
+        it("searches artists with the chosen genre and sort", async () => {
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(1)] });
+            const { result } = setup();
+
+            act(() => result.current.onHandleSearchType(selectEvent("artists")));
+            act(() => result.current.searchGenreFilters.handleFilter(selectEvent("Rock")));
+            act(() => result.current.searchSortFilters.handleFilter(selectEvent("popular")));
+            await act(async () => {
+                result.current.onHandleSearchArtists(inputEvent("dj"));
+                await vi.advanceTimersByTimeAsync(600);
+            });
+
+            expect(mockFetchArtistsByQuery).toHaveBeenCalledWith("dj", "Rock", "popular");
+            expect(result.current.artistList.map((artist) => artist.user_id)).toEqual([1]);
+        });
+
+        it("searches the typed artist query again when the sort changes", async () => {
+            mockFetchArtistsByQuery
+                .mockResolvedValueOnce({ data: [makeApiUser(1)] })
+                .mockResolvedValueOnce({ data: [makeApiUser(2)] });
+            const { result } = setup();
+
+            act(() => result.current.onHandleSearchType(selectEvent("artists")));
+            await act(async () => {
+                result.current.onHandleSearchArtists(inputEvent("dj"));
+                await vi.advanceTimersByTimeAsync(600);
+            });
+            await act(async () => {
+                result.current.searchSortFilters.handleFilter(selectEvent("recent"));
+            });
+
+            expect(mockFetchArtistsByQuery).toHaveBeenLastCalledWith("dj", "", "recent");
+            expect(mockFetchTrackByQuery).not.toHaveBeenCalled();
+            expect(result.current.artistList.map((artist) => artist.user_id)).toEqual([2]);
         });
     });
 });

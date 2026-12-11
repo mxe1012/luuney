@@ -4,7 +4,7 @@ import {
     fetchTrackByQuery,
     fetchTrackTrending,
     fetchTrackLatest,
-    fetchUsers,
+    fetchArtistsByQuery,
     fetchTracksByUserId,
 } from "../../utils/data";
 
@@ -44,8 +44,8 @@ describe("Audius data layer", () => {
         { name: "fetchTrackTrending", call: () => fetchTrackTrending(), url: `${BASE}/tracks/trending?genre=&time=week` },
         { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest?genre=` },
         {
-            name: "fetchUsers",
-            call: () => fetchUsers("dj"),
+            name: "fetchArtistsByQuery",
+            call: () => fetchArtistsByQuery("dj"),
             url: `${BASE}/users/search?limit=1000&query=dj`,
         },
         { name: "fetchTracksByUserId", call: () => fetchTracksByUserId(7), url: `${BASE}/users/7/tracks?limit=100` },
@@ -88,7 +88,7 @@ describe("Audius data layer", () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
         await fetchTrackByQuery("a&b=c/d?#");
-        await fetchUsers("björk & co");
+        await fetchArtistsByQuery("björk & co");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
@@ -98,5 +98,32 @@ describe("Audius data layer", () => {
             2,
             `${BASE}/users/search?limit=1000&query=bj%C3%B6rk%20%26%20co`,
         );
+    });
+
+    it("adds the genre and sort to a track search, encoded, and leaves them out when empty", async () => {
+        fetchMock.mockResolvedValue(okResponse({ data: [] }));
+
+        await fetchTrackByQuery("love", "R&B/Soul", "popular");
+        await fetchTrackByQuery("love", "", "");
+
+        expect(fetchMock).toHaveBeenNthCalledWith(
+            1,
+            `${BASE}/tracks/search?limit=1000&query=love&genre=R%26B%2FSoul&sort_method=popular`,
+        );
+        // an empty genre would only find tracks with no genre, so it isn't sent
+        expect(fetchMock).toHaveBeenNthCalledWith(2, `${BASE}/tracks/search?limit=1000&query=love`);
+    });
+
+    it("adds the genre and sort to an artist search, encoded, and leaves them out when empty", async () => {
+        fetchMock.mockResolvedValue(okResponse({ data: [] }));
+
+        await fetchArtistsByQuery("dj", "Hip-Hop/Rap", "recent");
+        await fetchArtistsByQuery("dj", "", "");
+
+        expect(fetchMock).toHaveBeenNthCalledWith(
+            1,
+            `${BASE}/users/search?limit=1000&query=dj&genre=Hip-Hop%2FRap&sort_method=recent`,
+        );
+        expect(fetchMock).toHaveBeenNthCalledWith(2, `${BASE}/users/search?limit=1000&query=dj`);
     });
 });

@@ -1,5 +1,5 @@
 import type React from "react";
-import type { ArtistObject, TrackObject, Playlist } from "./types";
+import type { ArtistObject, TrackObject, Playlist, FilterState } from "./types";
 import type { ChangeEvent } from "react";
 
 export interface SnackbarContextType {
@@ -29,6 +29,8 @@ export interface SearchContextType {
     searchTrack: string;
     searchArtist: string;
     isLoaded: boolean;
+    searchGenreFilters: FilterState;
+    searchSortFilters: FilterState;
     onHandleSearchType: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
     onHandleSearchTracks: (e: ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
     onHandleSearchArtists: (e: ChangeEvent<HTMLInputElement, Element>) => Promise<void>;

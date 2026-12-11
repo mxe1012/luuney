@@ -155,6 +155,13 @@ export interface FilterOption {
     label: string;
 }
 
+// what useFilter gives back for one dropdown
+export interface FilterState {
+    options: FilterOption[];
+    filter: string;
+    handleFilter: (e: ChangeEvent<HTMLSelectElement>) => void;
+}
+
 export interface ExtraTrackListPaneProps {
     list: TrackObject[];
     heading: string;
@@ -206,6 +213,8 @@ export interface SearchControllerProps {
     searchTypes: string[];
     searchTrack: string;
     searchArtist: string;
+    searchGenreFilters: FilterState;
+    searchSortFilters: FilterState;
     onHandleSearchTracks: (e: React.ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
     onHandleSearchArtists: (e: React.ChangeEvent<HTMLInputElement, Element>) => Promise<void>;
     onHandleSearchType: (e: React.ChangeEvent<HTMLSelectElement, Element>) => void;
