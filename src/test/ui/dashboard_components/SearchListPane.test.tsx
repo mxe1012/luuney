@@ -79,7 +79,7 @@ describe("SearchListPane", () => {
                 await vi.advanceTimersByTimeAsync(1);
             });
             expect(mockFetchTrackByQuery).toHaveBeenCalledTimes(1);
-            expect(mockFetchTrackByQuery).toHaveBeenCalledWith("lofi");
+            expect(mockFetchTrackByQuery).toHaveBeenCalledWith("lofi", "", "relevant");
         });
 
         it("shows a skeleton while searching and the results afterwards", async () => {
@@ -174,7 +174,7 @@ describe("SearchListPane", () => {
 
     describe("artist search", () => {
         function switchToArtists() {
-            fireEvent.change(screen.getByRole("combobox"), { target: { value: "artists" } });
+            fireEvent.change(screen.getByRole("combobox", { name: "Search type" }), { target: { value: "artists" } });
         }
 
         it("switching type updates the placeholder and shows a snackbar", () => {
@@ -196,7 +196,7 @@ describe("SearchListPane", () => {
             type("dj");
             await flushDebounce();
 
-            expect(mockFetchUsers).toHaveBeenCalledWith("dj");
+            expect(mockFetchUsers).toHaveBeenCalledWith("dj", "", "relevant");
             expect(screen.getByText("Artist 1")).toBeTruthy();
             expect(screen.queryByText("Artist 2")).toBeNull();
             expect(screen.getByText("Artist 3")).toBeTruthy();
@@ -256,7 +256,7 @@ describe("SearchListPane", () => {
             type("dj");
             await flushDebounce();
 
-            fireEvent.change(screen.getByRole("combobox"), { target: { value: "tracks" } });
+            fireEvent.change(screen.getByRole("combobox", { name: "Search type" }), { target: { value: "tracks" } });
 
             expect(screen.queryByText("Artist 1")).toBeNull();
             expect(input().placeholder).toBe("Search Tracks...");
