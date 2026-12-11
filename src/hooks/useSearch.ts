@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import { fetchTrackByQuery, fetchTracksByUserHandle, fetchTracksByUserId, fetchUsers } from "../utils/data";
 
@@ -6,8 +6,9 @@ import type { ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
 
 import { useSnackbar } from "./SnackbarContext";
-import { toArtistObjects, toTrackObjects } from "../utils/helpers";
+import { genreFilterTypes, sortTypes, toArtistObjects, toTrackObjects } from "../utils/helpers";
 import { useLibrary } from "./LibraryContext";
+import useFilter from "./useFilter";
 
 const SEARCH_TYPES = ["tracks", "artists"];
 const DEBOUNCE_MS = 600;
@@ -15,6 +16,9 @@ const DEBOUNCE_MS = 600;
 // the search pane's state: what is searched for, the results, and whether a search is loading.
 // searchRef holds the latest request, so a response for an older one is ignored when it arrives late
 export function useSearch(): SearchContextType {
+
+    const searchGenreFilters = useFilter(genreFilterTypes);
+    const searchSortFilters = useFilter(sortTypes);
 
     const [searchType, setSearchType] = useState(SEARCH_TYPES[0]);
 
@@ -46,6 +50,11 @@ export function useSearch(): SearchContextType {
         showSnackbar("Searching by " + type)
     }
 
+    // a search is keyed by its type, query and filters, so a response for an older one is ignored too
+    function searchKey(type: string, query: string) {
+        return `${type}:${query}|${searchGenreFilters.filter}|${searchSortFilters.filter}`;
+    }
+
     async function handleSearchTracks(e: React.ChangeEvent<HTMLInputElement>) {
 
         setIsLoaded(false);
@@ -59,7 +68,7 @@ export function useSearch(): SearchContextType {
             clearTimeout(debounceTimer.current);
         }
 
-        searchRef.current = query;
+        searchRef.current = searchKey(SEARCH_TYPES[0], query);
 
         if (query.trim().length === 0) {
             setTrackList([]);
@@ -74,10 +83,12 @@ export function useSearch(): SearchContextType {
 
     async function debouncedFetchTracks(query: string) {
 
-        try {
-            const result = await fetchTrackByQuery(query);
+        const key = searchKey(SEARCH_TYPES[0], query);
 
-            if(searchRef.current !== query) {
+        try {
+            const result = await fetchTrackByQuery(query, searchGenreFilters.filter, searchSortFilters.filter);
+
+            if(searchRef.current !== key) {
                 setIsLoaded(true);
                 return;
             }
@@ -86,7 +97,7 @@ export function useSearch(): SearchContextType {
             setIsLoaded(true);
         }
         catch(e) {
-            if(searchRef.current !== query) {
+            if(searchRef.current !== key) {
                 setIsLoaded(true);
                 return;
             }
@@ -109,7 +120,7 @@ export function useSearch(): SearchContextType {
             clearTimeout(debounceTimer.current);
         }
 
-        searchRef.current = query;
+        searchRef.current = searchKey(SEARCH_TYPES[1], query);
 
         if (query.trim().length === 0) {
             setArtistList([]);
@@ -187,10 +198,12 @@ export function useSearch(): SearchContextType {
 
     async function debouncedFetchArtists(query: string) {
 
-        try {
-            const result = await fetchUsers(query);
+        const key = searchKey(SEARCH_TYPES[1], query);
 
-            if(searchRef.current !== query) {
+        try {
+            const result = await fetchUsers(query, searchGenreFilters.filter, searchSortFilters.filter);
+
+            if(searchRef.current !== key) {
                 setIsLoaded(true);
                 return;
             }
@@ -201,7 +214,7 @@ export function useSearch(): SearchContextType {
             setIsLoaded(true);
         }
         catch(e) {
-            if(searchRef.current !== query) {
+            if(searchRef.current !== key) {
                 setIsLoaded(true);
                 return;
             }
@@ -256,6 +269,25 @@ export function useSearch(): SearchContextType {
         setIsLoaded(true);
     }
 
+    useEffect(() => {
+        const query = searchType === SEARCH_TYPES[0] ? searchTrack : searchArtist;
+        if (query.trim().length === 0) return;
+
+        if (debounceTimer.current) {
+            clearTimeout(debounceTimer.current);
+        }
+
+        searchRef.current = searchKey(searchType, query);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsLoaded(false);
+        setTrackList([]);
+        setArtistList([]);
+
+        if (searchType === SEARCH_TYPES[0]) debouncedFetchTracks(query);
+        else debouncedFetchArtists(query);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [searchGenreFilters.filter, searchSortFilters.filter]);
+
     return {
         searchType,
         searchTypes: SEARCH_TYPES,
@@ -264,6 +296,8 @@ export function useSearch(): SearchContextType {
         searchTrack,
         searchArtist,
         isLoaded,
+        searchGenreFilters,
+        searchSortFilters,
         onHandleSearchType: handleSearchType,
         onHandleSearchTracks: handleSearchTracks,
         onHandleSearchArtists: handleSearchArtists,
