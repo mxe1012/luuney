@@ -18,6 +18,7 @@
 
 /* columns */
 .ColumnCenter {display: grid; align-items: center;}
+.ColumnStart {display: grid; align-items: flex-start;}
 
 /* list item layout (ListButton, playlists, artists) */
 .ListRow    { display: flex; justify-content: flex-start; gap: 6px; }
@@ -42,3 +43,4 @@
 .DataPaneColumn { gap: 6px; align-content: start; }
 .MusicDashboard { display: flex; justify-content: center; gap: 30px; margin-top: 20px; }
 .Visualizer { animation-name: fade; animation-duration: 1s; margin-top: 16px; padding: 20px; min-width: 295px; max-width: 295px; }
+.SearchBar { width: 100%; box-sizing: border-box;}
