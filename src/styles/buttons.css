@@ -107,6 +107,12 @@ button.ListActionBtn:active {
     cursor: not-allowed;
 }
 
+select.PillButton.Search {
+    width: 100%;
+    padding: 10px 12px;
+    box-sizing: border-box;
+}
+
 select.PillButton option {
     background-color: rgb(var(--midnight));   /* solid, since the list can't be see-through */
     color: rgb(var(--lavender));
