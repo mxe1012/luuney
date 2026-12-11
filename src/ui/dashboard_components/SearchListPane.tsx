@@ -17,6 +17,8 @@ export default function SearchListPane() {
         searchTrack,
         searchArtist,
         isLoaded,
+        searchGenreFilters,
+        searchSortFilters,
         onHandleSearchType,
         onHandleSearchTracks,
         onHandleSearchArtists,
@@ -32,6 +34,8 @@ export default function SearchListPane() {
                     searchTypes={searchTypes}
                     searchTrack={searchTrack}
                     searchArtist={searchArtist}
+                    searchGenreFilters={searchGenreFilters}
+                    searchSortFilters={searchSortFilters}
                     onHandleSearchTracks={onHandleSearchTracks}
                     onHandleSearchArtists={onHandleSearchArtists}
                     onHandleSearchType={onHandleSearchType}
