@@ -4,7 +4,7 @@ import {
     fetchTrackByQuery,
     fetchTrackTrending,
     fetchTrackLatest,
-    fetchUsers,
+    fetchArtistsByQuery,
     fetchTracksByUserId,
 } from "../../utils/data";
 
@@ -44,8 +44,8 @@ describe("Audius data layer", () => {
         { name: "fetchTrackTrending", call: () => fetchTrackTrending(), url: `${BASE}/tracks/trending?genre=&time=week` },
         { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest?genre=` },
         {
-            name: "fetchUsers",
-            call: () => fetchUsers("dj"),
+            name: "fetchArtistsByQuery",
+            call: () => fetchArtistsByQuery("dj"),
             url: `${BASE}/users/search?limit=1000&query=dj`,
         },
         { name: "fetchTracksByUserId", call: () => fetchTracksByUserId(7), url: `${BASE}/users/7/tracks?limit=100` },
@@ -88,7 +88,7 @@ describe("Audius data layer", () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
         await fetchTrackByQuery("a&b=c/d?#");
-        await fetchUsers("björk & co");
+        await fetchArtistsByQuery("björk & co");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
@@ -117,8 +117,8 @@ describe("Audius data layer", () => {
     it("adds the genre and sort to an artist search, encoded, and leaves them out when empty", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchUsers("dj", "Hip-Hop/Rap", "recent");
-        await fetchUsers("dj", "", "");
+        await fetchArtistsByQuery("dj", "Hip-Hop/Rap", "recent");
+        await fetchArtistsByQuery("dj", "", "");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,

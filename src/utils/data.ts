@@ -44,7 +44,7 @@ export async function fetchTrackByQuery(query: string, genreFilter="", sortMetho
     }
 }
 
-export async function fetchUsers(query: string, genreFilter="", sortMethod="") {
+export async function fetchArtistsByQuery(query: string, genreFilter="", sortMethod="") {
 
     const encodedQuery = encodeURIComponent(query);
 

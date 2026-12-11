@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-import { fetchTrackByQuery, fetchTracksByUserHandle, fetchTracksByUserId, fetchUsers } from "../utils/data";
+import { fetchTrackByQuery, fetchTracksByUserHandle, fetchTracksByUserId, fetchArtistsByQuery } from "../utils/data";
 
 import type { ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
@@ -201,7 +201,7 @@ export function useSearch(): SearchContextType {
         const key = searchKey(SEARCH_TYPES[1], query);
 
         try {
-            const result = await fetchUsers(query, searchGenreFilters.filter, searchSortFilters.filter);
+            const result = await fetchArtistsByQuery(query, searchGenreFilters.filter, searchSortFilters.filter);
 
             if(searchRef.current !== key) {
                 setIsLoaded(true);

@@ -5,20 +5,20 @@ import type { ChangeEvent } from "react";
 import { useSearch } from "../../hooks/useSearch";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { LibraryContext } from "../../hooks/LibraryContext";
-import { fetchTrackByQuery, fetchTracksByUserId, fetchTracksByUserHandle, fetchUsers } from "../../utils/data";
+import { fetchTrackByQuery, fetchTracksByUserId, fetchTracksByUserHandle, fetchArtistsByQuery } from "../../utils/data";
 import type { ChildrenProps } from "../../utils/types";
 import { makeApiTrack, makeApiUser, makeArtist, makeTrack, makeTracks } from "../fixtures";
 import { makeLibrary } from "../library";
 
 vi.mock("../../utils/data", () => ({
     fetchTrackByQuery: vi.fn(),
-    fetchUsers: vi.fn(),
+    fetchArtistsByQuery: vi.fn(),
     fetchTracksByUserId: vi.fn(),
     fetchTracksByUserHandle: vi.fn(),
 }));
 
 const mockFetchTrackByQuery = vi.mocked(fetchTrackByQuery);
-const mockFetchUsers = vi.mocked(fetchUsers);
+const mockFetchArtistsByQuery = vi.mocked(fetchArtistsByQuery);
 const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 const mockFetchTracksByUserHandle = vi.mocked(fetchTracksByUserHandle);
 
@@ -61,7 +61,7 @@ describe("useSearch", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         mockFetchTrackByQuery.mockReset();
-        mockFetchUsers.mockReset();
+        mockFetchArtistsByQuery.mockReset();
         mockFetchTracksByUserId.mockReset();
         mockFetchTracksByUserHandle.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
@@ -85,7 +85,7 @@ describe("useSearch", () => {
 
     describe("onShowTracks", () => {
         it("switches to track search and shows the given tracks in place of any search", async () => {
-            mockFetchUsers.mockResolvedValue({ data: [makeApiUser(1)] });
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(1)] });
             const { result } = setup();
             act(() => result.current.onHandleSearchType(selectEvent("artists")));
             await act(async () => {
@@ -342,7 +342,7 @@ describe("useSearch", () => {
         });
 
         it("searches artists with the chosen genre and sort", async () => {
-            mockFetchUsers.mockResolvedValue({ data: [makeApiUser(1)] });
+            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(1)] });
             const { result } = setup();
 
             act(() => result.current.onHandleSearchType(selectEvent("artists")));
@@ -353,12 +353,12 @@ describe("useSearch", () => {
                 await vi.advanceTimersByTimeAsync(600);
             });
 
-            expect(mockFetchUsers).toHaveBeenCalledWith("dj", "Rock", "popular");
+            expect(mockFetchArtistsByQuery).toHaveBeenCalledWith("dj", "Rock", "popular");
             expect(result.current.artistList.map((artist) => artist.user_id)).toEqual([1]);
         });
 
         it("searches the typed artist query again when the sort changes", async () => {
-            mockFetchUsers
+            mockFetchArtistsByQuery
                 .mockResolvedValueOnce({ data: [makeApiUser(1)] })
                 .mockResolvedValueOnce({ data: [makeApiUser(2)] });
             const { result } = setup();
@@ -372,7 +372,7 @@ describe("useSearch", () => {
                 result.current.searchSortFilters.handleFilter(selectEvent("recent"));
             });
 
-            expect(mockFetchUsers).toHaveBeenLastCalledWith("dj", "", "recent");
+            expect(mockFetchArtistsByQuery).toHaveBeenLastCalledWith("dj", "", "recent");
             expect(mockFetchTrackByQuery).not.toHaveBeenCalled();
             expect(result.current.artistList.map((artist) => artist.user_id)).toEqual([2]);
         });
