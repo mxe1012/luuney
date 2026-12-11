@@ -5,7 +5,7 @@ export default function SearchController({searchType, searchTypes, searchTrack, 
     return (
         <>
             <div className="SearchPane">
-                <div className="ColumnStart SmallGap">
+                <div className="RowCenter ColumnStart SmallGap">
                     <div>
                         <input 
                             className="SearchBar SearchInput"
