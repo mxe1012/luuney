@@ -24,20 +24,22 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                                         <h1 className="CreamColor">{heading}</h1>
                                     </div>
                                     <div className="ColumnCenter">
-                                        {isFilterableByTime && 
-                                            <select value={timeFilter} className="PillButton" onChange={onHandleTimeFilterType} aria-label="Time filter">
-                                                {timeFilterType?.map((type) => (
-                                                    <option key={type.value} value={type.value}>{type.label}</option>
-                                                ))}
-                                            </select>
-                                        }
-                                        {isFilterableByGenre &&
-                                            <select value={genreFilter} className="PillButton" onChange={onHandleGenreFilterType} aria-label="Genre filter">
-                                                {genreFilterType?.map((type) => (
-                                                    <option key={type.value} value={type.value}>{type.label}</option>
-                                                ))}
-                                            </select>
-                                        }
+                                        <div className="RowCenter SmallGap">
+                                            {isFilterableByGenre &&
+                                                <select value={genreFilter} className="PillButton" onChange={onHandleGenreFilterType} aria-label="Genre filter">
+                                                    {genreFilterType?.map((type) => (
+                                                        <option key={type.value} value={type.value}>{type.label}</option>
+                                                    ))}
+                                                </select>
+                                            }
+                                            {isFilterableByTime && 
+                                                <select value={timeFilter} className="PillButton" onChange={onHandleTimeFilterType} aria-label="Time filter">
+                                                    {timeFilterType?.map((type) => (
+                                                        <option key={type.value} value={type.value}>{type.label}</option>
+                                                    ))}
+                                                </select>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
                             </div>
