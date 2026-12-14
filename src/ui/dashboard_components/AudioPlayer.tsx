@@ -26,7 +26,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // onSetTrackQueue stays a prop: the library's version starts a queue from a list and records that list as its source,
     // while the player only reorders the current queue and must keep its source
-    const { onHandleFetch, onIsPlaying, onSetCurrentTrackIndex } = useLibrary();
+    const { onHandleFetch, onIsPlaying, onAddToFavorites, onSetCurrentTrackIndex } = useLibrary();
 
     const [currentTime, setCurrentTime] = useLocalStorage<number>(STORAGE_KEYS.currentTrackTime, 0);
     const [duration, setDuration] = useState(0);
@@ -452,7 +452,10 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onChangeVolume: handleShortcutVolumeChange,
         onRewind: handleRewind,
         onFastForward: handleFastForward,
-    });
+        onSkipNext: handleSkipNext,
+        onSkipPrev: handleSkipPrev,
+        onAddToFavorites: onAddToFavorites
+    }, track);
 
     const controls: AudioPlayerControlsContextType = {
         onHandleSeek: handleSeek,

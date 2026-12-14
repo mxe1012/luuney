@@ -286,6 +286,9 @@ export interface PlayerShortcutHandlers {
     onChangeVolume: (delta: number) => void;
     onRewind: () => void;
     onFastForward: () => void;
+    onSkipNext: () => void;
+    onSkipPrev: () => void;
+    onAddToFavorites: (entry: TrackObject) => void;
 }
 
 export interface AddToPlaylistProps {
