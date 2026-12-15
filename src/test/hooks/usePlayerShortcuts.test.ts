@@ -16,6 +16,7 @@ function makeHandlers(): PlayerShortcutHandlers {
         onSkipPrev: vi.fn(),
         onAddToFavorites: vi.fn(),
         onToggleUpNextVisible: vi.fn(),
+        onQueueShortcut: vi.fn(),
     };
 }
 
@@ -142,6 +143,26 @@ describe("usePlayerShortcuts", () => {
         expect(toggle(true)).toBe(false);
     });
 
+    it("1 to 5 play that track in the queue, but not while held", () => {
+        const { handlers } = render();
+
+        for (const key of ["1", "2", "3", "4", "5"]) press(key);
+        press("3", { repeat: true });
+
+        expect(vi.mocked(handlers.onQueueShortcut).mock.calls).toEqual([[1], [2], [3], [4], [5]]);
+    });
+
+    it("0, 6 and Space don't count as queue numbers", () => {
+        const { handlers } = render();
+
+        press("0");
+        press("6");
+        press(" ");
+
+        expect(handlers.onQueueShortcut).not.toHaveBeenCalled();
+        expect(handlers.onTogglePlay).toHaveBeenCalledTimes(1);
+    });
+
     it("a focused slider keeps N, P and F", () => {
         const { handlers } = render();
         const slider = addElement("input", (input) => { input.type = "range"; });
@@ -150,6 +171,9 @@ describe("usePlayerShortcuts", () => {
         press("p", { target: slider });
         press("f", { target: slider });
         press("q", { target: slider });
+        press("2", { target: slider });
+
+        expect(handlers.onQueueShortcut).toHaveBeenCalledWith(2);
 
         expect(handlers.onToggleUpNextVisible).toHaveBeenCalledTimes(1);
         expect(handlers.onSkipNext).toHaveBeenCalledTimes(1);
@@ -189,6 +213,7 @@ describe("usePlayerShortcuts", () => {
             press("p", { target });
             press("f", { target });
             press("q", { target });
+            press("1", { target });
         }
 
         for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
