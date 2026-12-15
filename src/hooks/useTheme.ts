@@ -14,7 +14,7 @@ const THEME_COLORS: Record<Theme, string> = {
 // the theme is set on <html> as data-theme, which the palette in styles.css switches on
 export function useTheme() {
 
-    const [theme, setTheme] = useLocalStorage<Theme>(STORAGE_KEYS.userTheme, "dusk");
+    const [theme, setTheme] = useLocalStorage<Theme>(STORAGE_KEYS.userTheme, "dusk", {sync: true});
 
     useEffect(() => {
         document.documentElement.dataset.theme = theme;
