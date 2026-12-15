@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, SetStateAction } from "react";
 import type React from "react";
 
 export interface ChildrenProps {
@@ -289,6 +289,7 @@ export interface PlayerShortcutHandlers {
     onSkipNext: () => void;
     onSkipPrev: () => void;
     onAddToFavorites: (entry: TrackObject) => void;
+    onToggleUpNextVisible: React.Dispatch<SetStateAction<boolean>>;
 }
 
 export interface AddToPlaylistProps {
