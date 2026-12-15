@@ -196,6 +196,16 @@ describe("MainAudioPlayer", () => {
         });
     });
 
+    describe("keyboard shortcuts button", () => {
+        it("calls onHandleShortcutOverlayVisibility when clicked", () => {
+            const { props } = setup();
+
+            fireEvent.click(screen.getByLabelText("keyboard shortcuts"));
+
+            expect(props.onHandleShortcutOverlayVisibility).toHaveBeenCalledTimes(1);
+        });
+    });
+
     describe("favorite button", () => {
         it("shows the correct icon and toggles the current track", () => {
             const { props } = setup({ isFavorited: true });
