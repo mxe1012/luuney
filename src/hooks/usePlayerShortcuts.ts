@@ -34,6 +34,8 @@ export function usePlayerShortcuts(handlers: PlayerShortcutHandlers, track: Trac
 
         if (event.key.toLowerCase() === "f" && !event.repeat) handlers.onAddToFavorites(track);
 
+        if (event.key.toLowerCase() === "q" && !event.repeat) handlers.onToggleUpNextVisible((visible) => !visible);
+
         // a focused slider already moves itself with the arrow keys, so seeking as well would do both
         const isSlider = target instanceof HTMLInputElement && target.type === "range";
         if (isSlider) return;
