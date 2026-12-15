@@ -290,6 +290,7 @@ export interface PlayerShortcutHandlers {
     onSkipPrev: () => void;
     onAddToFavorites: (entry: TrackObject) => void;
     onToggleUpNextVisible: React.Dispatch<SetStateAction<boolean>>;
+    onQueueShortcut: (index: number) => void;
 }
 
 export interface AddToPlaylistProps {
