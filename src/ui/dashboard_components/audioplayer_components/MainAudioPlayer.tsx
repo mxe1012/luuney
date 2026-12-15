@@ -10,7 +10,6 @@ import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContex
 import { useLibrary } from "../../../hooks/LibraryContext";
 import { useSearchPane } from "../../../hooks/SearchContext";
 import SleepTimerMenu from "./SleepTimerMenu";
-import { useSnackbar } from "../../../hooks/SnackbarContext";
 
 export default function MainAudioPlayer({
     track,
@@ -28,11 +27,11 @@ export default function MainAudioPlayer({
     REPEAT_MODES,
     progressTrack,
     progressVolume,
-    onHandleUpNextVisibility}: AudioPlayerStateProps) {
+    onHandleUpNextVisibility,
+    onHandleShortcutOverlayVisibility}: AudioPlayerStateProps) {
     
     const { onAddToFavorites } = useLibrary();
     const { onHandleSearchArtistTracksByHandle } = useSearchPane();
-    const { showSnackbar } = useSnackbar();
 
     const { 
         onHandleSeek,
@@ -52,20 +51,6 @@ export default function MainAudioPlayer({
     const playlistWrapperRef = useRef<HTMLDivElement>(null);
     
     const isLongTitle = track.title.length >= 22;
-
-    function showShortcuts() {
-        showSnackbar(`Keyboard Shortcuts\n
-            Space - Play/Pause
-            ← / → - Seek 10 Seconds
-            M - Mute/Unmute
-            Minus Key - Volume Down
-            Plus Key - Volume Up
-            P - Previous Track
-            N - Next Track
-            F - Favorite/Unfavorite Track
-            Q - View Queue
-            1 to 5 - Play a Track in the Queue`, 12000)
-    }
 
     useEffect(() => {
         const handler = (e: MouseEvent) => {
@@ -110,7 +95,7 @@ export default function MainAudioPlayer({
                         <img src={isFavorited ? "/assets/favorite_icons/favorited.svg" : "/assets/favorite_icons/not_favorited.svg"} alt="favorite" />
                     </button>
                     <SleepTimerMenu isSleepTimerEnabled={isSleepTimerEnabled} sleepEndsAt={sleepEndsAt} />
-                    <button className="ActionBtn" onClick={showShortcuts} aria-label="keyboard shortcuts">
+                    <button className="ActionBtn" onClick={onHandleShortcutOverlayVisibility} aria-label="keyboard shortcuts">
                         <img src={"/assets/audio_player_icons/keyboard.svg"} alt="keyboard shortcuts" />
                     </button>
                 </div>
