@@ -38,6 +38,12 @@ export function usePlayerShortcuts(handlers: PlayerShortcutHandlers, track: Trac
 
         if (["1","2","3","4","5"].includes(event.key) && !event.repeat) handlers.onQueueShortcut(Number(event.key));
 
+        if (event.key === "?" || event.key === "/") {
+            event.preventDefault();
+
+            if (!event.repeat) handlers.onToggleShortcutOverlay((visible) => !visible);
+        }
+    
         // a focused slider already moves itself with the arrow keys, so seeking as well would do both
         const isSlider = target instanceof HTMLInputElement && target.type === "range";
         if (isSlider) return;
