@@ -15,6 +15,7 @@ import type { AudioPlayerControlsContextType } from "../../utils/context_types";
 import { AudioPlayerControlsContext } from "../../hooks/AudioPlayerControlsContext";
 import { STORAGE_KEYS } from "../../utils/storage";
 import { useLibrary } from "../../hooks/LibraryContext";
+import ShortcutHelpOverlay from "./audioplayer_components/ShortcutHelpOverlay";
 
 const SCROLL_THRESHOLD = 555; 
 const SKIP_PREV_THRESHOLD = 3;
@@ -26,7 +27,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // onSetTrackQueue stays a prop: the library's version starts a queue from a list and records that list as its source,
     // while the player only reorders the current queue and must keep its source
-    const { onHandleFetch, onIsPlaying, onSetCurrentTrackIndex } = useLibrary();
+    const { onHandleFetch, onIsPlaying, onAddToFavorites, onSetCurrentTrackIndex } = useLibrary();
 
     const [currentTime, setCurrentTime] = useLocalStorage<number>(STORAGE_KEYS.currentTrackTime, 0);
     const [duration, setDuration] = useState(0);
@@ -35,6 +36,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     const [isMuted, setIsMuted] = useState(false);
 
     const [isUpNextVisible, setIsUpNextVisible] = useState(false);
+    const [isShortcutOverlayVisible, setIsShortcutOverlayVisible] = useState(false);
 
     const [isScrolled, setIsScrolled] = useState(false);
 
@@ -83,6 +85,11 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         setIsUpNextVisible(!current)
     }
 
+    function handleShortcutOverlayVisibility() {
+        const current = isShortcutOverlayVisible;
+        setIsShortcutOverlayVisible(!current)
+    }
+
     function handleShuffle() {
 
         const nextIsShuffle = !isShuffle;
@@ -106,6 +113,16 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
             showSnackbar("Shuffle Disabled!")
         }
 
+    }
+
+    function handleQueueShortcut(index: number) {
+        const activeQueue = isShuffle ? shuffleTrackQueue : tracks;
+        const newIndex = currentTrackIndex + index;
+
+        if(activeQueue[newIndex] === undefined) return;
+
+        onSetCurrentTrackIndex(newIndex);
+        onHandleFetch(activeQueue[newIndex].track_id);
     }
 
     async function handleTogglePlay() {
@@ -452,7 +469,13 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onChangeVolume: handleShortcutVolumeChange,
         onRewind: handleRewind,
         onFastForward: handleFastForward,
-    });
+        onSkipNext: handleSkipNext,
+        onSkipPrev: handleSkipPrev,
+        onAddToFavorites: onAddToFavorites,
+        onToggleUpNextVisible: setIsUpNextVisible,
+        onToggleShortcutOverlay: setIsShortcutOverlayVisible,
+        onQueueShortcut: handleQueueShortcut
+    }, track);
 
     const controls: AudioPlayerControlsContextType = {
         onHandleSeek: handleSeek,
@@ -485,6 +508,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         progressTrack,
         progressVolume,
         onHandleUpNextVisibility: handleUpNextVisibility,
+        onHandleShortcutOverlayVisibility: handleShortcutOverlayVisibility
     }
 
     return (
@@ -510,6 +534,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
             </AudioPlayerControlsContext>
             <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
             <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue} onMoveInUpNext={onMoveInUpNext} onClearQueue={onClearQueue}/>
+            <ShortcutHelpOverlay isShortcutOverlayVisible={isShortcutOverlayVisible} />
         </>
     )
 }

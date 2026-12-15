@@ -22,6 +22,7 @@ export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerStateProps>
         progressTrack: 32.5,
         progressVolume: 80,
         onHandleUpNextVisibility: vi.fn(),
+        onHandleShortcutOverlayVisibility: vi.fn(),
         ...overrides,
     };
 }

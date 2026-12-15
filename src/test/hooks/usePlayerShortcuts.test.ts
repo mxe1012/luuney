@@ -2,7 +2,8 @@
 import { renderHook, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { usePlayerShortcuts } from "../../hooks/usePlayerShortcuts";
-import type { PlayerShortcutHandlers } from "../../utils/types";
+import type { PlayerShortcutHandlers, TrackObject } from "../../utils/types";
+import { makeTrack } from "../fixtures";
 
 function makeHandlers(): PlayerShortcutHandlers {
     return {
@@ -11,12 +12,18 @@ function makeHandlers(): PlayerShortcutHandlers {
         onChangeVolume: vi.fn(),
         onRewind: vi.fn(),
         onFastForward: vi.fn(),
+        onSkipNext: vi.fn(),
+        onSkipPrev: vi.fn(),
+        onAddToFavorites: vi.fn(),
+        onToggleUpNextVisible: vi.fn(),
+        onToggleShortcutOverlay: vi.fn(),
+        onQueueShortcut: vi.fn(),
     };
 }
 
-function render(handlers = makeHandlers()) {
-    const hook = renderHook((props) => usePlayerShortcuts(props), { initialProps: handlers });
-    return { ...hook, handlers };
+function render(handlers = makeHandlers(), track: TrackObject = makeTrack(1)) {
+    const hook = renderHook((props) => usePlayerShortcuts(props.handlers, props.track), { initialProps: { handlers, track } });
+    return { ...hook, handlers, track };
 }
 
 function press(key: string, options: { target?: Element; repeat?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean } = {}) {
@@ -86,6 +93,115 @@ describe("usePlayerShortcuts", () => {
         expect(handlers.onFastForward).toHaveBeenCalledTimes(2);
     });
 
+    it("N and n skip to the next track and P and p go back, but not while held", () => {
+        const { handlers } = render();
+
+        press("n");
+        press("N");
+        press("n", { repeat: true });
+        press("p");
+        press("P");
+        press("p", { repeat: true });
+
+        expect(handlers.onSkipNext).toHaveBeenCalledTimes(2);
+        expect(handlers.onSkipPrev).toHaveBeenCalledTimes(2);
+    });
+
+    it("F and f favorite the playing track, but not while held", () => {
+        const track = makeTrack(7);
+        const { handlers } = render(makeHandlers(), track);
+
+        press("f");
+        press("F");
+        press("f", { repeat: true });
+
+        expect(handlers.onAddToFavorites).toHaveBeenCalledTimes(2);
+        expect(handlers.onAddToFavorites).toHaveBeenCalledWith(track);
+    });
+
+    it("F favorites the track playing now, not the one from the first render", () => {
+        const { rerender, handlers } = render(makeHandlers(), makeTrack(1));
+        const next = makeTrack(2);
+
+        rerender({ handlers, track: next });
+        press("f");
+
+        expect(handlers.onAddToFavorites).toHaveBeenCalledWith(next);
+    });
+
+    it("Q and q toggle the queue panel, but not while held", () => {
+        const { handlers } = render();
+
+        press("q");
+        press("Q");
+        press("q", { repeat: true });
+
+        expect(handlers.onToggleUpNextVisible).toHaveBeenCalledTimes(2);
+
+        // it is given an updater that flips the panel's visibility
+        const toggle = vi.mocked(handlers.onToggleUpNextVisible).mock.calls[0][0] as (visible: boolean) => boolean;
+        expect(toggle(false)).toBe(true);
+        expect(toggle(true)).toBe(false);
+    });
+
+    it("1 to 5 play that track in the queue, but not while held", () => {
+        const { handlers } = render();
+
+        for (const key of ["1", "2", "3", "4", "5"]) press(key);
+        press("3", { repeat: true });
+
+        expect(vi.mocked(handlers.onQueueShortcut).mock.calls).toEqual([[1], [2], [3], [4], [5]]);
+    });
+
+    it("0, 6 and Space don't count as queue numbers", () => {
+        const { handlers } = render();
+
+        press("0");
+        press("6");
+        press(" ");
+
+        expect(handlers.onQueueShortcut).not.toHaveBeenCalled();
+        expect(handlers.onTogglePlay).toHaveBeenCalledTimes(1);
+    });
+
+    it("? and / toggle the shortcut help, but not while held, and stop the browser's own / shortcut", () => {
+        const { handlers } = render();
+
+        const questionNotPrevented = press("?");
+        const slashNotPrevented = press("/");
+        const heldNotPrevented = press("?", { repeat: true });
+
+        expect(handlers.onToggleShortcutOverlay).toHaveBeenCalledTimes(2);
+        // a held key still stops the browser's quick find from opening
+        expect([questionNotPrevented, slashNotPrevented, heldNotPrevented]).toEqual([false, false, false]);
+
+        // it is given an updater that flips the help's visibility
+        const toggle = vi.mocked(handlers.onToggleShortcutOverlay).mock.calls[0][0] as (visible: boolean) => boolean;
+        expect(toggle(false)).toBe(true);
+        expect(toggle(true)).toBe(false);
+    });
+
+    it("a focused slider keeps N, P and F", () => {
+        const { handlers } = render();
+        const slider = addElement("input", (input) => { input.type = "range"; });
+
+        press("n", { target: slider });
+        press("p", { target: slider });
+        press("f", { target: slider });
+        press("q", { target: slider });
+        press("2", { target: slider });
+        press("?", { target: slider });
+
+        expect(handlers.onToggleShortcutOverlay).toHaveBeenCalledTimes(1);
+
+        expect(handlers.onQueueShortcut).toHaveBeenCalledWith(2);
+
+        expect(handlers.onToggleUpNextVisible).toHaveBeenCalledTimes(1);
+        expect(handlers.onSkipNext).toHaveBeenCalledTimes(1);
+        expect(handlers.onSkipPrev).toHaveBeenCalledTimes(1);
+        expect(handlers.onAddToFavorites).toHaveBeenCalledTimes(1);
+    });
+
     it("a focused slider keeps the volume keys but not the arrow keys", () => {
         const { handlers } = render();
         const slider = addElement("input", (input) => { input.type = "range"; });
@@ -114,6 +230,13 @@ describe("usePlayerShortcuts", () => {
             press("m", { target });
             press("-", { target });
             press("ArrowRight", { target });
+            press("n", { target });
+            press("p", { target });
+            press("f", { target });
+            press("q", { target });
+            press("1", { target });
+            press("?", { target });
+            press("/", { target });
         }
 
         for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
@@ -125,6 +248,10 @@ describe("usePlayerShortcuts", () => {
         press("m", { ctrlKey: true });
         press(" ", { metaKey: true });
         press("-", { altKey: true });
+        // Ctrl+F is the browser's find, Ctrl+N a new window and Ctrl+P print
+        press("f", { ctrlKey: true });
+        press("n", { metaKey: true });
+        press("p", { ctrlKey: true });
 
         for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
     });
@@ -142,7 +269,7 @@ describe("usePlayerShortcuts", () => {
         const { rerender, handlers: first } = render();
         const latest = makeHandlers();
 
-        rerender(latest);
+        rerender({ handlers: latest, track: makeTrack(1) });
         press("m");
 
         expect(first.onToggleMute).not.toHaveBeenCalled();
@@ -154,7 +281,7 @@ describe("usePlayerShortcuts", () => {
         const remove = vi.spyOn(window, "removeEventListener");
         const { rerender, unmount } = render();
 
-        rerender(makeHandlers());
+        rerender({ handlers: makeHandlers(), track: makeTrack(1) });
         const added = add.mock.calls.filter(([type]) => type === "keydown").map(([, listener]) => listener);
 
         unmount();

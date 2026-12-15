@@ -35,7 +35,8 @@
 /* fades an element out when it gets .hidden, then hides it once the fade ends so it can't be clicked while invisible */
 .AudioPlayer,
 .MiniAudioPlayer,
-.UpNextList {
+.UpNextList,
+.ShortcutOverlay {
     opacity: 1;
     visibility: visible;
     transition: opacity 200ms ease, visibility 0s linear 0s, transform 200ms ease;
@@ -43,7 +44,8 @@
 
 .AudioPlayer.hidden,
 .MiniAudioPlayer.hidden,
-.UpNextList.hidden {
+.UpNextList.hidden,
+.ShortcutOverlay.hidden {
     opacity: 0;
     visibility: hidden;
     transition: opacity 200ms ease, visibility 0s linear 200ms, transform 200ms ease;

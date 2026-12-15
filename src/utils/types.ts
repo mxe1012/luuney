@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, SetStateAction } from "react";
 import type React from "react";
 
 export interface ChildrenProps {
@@ -237,6 +237,7 @@ export interface AudioPlayerStateProps {
     progressTrack: number;
     progressVolume: number;
     onHandleUpNextVisibility: () => void;
+    onHandleShortcutOverlayVisibility: () => void;
 }
 
 export interface VisualizerProps {
@@ -263,6 +264,10 @@ export interface UpNextListProps {
     onClearQueue: (source?: string) => void;
 }
 
+export interface ShortcutOverlayProps {
+    isShortcutOverlayVisible: boolean;
+}
+
 export interface PillTitleProps {
     heading: string;
     actionIcon: string;
@@ -286,6 +291,12 @@ export interface PlayerShortcutHandlers {
     onChangeVolume: (delta: number) => void;
     onRewind: () => void;
     onFastForward: () => void;
+    onSkipNext: () => void;
+    onSkipPrev: () => void;
+    onAddToFavorites: (entry: TrackObject) => void;
+    onToggleUpNextVisible: React.Dispatch<SetStateAction<boolean>>;
+    onToggleShortcutOverlay: React.Dispatch<SetStateAction<boolean>>;
+    onQueueShortcut: (index: number) => void;
 }
 
 export interface AddToPlaylistProps {

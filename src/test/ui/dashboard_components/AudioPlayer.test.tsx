@@ -855,6 +855,38 @@ describe("AudioPlayer", () => {
         });
     });
 
+    describe("shortcut help", () => {
+        function overlay() {
+            return document.querySelector(".ShortcutOverlay") as HTMLElement;
+        }
+
+        it("is hidden by default", () => {
+            setup({ tracks: makeTracks(3) });
+
+            expect(overlay().classList.contains("hidden")).toBe(true);
+        });
+
+        it("the keyboard shortcuts button toggles it open and closed", () => {
+            setup({ tracks: makeTracks(3) });
+
+            fireEvent.click(screen.getByLabelText("keyboard shortcuts"));
+            expect(overlay().classList.contains("hidden")).toBe(false);
+
+            fireEvent.click(screen.getByLabelText("keyboard shortcuts"));
+            expect(overlay().classList.contains("hidden")).toBe(true);
+        });
+
+        it("? and / toggle it open and closed", () => {
+            setup({ tracks: makeTracks(3) });
+
+            fireEvent.keyDown(document.body, { key: "?" });
+            expect(overlay().classList.contains("hidden")).toBe(false);
+
+            fireEvent.keyDown(document.body, { key: "/" });
+            expect(overlay().classList.contains("hidden")).toBe(true);
+        });
+    });
+
     describe("up next", () => {
         function upNextPane() {
             return document.querySelector(".UpNextList") as HTMLElement;

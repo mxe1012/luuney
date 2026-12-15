@@ -12,6 +12,7 @@ import './styles/skeleton.css'
 import './styles/pagination.css'
 import './styles/upnext.css'
 import './styles/lists.css'
+import './styles/shortcut_overlay.css'
 
 import { MainPane } from './ui/Containers';
 import Dashboard from './ui/Dashboard';

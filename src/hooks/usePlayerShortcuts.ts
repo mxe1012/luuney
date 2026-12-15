@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent } from "react";
 
-import type { PlayerShortcutHandlers } from "../utils/types";
+import type { PlayerShortcutHandlers, TrackObject } from "../utils/types";
 
 const VOLUME_SHORTCUT_STEP = 0.05;
 
-// keyboard shortcuts for the player: space plays and pauses, M mutes, + / - change the volume, and the arrow keys seek
-export function usePlayerShortcuts(handlers: PlayerShortcutHandlers) {
+export function usePlayerShortcuts(handlers: PlayerShortcutHandlers, track: TrackObject) {
 
     // an effect event always calls the latest handlers, so the listener is only added once
     const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -30,6 +29,21 @@ export function usePlayerShortcuts(handlers: PlayerShortcutHandlers) {
         if (event.key === "+" || event.key === "=") handlers.onChangeVolume(VOLUME_SHORTCUT_STEP);
         if (event.key === "-") handlers.onChangeVolume(-VOLUME_SHORTCUT_STEP);
 
+        if (event.key.toLowerCase() === "p" && !event.repeat) handlers.onSkipPrev();
+        if (event.key.toLowerCase() === "n" && !event.repeat) handlers.onSkipNext();
+
+        if (event.key.toLowerCase() === "f" && !event.repeat) handlers.onAddToFavorites(track);
+
+        if (event.key.toLowerCase() === "q" && !event.repeat) handlers.onToggleUpNextVisible((visible) => !visible);
+
+        if (["1","2","3","4","5"].includes(event.key) && !event.repeat) handlers.onQueueShortcut(Number(event.key));
+
+        if (event.key === "?" || event.key === "/") {
+            event.preventDefault();
+
+            if (!event.repeat) handlers.onToggleShortcutOverlay((visible) => !visible);
+        }
+    
         // a focused slider already moves itself with the arrow keys, so seeking as well would do both
         const isSlider = target instanceof HTMLInputElement && target.type === "range";
         if (isSlider) return;
