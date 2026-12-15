@@ -15,6 +15,7 @@ import type { AudioPlayerControlsContextType } from "../../utils/context_types";
 import { AudioPlayerControlsContext } from "../../hooks/AudioPlayerControlsContext";
 import { STORAGE_KEYS } from "../../utils/storage";
 import { useLibrary } from "../../hooks/LibraryContext";
+import ShortcutHelpOverlay from "./audioplayer_components/ShortcutHelpOverlay";
 
 const SCROLL_THRESHOLD = 555; 
 const SKIP_PREV_THRESHOLD = 3;
@@ -35,6 +36,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     const [isMuted, setIsMuted] = useState(false);
 
     const [isUpNextVisible, setIsUpNextVisible] = useState(false);
+    const [isShortcutOverlayVisible, setIsShortcutOverlayVisible] = useState(false);
 
     const [isScrolled, setIsScrolled] = useState(false);
 
@@ -81,6 +83,11 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     function handleUpNextVisibility() {
         const current = isUpNextVisible;
         setIsUpNextVisible(!current)
+    }
+
+    function handleShortcutOverlayVisibility() {
+        const current = isShortcutOverlayVisible;
+        setIsShortcutOverlayVisible(!current)
     }
 
     function handleShuffle() {
@@ -466,6 +473,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onSkipPrev: handleSkipPrev,
         onAddToFavorites: onAddToFavorites,
         onToggleUpNextVisible: setIsUpNextVisible,
+        onToggleShortcutOverlay: setIsShortcutOverlayVisible,
         onQueueShortcut: handleQueueShortcut
     }, track);
 
@@ -500,6 +508,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         progressTrack,
         progressVolume,
         onHandleUpNextVisibility: handleUpNextVisibility,
+        onHandleShortcutOverlayVisibility: handleShortcutOverlayVisibility
     }
 
     return (
@@ -525,6 +534,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
             </AudioPlayerControlsContext>
             <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
             <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue} onMoveInUpNext={onMoveInUpNext} onClearQueue={onClearQueue}/>
+            <ShortcutHelpOverlay isShortcutOverlayVisible={isShortcutOverlayVisible} />
         </>
     )
 }
