@@ -1,0 +1,19 @@
+.ShortcutOverlay {
+    position: fixed;
+    transform: translateY(0);
+    bottom: 0;
+    right: 0;
+    padding: 20px;
+    width: 260px;
+    margin: 10px;
+    z-index: 20;
+}
+
+.ShortcutOverlay.hidden {
+    transform: translateY(8px);
+}
+
+.ShortcutOverlay h3 {
+    margin: 0 0 12px;
+    color: rgb(var(--cream));
+}
