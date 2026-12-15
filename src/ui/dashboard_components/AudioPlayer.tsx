@@ -454,7 +454,8 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onFastForward: handleFastForward,
         onSkipNext: handleSkipNext,
         onSkipPrev: handleSkipPrev,
-        onAddToFavorites: onAddToFavorites
+        onAddToFavorites: onAddToFavorites,
+        onToggleUpNextVisible: setIsUpNextVisible,
     }, track);
 
     const controls: AudioPlayerControlsContextType = {
