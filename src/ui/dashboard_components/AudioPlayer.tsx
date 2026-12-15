@@ -108,6 +108,16 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     }
 
+    function handleQueueShortcut(index: number) {
+        const activeQueue = isShuffle ? shuffleTrackQueue : tracks;
+        const newIndex = currentTrackIndex + index;
+
+        if(activeQueue[newIndex] === undefined) return;
+
+        onSetCurrentTrackIndex(newIndex);
+        onHandleFetch(activeQueue[newIndex].track_id);
+    }
+
     async function handleTogglePlay() {
         const audio = audioRef.current;
     
@@ -456,6 +466,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onSkipPrev: handleSkipPrev,
         onAddToFavorites: onAddToFavorites,
         onToggleUpNextVisible: setIsUpNextVisible,
+        onQueueShortcut: handleQueueShortcut
     }, track);
 
     const controls: AudioPlayerControlsContextType = {
