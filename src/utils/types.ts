@@ -237,6 +237,7 @@ export interface AudioPlayerStateProps {
     progressTrack: number;
     progressVolume: number;
     onHandleUpNextVisibility: () => void;
+    onHandleShortcutOverlayVisibility: () => void;
 }
 
 export interface VisualizerProps {
@@ -261,6 +262,10 @@ export interface UpNextListProps {
     onRemoveFromQueue: (entry: TrackObject) => void;
     onMoveInUpNext: (from: number, to: number) => void;
     onClearQueue: (source?: string) => void;
+}
+
+export interface ShortcutOverlayProps {
+    isShortcutOverlayVisible: boolean;
 }
 
 export interface PillTitleProps {
@@ -290,6 +295,7 @@ export interface PlayerShortcutHandlers {
     onSkipPrev: () => void;
     onAddToFavorites: (entry: TrackObject) => void;
     onToggleUpNextVisible: React.Dispatch<SetStateAction<boolean>>;
+    onToggleShortcutOverlay: React.Dispatch<SetStateAction<boolean>>;
     onQueueShortcut: (index: number) => void;
 }
 
