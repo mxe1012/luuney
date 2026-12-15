@@ -16,6 +16,7 @@ function makeHandlers(): PlayerShortcutHandlers {
         onSkipPrev: vi.fn(),
         onAddToFavorites: vi.fn(),
         onToggleUpNextVisible: vi.fn(),
+        onToggleShortcutOverlay: vi.fn(),
         onQueueShortcut: vi.fn(),
     };
 }
@@ -163,6 +164,23 @@ describe("usePlayerShortcuts", () => {
         expect(handlers.onTogglePlay).toHaveBeenCalledTimes(1);
     });
 
+    it("? and / toggle the shortcut help, but not while held, and stop the browser's own / shortcut", () => {
+        const { handlers } = render();
+
+        const questionNotPrevented = press("?");
+        const slashNotPrevented = press("/");
+        const heldNotPrevented = press("?", { repeat: true });
+
+        expect(handlers.onToggleShortcutOverlay).toHaveBeenCalledTimes(2);
+        // a held key still stops the browser's quick find from opening
+        expect([questionNotPrevented, slashNotPrevented, heldNotPrevented]).toEqual([false, false, false]);
+
+        // it is given an updater that flips the help's visibility
+        const toggle = vi.mocked(handlers.onToggleShortcutOverlay).mock.calls[0][0] as (visible: boolean) => boolean;
+        expect(toggle(false)).toBe(true);
+        expect(toggle(true)).toBe(false);
+    });
+
     it("a focused slider keeps N, P and F", () => {
         const { handlers } = render();
         const slider = addElement("input", (input) => { input.type = "range"; });
@@ -172,6 +190,9 @@ describe("usePlayerShortcuts", () => {
         press("f", { target: slider });
         press("q", { target: slider });
         press("2", { target: slider });
+        press("?", { target: slider });
+
+        expect(handlers.onToggleShortcutOverlay).toHaveBeenCalledTimes(1);
 
         expect(handlers.onQueueShortcut).toHaveBeenCalledWith(2);
 
@@ -214,6 +235,8 @@ describe("usePlayerShortcuts", () => {
             press("f", { target });
             press("q", { target });
             press("1", { target });
+            press("?", { target });
+            press("/", { target });
         }
 
         for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
