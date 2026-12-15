@@ -134,4 +134,85 @@ describe("useLocalStorage", () => {
         expect(result.current[0]).toEqual(["default"]);
         expect(errorSpy).toHaveBeenCalled();
     });
+
+    describe("syncing with other tabs", () => {
+        // what the browser does when another tab changes storage: the change is already saved, then a storage event fires here
+        function changeInAnotherTab(key: string, newValue: string | null) {
+            if (newValue === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, newValue);
+            window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
+        }
+
+        it("picks up a value another tab saved, when sync is on", () => {
+            const { result } = renderHook(() => useLocalStorage<string[]>(KEY, [], { sync: true }));
+
+            act(() => changeInAnotherTab(KEY, JSON.stringify(["from the other tab"])));
+
+            expect(result.current[0]).toEqual(["from the other tab"]);
+        });
+
+        it("keeps the other tab's change when this tab changes the value next", () => {
+            const { result } = renderHook(() => useLocalStorage<string[]>(KEY, [], { sync: true }));
+
+            act(() => changeInAnotherTab(KEY, JSON.stringify(["a"])));
+            act(() => {
+                result.current[1]((prev) => [...prev, "b"]);
+            });
+
+            expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual(["a", "b"]);
+        });
+
+        it("goes back to the fallback instead of null when another tab removes the key", () => {
+            const { result } = renderHook(() => useLocalStorage<string[]>(KEY, ["default"], { sync: true }));
+            act(() => {
+                result.current[1](["saved"]);
+            });
+
+            act(() => changeInAnotherTab(KEY, null));
+
+            expect(result.current[0]).toEqual(["default"]);
+        });
+
+        it("goes back to the fallback when another tab saves invalid JSON", () => {
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            const { result } = renderHook(() => useLocalStorage<string[]>(KEY, ["default"], { sync: true }));
+
+            act(() => changeInAnotherTab(KEY, "{oops"));
+
+            expect(result.current[0]).toEqual(["default"]);
+        });
+
+        it("ignores changes to other keys", () => {
+            const { result } = renderHook(() => useLocalStorage<string[]>(KEY, ["mine"], { sync: true }));
+
+            act(() => changeInAnotherTab("other_key", JSON.stringify(["theirs"])));
+
+            expect(result.current[0]).toEqual(["mine"]);
+        });
+
+        it("ignores other tabs when sync is off, which is the default", () => {
+            const { result } = renderHook(() => useLocalStorage<string[]>(KEY, ["mine"]));
+
+            act(() => changeInAnotherTab(KEY, JSON.stringify(["theirs"])));
+
+            expect(result.current[0]).toEqual(["mine"]);
+        });
+
+        it("adds one storage listener when sync is on, keeps it across renders, and removes it on unmount", () => {
+            const add = vi.spyOn(window, "addEventListener");
+            const remove = vi.spyOn(window, "removeEventListener");
+            const { result, unmount } = renderHook(() => useLocalStorage<string[]>(KEY, [], { sync: true }));
+
+            act(() => {
+                result.current[1](["changed"]);
+            });
+            const added = add.mock.calls.filter(([type]) => type === "storage").map(([, listener]) => listener);
+
+            unmount();
+            const removed = remove.mock.calls.filter(([type]) => type === "storage").map(([, listener]) => listener);
+
+            expect(added).toHaveLength(1);
+            expect(removed).toEqual(added);
+        });
+    });
 });
