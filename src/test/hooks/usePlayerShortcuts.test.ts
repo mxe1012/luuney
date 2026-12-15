@@ -15,6 +15,7 @@ function makeHandlers(): PlayerShortcutHandlers {
         onSkipNext: vi.fn(),
         onSkipPrev: vi.fn(),
         onAddToFavorites: vi.fn(),
+        onToggleUpNextVisible: vi.fn(),
     };
 }
 
@@ -126,6 +127,21 @@ describe("usePlayerShortcuts", () => {
         expect(handlers.onAddToFavorites).toHaveBeenCalledWith(next);
     });
 
+    it("Q and q toggle the queue panel, but not while held", () => {
+        const { handlers } = render();
+
+        press("q");
+        press("Q");
+        press("q", { repeat: true });
+
+        expect(handlers.onToggleUpNextVisible).toHaveBeenCalledTimes(2);
+
+        // it is given an updater that flips the panel's visibility
+        const toggle = vi.mocked(handlers.onToggleUpNextVisible).mock.calls[0][0] as (visible: boolean) => boolean;
+        expect(toggle(false)).toBe(true);
+        expect(toggle(true)).toBe(false);
+    });
+
     it("a focused slider keeps N, P and F", () => {
         const { handlers } = render();
         const slider = addElement("input", (input) => { input.type = "range"; });
@@ -133,7 +149,9 @@ describe("usePlayerShortcuts", () => {
         press("n", { target: slider });
         press("p", { target: slider });
         press("f", { target: slider });
+        press("q", { target: slider });
 
+        expect(handlers.onToggleUpNextVisible).toHaveBeenCalledTimes(1);
         expect(handlers.onSkipNext).toHaveBeenCalledTimes(1);
         expect(handlers.onSkipPrev).toHaveBeenCalledTimes(1);
         expect(handlers.onAddToFavorites).toHaveBeenCalledTimes(1);
@@ -170,6 +188,7 @@ describe("usePlayerShortcuts", () => {
             press("n", { target });
             press("p", { target });
             press("f", { target });
+            press("q", { target });
         }
 
         for (const handler of Object.values(handlers)) expect(handler).not.toHaveBeenCalled();
