@@ -63,7 +63,8 @@ export default function MainAudioPlayer({
             P - Previous Track
             N - Next Track
             F - Favorite/Unfavorite Track
-            Q - View Queue`, 12000)
+            Q - View Queue
+            1 to 5 - Play a Track in the Queue`, 12000)
     }
 
     useEffect(() => {
