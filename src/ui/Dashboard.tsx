@@ -39,11 +39,11 @@ export default function Dashboard() {
 
     const [isPlaying, setIsPlaying] = useState(false);
 
-    const [recents, setRecents] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.recentTracks, []);
+    const [recents, setRecents] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.recentTracks, [], { sync: true });
 
-    const [favorites, setFavorites] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.favoriteTracks, [])
+    const [favorites, setFavorites] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.favoriteTracks, [], { sync: true })
 
-    const [playlists, setPlaylists] = useLocalStorage<Playlist[]>(STORAGE_KEYS.userPlaylists, []);
+    const [playlists, setPlaylists] = useLocalStorage<Playlist[]>(STORAGE_KEYS.userPlaylists, [], { sync: true });
 
     const isCurrentTrackFavorited = favorites.some((element) => isSameEntry(element, track));
 
