@@ -56,12 +56,14 @@ export default function MainAudioPlayer({
     function showShortcuts() {
         showSnackbar(`Keyboard Shortcuts\n
             Space - Play/Pause
+            ← / → - Seek 10 Seconds
             M - Mute/Unmute
             Minus Key - Volume Down
             Plus Key - Volume Up
             P - Previous Track
             N - Next Track
-            F - Favorite/Unfavorite Track`, 12000)
+            F - Favorite/Unfavorite Track
+            Q - View Queue`, 12000)
     }
 
     useEffect(() => {
