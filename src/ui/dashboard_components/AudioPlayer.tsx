@@ -7,6 +7,8 @@ import { shuffleWithPlayingFirst } from "../../utils/helpers";
 import MainAudioPlayer from "./audioplayer_components/MainAudioPlayer";
 import MiniAudioPlayer from "./audioplayer_components/MiniAudioPlayer";
 import Visualizer from "./audioplayer_components/Visualizer";
+import Equalizer from "./audioplayer_components/Equalizer";
+import ExtraActions from "./audioplayer_components/ExtraActions";
 import UpNextList from "./audioplayer_components/UpNextList";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useMediaSession } from "../../hooks/useMediaSession";
@@ -37,6 +39,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     const [isUpNextVisible, setIsUpNextVisible] = useState(false);
     const [isShortcutOverlayVisible, setIsShortcutOverlayVisible] = useState(false);
+    const [isEqualizerVisible, setIsEqualizerVisible] = useState(false);
 
     const [isScrolled, setIsScrolled] = useState(false);
 
@@ -88,6 +91,11 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     function handleShortcutOverlayVisibility() {
         const current = isShortcutOverlayVisible;
         setIsShortcutOverlayVisible(!current)
+    }
+
+    function handleEqualizerVisibility() {
+        const current = isEqualizerVisible;
+        setIsEqualizerVisible(!current)
     }
 
     function handleShuffle() {
@@ -500,15 +508,12 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         isShuffle,
         isScrolled,
         isMuted,
-        isSleepTimerEnabled,
-        sleepEndsAt,
         volume,
         repeatMode,
         REPEAT_MODES,
         progressTrack,
         progressVolume,
-        onHandleUpNextVisibility: handleUpNextVisibility,
-        onHandleShortcutOverlayVisibility: handleShortcutOverlayVisibility
+        onHandleUpNextVisibility: handleUpNextVisibility
     }
 
     return (
@@ -528,11 +533,21 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
                 onVolumeChange={handleElementVolumeChange} 
                 onError={handleError}
             />
+            {/* the extra actions' sleep timer reads the player's controls, so it sits inside the same context */}
             <AudioPlayerControlsContext value={controls}>
                 <MainAudioPlayer {...uiProps} />
                 <MiniAudioPlayer {...uiProps} />
+                {/* only one is mounted at a time, so the hidden one isn't drawing or listening in the background */}
+                {isEqualizerVisible
+                    ? <Equalizer audioRef={audioRef} isPlaying={isPlaying}/>
+                    : <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>}
+                <ExtraActions
+                    isSleepTimerEnabled={isSleepTimerEnabled}
+                    sleepEndsAt={sleepEndsAt}
+                    isEqualizerVisible={isEqualizerVisible}
+                    onHandleShortcutOverlayVisibility={handleShortcutOverlayVisibility}
+                    onHandleEqualizerVisibility={handleEqualizerVisibility} />
             </AudioPlayerControlsContext>
-            <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>
             <UpNextList queue={upNext} isUpNextVisible={isUpNextVisible} onRemoveFromQueue={onRemoveFromQueue} onMoveInUpNext={onMoveInUpNext} onClearQueue={onClearQueue}/>
             <ShortcutHelpOverlay isShortcutOverlayVisible={isShortcutOverlayVisible} />
         </>
