@@ -21,6 +21,7 @@ function seed(queueSource: string | null = null) {
     localStorage.setItem("repeat_mode", JSON.stringify("all"));
     localStorage.setItem("user_volume", "0.5");
     localStorage.setItem("user_theme", JSON.stringify("dawn"));
+    localStorage.setItem("equalizer_gains", JSON.stringify([3, 2, 1, 0, 0, 0, 0, 1, 2, 3]));
 }
 
 function keys() {
@@ -52,6 +53,7 @@ describe("storage", () => {
                 repeatMode: "repeat_mode",
                 userVolume: "user_volume",
                 userTheme: "user_theme",
+                equalizerGains: "equalizer_gains",
             });
         });
     });
