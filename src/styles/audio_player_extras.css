@@ -1,0 +1,57 @@
+.AudioPlayerExtra { 
+    animation-name: fade; 
+    animation-duration: 1s; 
+    margin-top: 16px; 
+    padding: 20px; 
+    width: 295px;
+ }
+
+.ExtraActions { 
+    animation-name: fade; 
+    animation-duration: 1s; 
+    margin-top: 16px; 
+    padding: 12px 20px; 
+    min-width: 295px; 
+    max-width: 295px; 
+}
+
+/* Equalizer: ten upright bars in the card, the same height as its canvas */
+.Equalizer {
+    display: flex;
+    justify-content: space-between;
+    height: 96px;
+}
+
+.EqualizerBand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+}
+
+/* the seek bar's style turned upright: low gains at the bottom, filled up to the thumb */
+input[type="range"].EqualizerSlider {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    width: 20px;
+    height: 78px;
+}
+
+input[type="range"].EqualizerSlider::-moz-range-track {
+    width: 8px;
+    height: 100%;
+    background: linear-gradient(to top, rgb(var(--violet)) var(--progress, 0%), rgb(var(--cream)) var(--progress, 0%));
+}
+
+input[type="range"].EqualizerSlider::-webkit-slider-runnable-track {
+    width: 8px;
+    height: 100%;
+    background: linear-gradient(to top, rgb(var(--violet)) var(--progress, 0%), rgb(var(--cream)) var(--progress, 0%));
+}
+
+/* centre the thumb across the upright track instead of down it */
+input[type="range"].EqualizerSlider::-webkit-slider-thumb {
+    margin-top: 0;
+    margin-left: -6px;
+}
