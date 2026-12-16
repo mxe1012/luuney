@@ -93,7 +93,7 @@ export default function Visualizer({ audioRef, isPlaying }: VisualizerProps) {
     }, []);
 
     return (
-        <div className="GlassCard Visualizer">
+        <div className="GlassCard AudioPlayerExtra">
             <canvas
                 ref={canvasRef}
                 aria-hidden="true"
