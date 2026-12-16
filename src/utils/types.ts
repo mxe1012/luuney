@@ -307,6 +307,9 @@ export interface PlayerShortcutHandlers {
     onToggleUpNextVisible: React.Dispatch<SetStateAction<boolean>>;
     onToggleShortcutOverlay: React.Dispatch<SetStateAction<boolean>>;
     onQueueShortcut: (index: number) => void;
+    onCycleRepeatMode: () => void;
+    onToggleShuffle: () => void;
+    onToggleEqualizer: React.Dispatch<SetStateAction<boolean>>;
 }
 
 export interface AddToPlaylistProps {
