@@ -14,15 +14,12 @@ export function makeAudioPlayerUIProps(overrides: Partial<AudioPlayerStateProps>
         isShuffle: false,
         isScrolled: false,
         isMuted: false,
-        isSleepTimerEnabled: false,
-        sleepEndsAt: 0,
         volume: 0.8,
         repeatMode: "off",
         REPEAT_MODES: ["off", "one", "all"] as const,
         progressTrack: 32.5,
         progressVolume: 80,
         onHandleUpNextVisibility: vi.fn(),
-        onHandleShortcutOverlayVisibility: vi.fn(),
         ...overrides,
     };
 }
