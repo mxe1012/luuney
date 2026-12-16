@@ -32,7 +32,7 @@ export default function Equalizer({ audioRef, isPlaying }: EqualizerProps) {
     }
 
     return (
-        <div className="GlassCard Visualizer Equalizer">
+        <div className="GlassCard AudioPlayerExtra Equalizer">
             {EQ_BANDS.map((frequency, i) => (
                 <label className="EqualizerBand" key={frequency}>
                     <input
