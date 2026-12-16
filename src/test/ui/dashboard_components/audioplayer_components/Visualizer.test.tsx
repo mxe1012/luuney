@@ -107,7 +107,7 @@ describe("Visualizer", () => {
 
     it("renders a decorative canvas", () => {
         const { container } = setup();
-        const canvas = container.querySelector(".Visualizer canvas");
+        const canvas = container.querySelector(".AudioPlayerExtra canvas");
 
         expect(canvas).not.toBeNull();
         expect(canvas?.getAttribute("aria-hidden")).toBe("true");
