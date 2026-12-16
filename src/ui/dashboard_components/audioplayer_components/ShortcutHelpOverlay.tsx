@@ -20,6 +20,9 @@ export default function ShortcutHelpOverlay({isShortcutOverlayVisible}: Shortcut
                             N - Next Track <br />
                             F - Favorite/Unfavorite Track <br />
                             Q - Toggle Queue <br />
+                            R - Cycle Repeat Modes <br />
+                            S - Toggle Shuffle <br />
+                            E - Toggle Equalizer <br />
                             1 to 5 - Play a Track in the Queue <br />
                             ? {"(or / )"} - Toggle Shortcut Help <br />
                         </p>
