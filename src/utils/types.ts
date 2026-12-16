@@ -229,18 +229,28 @@ export interface AudioPlayerStateProps {
     isShuffle: boolean;
     isScrolled: boolean;
     isMuted: boolean;
-    isSleepTimerEnabled: boolean;
-    sleepEndsAt: number;
     volume: number;
     repeatMode: "off" | "one" | "all";
     REPEAT_MODES: readonly ["off", "one", "all"];
     progressTrack: number;
     progressVolume: number;
     onHandleUpNextVisibility: () => void;
+}
+
+export interface ExtraActionsProps {
+    isSleepTimerEnabled: boolean;
+    sleepEndsAt: number;
+    isEqualizerVisible: boolean;
     onHandleShortcutOverlayVisibility: () => void;
+    onHandleEqualizerVisibility: () => void;
 }
 
 export interface VisualizerProps {
+    audioRef: React.RefObject<HTMLAudioElement | null>;
+    isPlaying: boolean;
+}
+
+export interface EqualizerProps {
     audioRef: React.RefObject<HTMLAudioElement | null>;
     isPlaying: boolean;
 }
