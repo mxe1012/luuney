@@ -73,16 +73,16 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // the volume from before the sleep timer's fade started, so it can be put back
     const fadeVolumeRef = useRef<number | null>(null);
+    
+    const { showSnackbar } = useSnackbar();
 
-    const cycleRepeatMode = () => {
+    function cycleRepeatMode() {
         const nextMode = REPEAT_MODES[(REPEAT_MODES.indexOf(repeatMode) + 1) % REPEAT_MODES.length];
         
         setRepeatMode(nextMode);
         showSnackbar("Repeat, " + nextMode);
     }
-    
-    const { showSnackbar } = useSnackbar();
-    
+
     function handleUpNextVisibility() {
         const current = isUpNextVisible;
         setIsUpNextVisible(!current)
@@ -482,7 +482,10 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onAddToFavorites: onAddToFavorites,
         onToggleUpNextVisible: setIsUpNextVisible,
         onToggleShortcutOverlay: setIsShortcutOverlayVisible,
-        onQueueShortcut: handleQueueShortcut
+        onQueueShortcut: handleQueueShortcut,
+        onCycleRepeatMode: cycleRepeatMode,
+        onToggleShuffle: handleShuffle,
+        onToggleEqualizer: setIsEqualizerVisible
     }, track);
 
     const controls: AudioPlayerControlsContextType = {
