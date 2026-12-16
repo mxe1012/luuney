@@ -196,13 +196,16 @@ describe("MainAudioPlayer", () => {
         });
     });
 
-    describe("keyboard shortcuts button", () => {
-        it("calls onHandleShortcutOverlayVisibility when clicked", () => {
-            const { props } = setup();
+    describe("action buttons", () => {
+        it("keeps only the playlist, queue and favorite buttons; the rest live in ExtraActions", () => {
+            setup();
 
-            fireEvent.click(screen.getByLabelText("keyboard shortcuts"));
-
-            expect(props.onHandleShortcutOverlayVisibility).toHaveBeenCalledTimes(1);
+            expect(screen.getByLabelText("playlist menu")).toBeTruthy();
+            expect(screen.getByLabelText("queue")).toBeTruthy();
+            expect(screen.getByLabelText("favorite")).toBeTruthy();
+            expect(screen.queryByLabelText("sleep timer")).toBeNull();
+            expect(screen.queryByLabelText("keyboard shortcuts")).toBeNull();
+            expect(screen.queryByLabelText("show equalizer")).toBeNull();
         });
     });
 
@@ -215,14 +218,6 @@ describe("MainAudioPlayer", () => {
 
             fireEvent.click(button);
             expect(props.onAddToFavorites).toHaveBeenCalledWith(props.track);
-        });
-    });
-
-    describe("sleep timer", () => {
-        it("shows the moon, filled while the timer runs", () => {
-            setup({ isSleepTimerEnabled: true, sleepEndsAt: Date.now() + 60 * 1000 });
-
-            expect(screen.getByLabelText("sleep timer").querySelector("img")?.getAttribute("src")).toBe("/assets/audio_player_icons/moon-filled.svg");
         });
     });
 

@@ -9,7 +9,6 @@ import AddToPlaylist from "../../AddToPlaylist";
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
 import { useLibrary } from "../../../hooks/LibraryContext";
 import { useSearchPane } from "../../../hooks/SearchContext";
-import SleepTimerMenu from "./SleepTimerMenu";
 
 export default function MainAudioPlayer({
     track,
@@ -20,15 +19,12 @@ export default function MainAudioPlayer({
     isShuffle,
     isScrolled,
     isMuted,
-    isSleepTimerEnabled,
-    sleepEndsAt,
     volume,
     repeatMode,
     REPEAT_MODES,
     progressTrack,
     progressVolume,
-    onHandleUpNextVisibility,
-    onHandleShortcutOverlayVisibility}: AudioPlayerStateProps) {
+    onHandleUpNextVisibility}: AudioPlayerStateProps) {
     
     const { onAddToFavorites } = useLibrary();
     const { onHandleSearchArtistTracksByHandle } = useSearchPane();
@@ -88,15 +84,11 @@ export default function MainAudioPlayer({
                             <AddToPlaylist track={track} />
                         </div>
                     </div>
-                    <button className="ActionBtn" onClick={onHandleUpNextVisibility} aria-label="queue">
-                        <img src={"/assets/audio_player_icons/playlist.svg"} alt="queue" />
-                    </button>
                     <button className="ActionBtn" onClick={() => onAddToFavorites(track)} aria-label="favorite">
                         <img src={isFavorited ? "/assets/favorite_icons/favorited.svg" : "/assets/favorite_icons/not_favorited.svg"} alt="favorite" />
                     </button>
-                    <SleepTimerMenu isSleepTimerEnabled={isSleepTimerEnabled} sleepEndsAt={sleepEndsAt} />
-                    <button className="ActionBtn" onClick={onHandleShortcutOverlayVisibility} aria-label="keyboard shortcuts">
-                        <img src={"/assets/audio_player_icons/keyboard.svg"} alt="keyboard shortcuts" />
+                    <button className="ActionBtn" onClick={onHandleUpNextVisibility} aria-label="queue">
+                        <img src={"/assets/audio_player_icons/playlist.svg"} alt="queue" />
                     </button>
                 </div>
                 <div className="RowCenter">

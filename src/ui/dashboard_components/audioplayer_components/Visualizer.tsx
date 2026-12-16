@@ -1,37 +1,13 @@
 import { useEffect, useRef } from "react";
 
 import type { VisualizerProps } from "../../../utils/types";
+import { getGraph } from "../../../utils/audioGraph";
 
 const BAR_COUNT = 32;
 const BAR_GAP = 4;
 const MIN_BAR_HEIGHT = 4;
 const HEIGHT = 96;
 const USABLE_BINS = 96; // skip the top bins, which are almost always silent in music
-
-// An <audio> element can only be connected to Web Audio once, so the graph is
-// cached per element. This also keeps StrictMode's double effects from breaking it.
-const graphs = new WeakMap<HTMLAudioElement, { context: AudioContext; analyser: AnalyserNode }>();
-
-function getGraph(audio: HTMLAudioElement) {
-    let graph = graphs.get(audio);
-
-    if (!graph) {
-        const context = new AudioContext();
-        const source = context.createMediaElementSource(audio);
-        const analyser = context.createAnalyser();
-
-        analyser.fftSize = 256; // 128 frequency bins
-        analyser.smoothingTimeConstant = 0.8; // bars ease up and down instead of jumping
-
-        source.connect(analyser);
-        analyser.connect(context.destination); // keep the audio audible
-
-        graph = { context, analyser };
-        graphs.set(audio, graph);
-    }
-
-    return graph;
-}
 
 export default function Visualizer({ audioRef, isPlaying }: VisualizerProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -117,7 +93,7 @@ export default function Visualizer({ audioRef, isPlaying }: VisualizerProps) {
     }, []);
 
     return (
-        <div className="GlassCard Visualizer">
+        <div className="GlassCard AudioPlayerExtra">
             <canvas
                 ref={canvasRef}
                 aria-hidden="true"

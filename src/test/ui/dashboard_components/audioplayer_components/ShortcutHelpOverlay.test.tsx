@@ -40,11 +40,14 @@ describe("ShortcutHelpOverlay", () => {
             "N - Next Track",
             "F - Favorite/Unfavorite Track",
             "Q - Toggle Queue",
+            "R - Cycle Repeat Modes",
+            "S - Toggle Shuffle",
+            "E - Toggle Equalizer",
             "1 to 5 - Play a Track in the Queue",
             "? (or / ) - Toggle Shortcut Help",
         ]) {
             expect(text.textContent).toContain(line);
         }
-        expect(text.querySelectorAll("br")).toHaveLength(11);
+        expect(text.querySelectorAll("br")).toHaveLength(14);
     });
 });

@@ -18,6 +18,9 @@ function makeHandlers(): PlayerShortcutHandlers {
         onToggleUpNextVisible: vi.fn(),
         onToggleShortcutOverlay: vi.fn(),
         onQueueShortcut: vi.fn(),
+        onCycleRepeatMode: vi.fn(),
+        onToggleShuffle: vi.fn(),
+        onToggleEqualizer: vi.fn(),
     };
 }
 

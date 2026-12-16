@@ -19,12 +19,26 @@ class FakeAnalyser {
     getByteFrequencyData = vi.fn((data: Uint8Array) => data.fill(analyserLevel));
 }
 
+class FakeFilter {
+    type = "";
+    frequency = { value: 0 };
+    Q = { value: 0 };
+    gain = { value: 0 };
+    connect = vi.fn();
+}
+
 class FakeAudioContext {
     destination = {};
     analyser = new FakeAnalyser();
     source = { connect: vi.fn() };
+    filters: FakeFilter[] = [];
     createMediaElementSource = vi.fn(() => this.source);
     createAnalyser = vi.fn(() => this.analyser);
+    createBiquadFilter = vi.fn(() => {
+        const filter = new FakeFilter();
+        this.filters.push(filter);
+        return filter;
+    });
     resume = vi.fn().mockResolvedValue(undefined);
 
     constructor() {
@@ -93,7 +107,7 @@ describe("Visualizer", () => {
 
     it("renders a decorative canvas", () => {
         const { container } = setup();
-        const canvas = container.querySelector(".Visualizer canvas");
+        const canvas = container.querySelector(".AudioPlayerExtra canvas");
 
         expect(canvas).not.toBeNull();
         expect(canvas?.getAttribute("aria-hidden")).toBe("true");
@@ -115,13 +129,16 @@ describe("Visualizer", () => {
         expect(frames.size).toBe(0);
     });
 
-    it("connects source → analyser → destination when playback starts", () => {
+    it("connects source → equalizer bands → analyser → destination when playback starts", () => {
         const { audioRef } = setup(true);
         const [context] = audioContexts;
 
         expect(audioContexts).toHaveLength(1);
         expect(context.createMediaElementSource).toHaveBeenCalledWith(audioRef.current);
-        expect(context.source.connect).toHaveBeenCalledWith(context.analyser);
+        expect(context.filters).toHaveLength(10);
+        expect(context.source.connect).toHaveBeenCalledWith(context.filters[0]);
+        expect(context.filters[0].connect).toHaveBeenCalledWith(context.filters[1]);
+        expect(context.filters[9].connect).toHaveBeenCalledWith(context.analyser);
         expect(context.analyser.connect).toHaveBeenCalledWith(context.destination);
         expect(context.analyser.fftSize).toBe(256);
         expect(context.resume).toHaveBeenCalled();
