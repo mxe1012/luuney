@@ -9,7 +9,8 @@ import type { AudioPlayerProps, TrackObject } from "../../../utils/types";
 import { makeTrack, makeTracks } from "../../fixtures";
 
 // Web Audio / canvas are covered by Visualizer's own tests.
-vi.mock("../../../ui/dashboard_components/audioplayer_components/Visualizer", () => ({ default: () => null }));
+vi.mock("../../../ui/dashboard_components/audioplayer_components/Visualizer", () => ({ default: () => <div data-testid="visualizer" /> }));
+vi.mock("../../../ui/dashboard_components/audioplayer_components/Equalizer", () => ({ default: () => <div data-testid="equalizer" /> }));
 
 type Spies = {
     onSetCurrentTrackIndex: ReturnType<typeof vi.fn<(i: number) => void>>;
@@ -852,6 +853,27 @@ describe("AudioPlayer", () => {
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(3);
                 expect(spies.onHandleFetch).toHaveBeenLastCalledWith(1);
             });
+        });
+    });
+
+    describe("equalizer", () => {
+        it("shows the visualizer by default, with no equalizer mounted", () => {
+            setup({ tracks: makeTracks(3) });
+
+            expect(screen.queryByTestId("visualizer")).not.toBeNull();
+            expect(screen.queryByTestId("equalizer")).toBeNull();
+        });
+
+        it("the equalizer button swaps the visualizer for the equalizer and back", () => {
+            setup({ tracks: makeTracks(3) });
+
+            fireEvent.click(screen.getByLabelText("show equalizer"));
+            expect(screen.queryByTestId("equalizer")).not.toBeNull();
+            expect(screen.queryByTestId("visualizer")).toBeNull();
+
+            fireEvent.click(screen.getByLabelText("show visualizer"));
+            expect(screen.queryByTestId("visualizer")).not.toBeNull();
+            expect(screen.queryByTestId("equalizer")).toBeNull();
         });
     });
 
