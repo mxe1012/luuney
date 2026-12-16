@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
     repeatMode: "repeat_mode",
     userVolume: "user_volume",
     userTheme: "user_theme",
+    equalizerGains: "equalizer_gains",
 } as const;
 
 function getQueueSource(): string | null {
