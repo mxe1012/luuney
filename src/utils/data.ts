@@ -42,13 +42,12 @@ export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilte
     return apiFetch(`${BASE_URL}/tracks/${endpoint}?genre=${encodedGenreFilter}${timeParam}`);
 }
 
-export async function fetchUserTracks(fetchBy: "user_id" | "user_handle", key: number | string) {
+export async function fetchUserTracksByID(id: number) {
+    return apiFetch(`${BASE_URL}/users/${id}/tracks?limit=100`);
+}
 
-    const url  = fetchBy === "user_id" 
-        ? `${BASE_URL}/users/${Number(key)}/tracks?limit=100`
-        : `${BASE_URL}/users/handle/${encodeURIComponent(String(key))}/tracks?limit=100`;
-
-    return apiFetch(url);
+export async function fetchUserTracksByHandle(handle: string) {
+    return apiFetch(`${BASE_URL}/users/handle/${encodeURIComponent(handle)}/tracks?limit=100`);
 }
 
 export async function fetchTopArtists() {
