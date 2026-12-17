@@ -1,10 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
     fetchTrackById,
-    fetchTrackByQuery,
+    fetchQueryable,
     fetchTrackTrending,
     fetchTrackLatest,
-    fetchArtistsByQuery,
     fetchTracksByUserId,
 } from "../../utils/data";
 
@@ -37,15 +36,15 @@ describe("Audius data layer", () => {
     const cases: Array<{ name: string; call: () => Promise<unknown>; url: string }> = [
         { name: "fetchTrackById", call: () => fetchTrackById(42), url: `${BASE}/tracks/42` },
         {
-            name: "fetchTrackByQuery",
-            call: () => fetchTrackByQuery("lofi beats"),
+            name: "fetchQueryable (tracks)",
+            call: () => fetchQueryable("tracks", "lofi beats"),
             url: `${BASE}/tracks/search?limit=1000&query=lofi%20beats`,
         },
         { name: "fetchTrackTrending", call: () => fetchTrackTrending(), url: `${BASE}/tracks/trending?genre=&time=week` },
         { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest?genre=` },
         {
-            name: "fetchArtistsByQuery",
-            call: () => fetchArtistsByQuery("dj"),
+            name: "fetchQueryable (users)",
+            call: () => fetchQueryable("users", "dj"),
             url: `${BASE}/users/search?limit=1000&query=dj`,
         },
         { name: "fetchTracksByUserId", call: () => fetchTracksByUserId(7), url: `${BASE}/users/7/tracks?limit=100` },
@@ -87,8 +86,8 @@ describe("Audius data layer", () => {
     it("URL-encodes special characters in search queries", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchTrackByQuery("a&b=c/d?#");
-        await fetchArtistsByQuery("björk & co");
+        await fetchQueryable("tracks", "a&b=c/d?#");
+        await fetchQueryable("users", "björk & co");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
@@ -103,8 +102,8 @@ describe("Audius data layer", () => {
     it("adds the genre and sort to a track search, encoded, and leaves them out when empty", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchTrackByQuery("love", "R&B/Soul", "popular");
-        await fetchTrackByQuery("love", "", "");
+        await fetchQueryable("tracks", "love", "R&B/Soul", "popular");
+        await fetchQueryable("tracks", "love", "", "");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
@@ -117,8 +116,8 @@ describe("Audius data layer", () => {
     it("adds the genre and sort to an artist search, encoded, and leaves them out when empty", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchArtistsByQuery("dj", "Hip-Hop/Rap", "recent");
-        await fetchArtistsByQuery("dj", "", "");
+        await fetchQueryable("users", "dj", "Hip-Hop/Rap", "recent");
+        await fetchQueryable("users", "dj", "", "");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
