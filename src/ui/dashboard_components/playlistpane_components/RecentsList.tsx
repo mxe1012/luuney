@@ -1,6 +1,6 @@
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import usePagination from "../../../hooks/usePagination";
-import type { MainListProps } from "../../../utils/types/prop_types";
+import type { MainListProps } from "../../../types/prop_types";
 
 import PaginationController from "../../PaginationController";
 

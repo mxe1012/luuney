@@ -128,14 +128,14 @@ src/
 ├── index.tsx              # entry point
 ├── App.tsx                # app shell: dashboard, data pane, snackbar provider, footer
 ├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, useQueue, SnackbarContext, LibraryContext, AudioPlayerControlsContext
+├── types/
+│   ├── object_types.ts    # tracks, artists, playlists, API shapes and filters
+│   ├── prop_types.ts      # component props
+│   ├── handler_types.ts   # media session and keyboard shortcut handlers
+│   └── context_types.ts   # the context value types
 ├── utils/
 │   ├── data.ts            # Audius API requests
-│   ├── helpers.ts         # formatting and small utilities
-│   └── types/
-│       ├── object_types.ts    # tracks, artists, playlists, API shapes and filters
-│       ├── prop_types.ts      # component props
-│       ├── handler_types.ts   # media session and keyboard shortcut handlers
-│       └── context_types.ts   # the context value types
+│   └── helpers.ts         # formatting and small utilities
 ├── ui/
 │   ├── Dashboard.tsx      # app state: player, queue, favorites, recents, playlists
 │   ├── dashboard_components/

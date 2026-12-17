@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { AudioPlayerControlsContextType } from "../utils/types/context_types";
+import type { AudioPlayerControlsContextType } from "../types/context_types";
 
 export const AudioPlayerControlsContext = createContext<AudioPlayerControlsContextType | undefined>(undefined);
 

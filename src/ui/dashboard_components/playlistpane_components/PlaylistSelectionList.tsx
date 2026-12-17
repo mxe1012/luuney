@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 
-import type { TrackObject } from "../../../utils/types/object_types";
-import type { PlaylistSelectionProps } from "../../../utils/types/prop_types";
+import type { TrackObject } from "../../../types/object_types";
+import type { PlaylistSelectionProps } from "../../../types/prop_types";
 
 import { coverThemeSwap, formatTime, getDurationSum, moveItem } from "../../../utils/helpers";
 import { useDragReorder } from "../../../hooks/useDragReorder";

@@ -2,9 +2,9 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import PlaylistPane from "../../../ui/dashboard_components/PlaylistPane";
-import type { TrackObject } from "../../../utils/types/object_types";
-import type { PlaylistPaneProps } from "../../../utils/types/prop_types";
-import type { LibraryContextType } from "../../../utils/types/context_types";
+import type { TrackObject } from "../../../types/object_types";
+import type { PlaylistPaneProps } from "../../../types/prop_types";
+import type { LibraryContextType } from "../../../types/context_types";
 import { makePlaylist, makeTrack } from "../../fixtures";
 import { splitLibrary, withLibrary } from "../../library";
 

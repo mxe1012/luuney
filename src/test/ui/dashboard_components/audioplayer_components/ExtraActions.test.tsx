@@ -2,7 +2,7 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import ExtraActions from "../../../../ui/dashboard_components/audioplayer_components/ExtraActions";
-import type { ExtraActionsProps } from "../../../../utils/types/prop_types";
+import type { ExtraActionsProps } from "../../../../types/prop_types";
 import { makeAudioPlayerControls } from "../../../audioPlayerUIProps";
 import { makeLibrary, withLibrary } from "../../../library";
 

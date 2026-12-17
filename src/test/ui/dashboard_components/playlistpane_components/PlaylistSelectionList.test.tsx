@@ -3,9 +3,9 @@ import { useState, type SetStateAction } from "react";
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi, type Mock } from "vitest";
 import PlaylistSelectionList from "../../../../ui/dashboard_components/playlistpane_components/PlaylistSelectionList";
-import type { Playlist } from "../../../../utils/types/object_types";
-import type { PlaylistSelectionProps } from "../../../../utils/types/prop_types";
-import type { LibraryContextType } from "../../../../utils/types/context_types";
+import type { Playlist } from "../../../../types/object_types";
+import type { PlaylistSelectionProps } from "../../../../types/prop_types";
+import type { LibraryContextType } from "../../../../types/context_types";
 import { makePlaylist, makeTrack, makeTracks } from "../../../fixtures";
 import { splitLibrary, withLibrary } from "../../../library";
 

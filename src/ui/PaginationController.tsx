@@ -1,4 +1,4 @@
-import type { PaginationControllerProps } from "../utils/types/prop_types";
+import type { PaginationControllerProps } from "../types/prop_types";
 import { MiniIcon } from "./Containers";
 
 

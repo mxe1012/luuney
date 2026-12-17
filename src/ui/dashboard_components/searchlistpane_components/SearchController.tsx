@@ -1,4 +1,4 @@
-import type { SearchControllerProps } from "../../../utils/types/prop_types";
+import type { SearchControllerProps } from "../../../types/prop_types";
 
 export default function SearchController({searchType, searchTypes, searchTrack, searchArtist, searchGenreFilters, searchSortFilters, onHandleSearchTracks, onHandleSearchArtists, onHandleSearchType}: SearchControllerProps) {
 

@@ -1,4 +1,4 @@
-import type { ChildrenProps, MiniIconProps } from "../utils/types/prop_types";
+import type { ChildrenProps, MiniIconProps } from "../types/prop_types";
 
 export function MainPane({children}: ChildrenProps) {
     return <>{children}</>;

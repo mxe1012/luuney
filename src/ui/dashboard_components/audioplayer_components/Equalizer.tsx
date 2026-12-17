@@ -1,6 +1,6 @@
 import { useEffect, type ChangeEvent } from "react";
 
-import type { EqualizerProps } from "../../../utils/types/prop_types";
+import type { EqualizerProps } from "../../../types/prop_types";
 import { EQ_BANDS, EQ_FLAT, EQ_MAX_GAIN, getGraph, hasGraph } from "../../../utils/audioGraph";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { STORAGE_KEYS } from "../../../utils/storage";

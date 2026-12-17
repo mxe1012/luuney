@@ -2,8 +2,8 @@
 import { render, cleanup, fireEvent, screen, act } from "@testing-library/react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import SearchListPane from "../../../ui/dashboard_components/SearchListPane";
-import type { LibraryContextType } from "../../../utils/types/context_types";
-import type { ApiTrack } from "../../../utils/types/object_types";
+import type { LibraryContextType } from "../../../types/context_types";
+import type { ApiTrack } from "../../../types/object_types";
 import { makeApiTrack, makeApiUser } from "../../fixtures";
 import { makeLibrary, withLibrary } from "../../library";
 import { fetchQueryable, fetchUserTracksByID } from "../../../utils/data";

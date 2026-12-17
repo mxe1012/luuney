@@ -1,4 +1,4 @@
-import type { SkeletonProps } from "../../utils/types/prop_types";
+import type { SkeletonProps } from "../../types/prop_types";
 
 export default function SkeletonSearchListPane({children, isLoaded}: SkeletonProps) {
     

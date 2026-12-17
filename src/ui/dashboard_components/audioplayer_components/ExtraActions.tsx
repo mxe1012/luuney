@@ -1,4 +1,4 @@
-import type { ExtraActionsProps } from "../../../utils/types/prop_types";
+import type { ExtraActionsProps } from "../../../types/prop_types";
 import SleepTimerMenu from "./SleepTimerMenu";
 
 export default function ExtraActions({

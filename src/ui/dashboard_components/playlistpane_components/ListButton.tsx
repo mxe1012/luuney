@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
-import type { ListButtonProps } from "../../../utils/types/prop_types";
+import type { ListButtonProps } from "../../../types/prop_types";
 import { useLibrary } from "../../../hooks/LibraryContext";
 
 import { formatTime } from "../../../utils/helpers";

@@ -1,6 +1,6 @@
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
 import { switchVolumeIcon } from "../../../utils/helpers";
-import type { AudioPlayerStateProps } from "../../../utils/types/prop_types";
+import type { AudioPlayerStateProps } from "../../../types/prop_types";
 import CoverImage from "../../CoverImage";
 import AudioPlayerButton from "./AudioPlayerButton";
 

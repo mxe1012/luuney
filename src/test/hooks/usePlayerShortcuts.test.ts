@@ -2,8 +2,8 @@
 import { renderHook, cleanup, fireEvent } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { usePlayerShortcuts } from "../../hooks/usePlayerShortcuts";
-import type { TrackObject } from "../../utils/types/object_types";
-import type { PlayerShortcutHandlers } from "../../utils/types/handler_types";
+import type { TrackObject } from "../../types/object_types";
+import type { PlayerShortcutHandlers } from "../../types/handler_types";
 import { makeTrack } from "../fixtures";
 
 function makeHandlers(): PlayerShortcutHandlers {

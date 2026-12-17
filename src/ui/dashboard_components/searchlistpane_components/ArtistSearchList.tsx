@@ -1,6 +1,6 @@
 import usePagination from "../../../hooks/usePagination";
 import { coverThemeSwap } from "../../../utils/helpers";
-import type { ArtistSearchListProps } from "../../../utils/types/prop_types";
+import type { ArtistSearchListProps } from "../../../types/prop_types";
 import CoverImage from "../../CoverImage";
 import PaginationController from "../../PaginationController";
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { MiniIcon } from "../../Containers";
-import type { PillTitleProps } from "../../../utils/types/prop_types";
+import type { PillTitleProps } from "../../../types/prop_types";
 
 export default function PillTitle({heading, actionIcon, actionLabel, initialValue, onSubmit}: PillTitleProps) {
 

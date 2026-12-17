@@ -2,8 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import ExtraTrackListPane from "../../../ui/dashboard_components/ExtraTrackListPane";
-import type { ExtraTrackListPaneProps } from "../../../utils/types/prop_types";
-import type { LibraryContextType } from "../../../utils/types/context_types";
+import type { ExtraTrackListPaneProps } from "../../../types/prop_types";
+import type { LibraryContextType } from "../../../types/context_types";
 import { makeTrack, makeTracks } from "../../fixtures";
 import { splitLibrary, withLibrary } from "../../library";
 

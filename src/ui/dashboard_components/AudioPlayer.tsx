@@ -1,5 +1,5 @@
-import type { AudioPlayerProps, AudioPlayerStateProps } from "../../utils/types/prop_types";
-import type { AudioPlayerControlsContextType } from "../../utils/types/context_types";
+import type { AudioPlayerProps, AudioPlayerStateProps } from "../../types/prop_types";
+import type { AudioPlayerControlsContextType } from "../../types/context_types";
 
 import { useRef, useState, useEffect, type ChangeEvent } from "react";
 

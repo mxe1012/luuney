@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import type { AudioPlayerStateProps } from "../utils/types/prop_types";
-import type { AudioPlayerControlsContextType } from "../utils/types/context_types";
+import type { AudioPlayerStateProps } from "../types/prop_types";
+import type { AudioPlayerControlsContextType } from "../types/context_types";
 import { makeTrack } from "./fixtures";
 
 // Default props for MainAudioPlayer / MiniAudioPlayer tests.

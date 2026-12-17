@@ -1,4 +1,4 @@
-import type { ApiArtist, ApiTrack, ArtistObject, FilterOption, Playlist, TrackObject } from "./types/object_types";
+import type { ApiArtist, ApiTrack, ArtistObject, FilterOption, Playlist, TrackObject } from "../types/object_types";
 
 import { STORAGE_KEYS } from "./storage";
 
