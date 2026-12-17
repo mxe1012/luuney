@@ -5,16 +5,14 @@ import SearchListPane from "../../../ui/dashboard_components/SearchListPane";
 import type { LibraryContextType } from "../../../utils/context_types";
 import { makeApiTrack, makeApiUser } from "../../fixtures";
 import { makeLibrary, withLibrary } from "../../library";
-import { fetchTrackByQuery, fetchTracksByUserId, fetchArtistsByQuery } from "../../../utils/data";
+import { fetchQueryable, fetchTracksByUserId } from "../../../utils/data";
 
 vi.mock("../../../utils/data", () => ({
-    fetchTrackByQuery: vi.fn(),
-    fetchArtistsByQuery: vi.fn(),
+    fetchQueryable: vi.fn(),
     fetchTracksByUserId: vi.fn(),
 }));
 
-const mockFetchTrackByQuery = vi.mocked(fetchTrackByQuery);
-const mockFetchArtistsByQuery = vi.mocked(fetchArtistsByQuery);
+const mockFetchQueryable = vi.mocked(fetchQueryable);
 const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 
 const DEBOUNCE_MS = 600;
@@ -50,8 +48,7 @@ function snackbarText() {
 describe("SearchListPane", () => {
     beforeEach(() => {
         vi.useFakeTimers();
-        mockFetchTrackByQuery.mockReset();
-        mockFetchArtistsByQuery.mockReset();
+        mockFetchQueryable.mockReset();
         mockFetchTracksByUserId.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
@@ -64,7 +61,7 @@ describe("SearchListPane", () => {
 
     describe("track search", () => {
         it("debounces the request until typing pauses", async () => {
-            mockFetchTrackByQuery.mockResolvedValue({ data: [] });
+            mockFetchQueryable.mockResolvedValue({ data: [] });
             setup();
 
             type("l");
@@ -73,17 +70,17 @@ describe("SearchListPane", () => {
             await act(async () => {
                 await vi.advanceTimersByTimeAsync(DEBOUNCE_MS - 1);
             });
-            expect(mockFetchTrackByQuery).not.toHaveBeenCalled();
+            expect(mockFetchQueryable).not.toHaveBeenCalled();
 
             await act(async () => {
                 await vi.advanceTimersByTimeAsync(1);
             });
-            expect(mockFetchTrackByQuery).toHaveBeenCalledTimes(1);
-            expect(mockFetchTrackByQuery).toHaveBeenCalledWith("lofi", "", "relevant");
+            expect(mockFetchQueryable).toHaveBeenCalledTimes(1);
+            expect(mockFetchQueryable).toHaveBeenCalledWith("tracks", "lofi", "", "relevant");
         });
 
         it("shows a skeleton while searching and the results afterwards", async () => {
-            mockFetchTrackByQuery.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
+            mockFetchQueryable.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
             const { container } = setup();
 
             type("lofi");
@@ -97,7 +94,7 @@ describe("SearchListPane", () => {
         });
 
         it("drops tracks without a stream URL and maps artwork / handle", async () => {
-            mockFetchTrackByQuery.mockResolvedValue({
+            mockFetchQueryable.mockResolvedValue({
                 data: [
                     makeApiTrack(1),
                     makeApiTrack(2, { stream: { url: "" } }),
@@ -125,13 +122,13 @@ describe("SearchListPane", () => {
             type("   ");
             await flushDebounce();
 
-            expect(mockFetchTrackByQuery).not.toHaveBeenCalled();
+            expect(mockFetchQueryable).not.toHaveBeenCalled();
             expect(isSkeletonShown(container)).toBe(false);
         });
 
         it("ignores a stale response that arrives after the query changed", async () => {
             let resolveFirst: (v: unknown) => void = () => {};
-            mockFetchTrackByQuery
+            mockFetchQueryable
                 .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
                 .mockResolvedValueOnce({ data: [makeApiTrack(2)] });
             setup();
@@ -150,7 +147,7 @@ describe("SearchListPane", () => {
         });
 
         it("shows an error snackbar when the search fails", async () => {
-            mockFetchTrackByQuery.mockRejectedValue(new Error("boom"));
+            mockFetchQueryable.mockRejectedValue(new Error("boom"));
             const { container } = setup();
 
             type("lofi");
@@ -161,7 +158,7 @@ describe("SearchListPane", () => {
         });
 
         it("clicking a result plays it", async () => {
-            mockFetchTrackByQuery.mockResolvedValue({ data: [makeApiTrack(7)] });
+            mockFetchQueryable.mockResolvedValue({ data: [makeApiTrack(7)] });
             const { props } = setup();
 
             type("x");
@@ -187,7 +184,7 @@ describe("SearchListPane", () => {
         });
 
         it("searches users and hides artists with no tracks", async () => {
-            mockFetchArtistsByQuery.mockResolvedValue({
+            mockFetchQueryable.mockResolvedValue({
                 data: [makeApiUser(1), makeApiUser(2, { track_count: 0 }), makeApiUser(3, { profile_picture: null })],
             });
             const { container } = setup();
@@ -196,7 +193,7 @@ describe("SearchListPane", () => {
             type("dj");
             await flushDebounce();
 
-            expect(mockFetchArtistsByQuery).toHaveBeenCalledWith("dj", "", "relevant");
+            expect(mockFetchQueryable).toHaveBeenCalledWith("users", "dj", "", "relevant");
             expect(screen.getByText("Artist 1")).toBeTruthy();
             expect(screen.queryByText("Artist 2")).toBeNull();
             expect(screen.getByText("Artist 3")).toBeTruthy();
@@ -206,7 +203,7 @@ describe("SearchListPane", () => {
         });
 
         it("shows an error snackbar when the artist search fails", async () => {
-            mockFetchArtistsByQuery.mockRejectedValue(new Error("boom"));
+            mockFetchQueryable.mockRejectedValue(new Error("boom"));
             setup();
             switchToArtists();
 
@@ -217,7 +214,7 @@ describe("SearchListPane", () => {
         });
 
         it("clicking an artist replaces the list with their tracks", async () => {
-            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(5)] });
+            mockFetchQueryable.mockResolvedValue({ data: [makeApiUser(5)] });
             mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(50), makeApiTrack(51)] });
             setup();
             switchToArtists();
@@ -235,7 +232,7 @@ describe("SearchListPane", () => {
         });
 
         it("shows an error snackbar when loading an artist's tracks fails", async () => {
-            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(5)] });
+            mockFetchQueryable.mockResolvedValue({ data: [makeApiUser(5)] });
             mockFetchTracksByUserId.mockRejectedValue(new Error("boom"));
             setup();
             switchToArtists();
@@ -250,7 +247,7 @@ describe("SearchListPane", () => {
         });
 
         it("switching back to tracks clears artist results", async () => {
-            mockFetchArtistsByQuery.mockResolvedValue({ data: [makeApiUser(1)] });
+            mockFetchQueryable.mockResolvedValue({ data: [makeApiUser(1)] });
             setup();
             switchToArtists();
             type("dj");
