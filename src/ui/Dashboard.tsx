@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { fetchTopArtists, fetchTrackById, fetchTrackLatest, fetchTrackTrending } from "../utils/data";
+import { fetchTopArtists, fetchTrackById, fetchTrackFeed } from "../utils/data";
 
 import AudioPlayer from "./dashboard_components/AudioPlayer";
 
@@ -120,7 +120,7 @@ export default function Dashboard() {
         setIsLoadedTrending(false);
 
         try {
-            const result = await fetchTrackTrending(timeFilter, genreFilter);
+            const result = await fetchTrackFeed("trending", genreFilter, timeFilter);
 
             setTrending(toTrackObjects(result.data));
         }
@@ -138,7 +138,7 @@ export default function Dashboard() {
         setIsLoadedLatest(false);
 
         try {
-            const result = await fetchTrackLatest(genreFilter);
+            const result = await fetchTrackFeed("latest", genreFilter);
 
             setLatest(toTrackObjects(result.data));
         }
