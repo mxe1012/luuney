@@ -3,6 +3,7 @@ import { render, cleanup, fireEvent, screen, act } from "@testing-library/react"
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import SearchListPane from "../../../ui/dashboard_components/SearchListPane";
 import type { LibraryContextType } from "../../../utils/context_types";
+import type { ApiTrack } from "../../../utils/types";
 import { makeApiTrack, makeApiUser } from "../../fixtures";
 import { makeLibrary, withLibrary } from "../../library";
 import { fetchQueryable, fetchUserTracksByID } from "../../../utils/data";
@@ -127,7 +128,7 @@ describe("SearchListPane", () => {
         });
 
         it("ignores a stale response that arrives after the query changed", async () => {
-            let resolveFirst: (v: unknown) => void = () => {};
+            let resolveFirst: (value: { data: ApiTrack[] }) => void = () => {};
             mockFetchQueryable
                 .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
                 .mockResolvedValueOnce({ data: [makeApiTrack(2)] });
