@@ -5,15 +5,15 @@ import SearchListPane from "../../../ui/dashboard_components/SearchListPane";
 import type { LibraryContextType } from "../../../utils/context_types";
 import { makeApiTrack, makeApiUser } from "../../fixtures";
 import { makeLibrary, withLibrary } from "../../library";
-import { fetchQueryable, fetchUserTracks } from "../../../utils/data";
+import { fetchQueryable, fetchUserTracksByID } from "../../../utils/data";
 
 vi.mock("../../../utils/data", () => ({
     fetchQueryable: vi.fn(),
-    fetchUserTracks: vi.fn(),
+    fetchUserTracksByID: vi.fn(),
 }));
 
 const mockFetchQueryable = vi.mocked(fetchQueryable);
-const mockFetchUserTracks = vi.mocked(fetchUserTracks);
+const mockFetchUserTracksByID = vi.mocked(fetchUserTracksByID);
 
 const DEBOUNCE_MS = 600;
 
@@ -49,7 +49,7 @@ describe("SearchListPane", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         mockFetchQueryable.mockReset();
-        mockFetchUserTracks.mockReset();
+        mockFetchUserTracksByID.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
@@ -215,7 +215,7 @@ describe("SearchListPane", () => {
 
         it("clicking an artist replaces the list with their tracks", async () => {
             mockFetchQueryable.mockResolvedValue({ data: [makeApiUser(5)] });
-            mockFetchUserTracks.mockResolvedValue({ data: [makeApiTrack(50), makeApiTrack(51)] });
+            mockFetchUserTracksByID.mockResolvedValue({ data: [makeApiTrack(50), makeApiTrack(51)] });
             setup();
             switchToArtists();
             type("dj");
@@ -225,7 +225,7 @@ describe("SearchListPane", () => {
                 fireEvent.click(screen.getByText("Artist 5").closest("button")!);
             });
 
-            expect(mockFetchUserTracks).toHaveBeenCalledWith("user_id", 5);
+            expect(mockFetchUserTracksByID).toHaveBeenCalledWith(5);
             expect(screen.queryByText("Artist 5")).toBeNull();
             expect(screen.getByText("Track 50")).toBeTruthy();
             expect(screen.getByText("Track 51")).toBeTruthy();
@@ -233,7 +233,7 @@ describe("SearchListPane", () => {
 
         it("shows an error snackbar when loading an artist's tracks fails", async () => {
             mockFetchQueryable.mockResolvedValue({ data: [makeApiUser(5)] });
-            mockFetchUserTracks.mockRejectedValue(new Error("boom"));
+            mockFetchUserTracksByID.mockRejectedValue(new Error("boom"));
             setup();
             switchToArtists();
             type("dj");
