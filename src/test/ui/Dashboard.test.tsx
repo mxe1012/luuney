@@ -11,8 +11,7 @@ vi.mock("../../utils/data", () => ({
     fetchTrackById: vi.fn(),
     fetchTrackTrending: vi.fn(),
     fetchTrackLatest: vi.fn(),
-    fetchTrackByQuery: vi.fn(),
-    fetchArtistsByQuery: vi.fn(),
+    fetchQueryable: vi.fn(),
     fetchTracksByUserId: vi.fn(),
     fetchTopArtists: vi.fn(),
 }));
