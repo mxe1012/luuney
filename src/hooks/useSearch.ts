@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 
-import { fetchQueryable, fetchUserTracks } from "../utils/data";
+import { fetchQueryable, fetchUserTracksByHandle, fetchUserTracksByID } from "../utils/data";
 
 import type { ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
@@ -144,7 +144,7 @@ export function useSearch(): SearchContextType {
         searchRef.current = key;
 
         try {
-            const result = await fetchUserTracks("user_handle", track.handle);
+            const result = await fetchUserTracksByHandle(track.handle);
             const tracks = toTrackObjects(result.data);
 
             if (searchRef.current !== key) return;
@@ -172,7 +172,7 @@ export function useSearch(): SearchContextType {
         searchRef.current = key;
 
         try {
-            const result = await fetchUserTracks("user_id", artist.user_id);
+            const result = await fetchUserTracksByID(artist.user_id);
             const tracks = toTrackObjects(result.data);
 
             if (searchRef.current !== key) return;
@@ -237,7 +237,7 @@ export function useSearch(): SearchContextType {
         setIsLoaded(false);
 
         try {
-            const result = await fetchUserTracks("user_id", id);
+            const result = await fetchUserTracksByID(id);
 
             if(searchRef.current !== key) return;
 
