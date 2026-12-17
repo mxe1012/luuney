@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 
 import { fetchQueryable, fetchUserTracksByHandle, fetchUserTracksByID } from "../utils/data";
 
-import type { ArtistObject, TrackObject } from "../utils/types";
+import type { ApiArtist, ApiTrack, ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
 
 import { useSnackbar } from "./SnackbarContext";
@@ -86,7 +86,7 @@ export function useSearch(): SearchContextType {
         const key = searchKey(SEARCH_TYPES[0], query);
 
         try {
-            const result = await fetchQueryable("tracks", query, searchGenreFilters.filter, searchSortFilters.filter);
+            const result = await fetchQueryable<ApiTrack>("tracks", query, searchGenreFilters.filter, searchSortFilters.filter);
 
             if(searchRef.current !== key) {
                 setIsLoaded(true);
@@ -201,7 +201,7 @@ export function useSearch(): SearchContextType {
         const key = searchKey(SEARCH_TYPES[1], query);
 
         try {
-            const result = await fetchQueryable("users", query, searchGenreFilters.filter, searchSortFilters.filter);
+            const result = await fetchQueryable<ApiArtist>("users", query, searchGenreFilters.filter, searchSortFilters.filter);
 
             if(searchRef.current !== key) {
                 setIsLoaded(true);
