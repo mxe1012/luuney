@@ -3,7 +3,8 @@ import {
     fetchTrackById,
     fetchQueryable,
     fetchTrackFeed,
-    fetchUserTracks,
+    fetchUserTracksByID,
+    fetchUserTracksByHandle,
 } from "../../utils/data";
 
 const BASE = "https://api.audius.co/v1";
@@ -46,10 +47,10 @@ describe("Audius data layer", () => {
             call: () => fetchQueryable("users", "dj"),
             url: `${BASE}/users/search?limit=1000&query=dj`,
         },
-        { name: "fetchUserTracks (user_id)", call: () => fetchUserTracks("user_id", 7), url: `${BASE}/users/7/tracks?limit=100` },
+        { name: "fetchUserTracksByID", call: () => fetchUserTracksByID(7), url: `${BASE}/users/7/tracks?limit=100` },
         {
-            name: "fetchUserTracks (user_handle)",
-            call: () => fetchUserTracks("user_handle", "luna"),
+            name: "fetchUserTracksByHandle",
+            call: () => fetchUserTracksByHandle("luna"),
             url: `${BASE}/users/handle/luna/tracks?limit=100`,
         },
     ];
