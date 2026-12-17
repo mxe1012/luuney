@@ -48,7 +48,7 @@ export async function fetchQueryable(endpoint: "tracks" | "users", query: string
 export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilter="", timeFilter="") {
 
     const encodedGenreFilter = encodeURIComponent(genreFilter);
-    
+
     const timeParam = timeFilter ? `&time=${encodeURIComponent(timeFilter)}` : "";
 
     try {
@@ -68,10 +68,14 @@ export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilte
     }
 }
 
-export async function fetchTracksByUserId(id: number) {
+export async function fetchUserTracks(fetchBy: "user_id" | "user_handle", key: number | string) {
+
+    const url  = fetchBy === "user_id" 
+        ? `${BASE_URL}/users/${Number(key)}/tracks?limit=100`
+        : `${BASE_URL}/users/handle/${encodeURIComponent(String(key))}/tracks?limit=100`;
 
     try {
-        const result = await fetch(`${BASE_URL}/users/${id}/tracks?limit=100`) 
+        const result = await fetch(url);
 
         if(result.ok) {
             const data = await result.json();
@@ -85,25 +89,7 @@ export async function fetchTracksByUserId(id: number) {
         console.error(e);
         throw e;
     }
-}
 
-export async function fetchTracksByUserHandle(handle: string) {
-
-    try {
-        const result = await fetch(`${BASE_URL}/users/handle/${handle}/tracks?limit=100`)
-
-        if(result.ok) {
-            const data = await result.json();
-            return data;
-        }
-
-        throw new Error(`Failed with code ${result.status}`)
-
-    }
-    catch(e) {
-        console.error(e);
-        throw e;
-    }
 }
 
 export async function fetchTopArtists() {
