@@ -4,13 +4,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import Dashboard from "../../ui/Dashboard";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { makeApiTrack, makeApiUser, makePlaylist, makeTrack, makeTracks } from "../fixtures";
-import { fetchTopArtists, fetchTrackById, fetchTrackLatest, fetchTracksByUserId, fetchTrackTrending } from "../../utils/data";
+import { fetchTopArtists, fetchTrackById, fetchTrackFeed, fetchTracksByUserId } from "../../utils/data";
 import type { Playlist, TrackObject } from "../../utils/types";
 
 vi.mock("../../utils/data", () => ({
     fetchTrackById: vi.fn(),
-    fetchTrackTrending: vi.fn(),
-    fetchTrackLatest: vi.fn(),
+    fetchTrackFeed: vi.fn(),
     fetchQueryable: vi.fn(),
     fetchTracksByUserId: vi.fn(),
     fetchTopArtists: vi.fn(),
@@ -20,8 +19,10 @@ vi.mock("../../utils/data", () => ({
 vi.mock("../../ui/dashboard_components/audioplayer_components/Visualizer", () => ({ default: () => null }));
 
 const mockFetchTrackById = vi.mocked(fetchTrackById);
-const mockFetchTrending = vi.mocked(fetchTrackTrending);
-const mockFetchLatest = vi.mocked(fetchTrackLatest);
+const mockFetchTrackFeed = vi.mocked(fetchTrackFeed);
+// trending and latest share fetchTrackFeed, so each feed gets its own mock to set their results apart
+const mockFetchTrending = vi.fn();
+const mockFetchLatest = vi.fn();
 const mockFetchTopArtists = vi.mocked(fetchTopArtists);
 const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
 
@@ -77,6 +78,9 @@ describe("Dashboard", () => {
         vi.useFakeTimers();
         localStorage.clear();
         mockFetchTrackById.mockReset();
+        mockFetchTrackFeed.mockReset().mockImplementation((endpoint, ...args) =>
+            endpoint === "trending" ? mockFetchTrending(...args) : mockFetchLatest(...args),
+        );
         mockFetchTrending.mockReset().mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
         mockFetchLatest.mockReset().mockResolvedValue({ data: [makeApiTrack(3)] });
         mockFetchTopArtists.mockReset().mockResolvedValue({ data: [] });
