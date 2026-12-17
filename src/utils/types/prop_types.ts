@@ -1,44 +1,9 @@
-import type { ChangeEvent, SetStateAction } from "react";
+import type { ChangeEvent } from "react";
 import type React from "react";
+import type { ArtistObject, FilterOption, FilterState, Playlist, TrackObject } from "./object_types";
 
 export interface ChildrenProps {
     children: React.ReactNode;
-}
-
-export interface TrackObject {
-    track_id: number;
-    artwork: string;
-    title: string;
-    handle: string;
-    url: string;
-    duration: number;
-}
-
-export interface ArtistObject {
-    user_id: number;
-    profile_picture: string;
-    name: string;
-    handle: string;
-    track_count: number;
-}
-
-// The fields of an Audius API track that Luuney reads.
-export interface ApiTrack {
-    track_id: number;
-    title: string;
-    duration: number;
-    artwork?: { "480x480"?: string } | null;
-    user: { handle: string };
-    stream: { url: string };
-}
-
-// The fields of an Audius API artist that Luuney reads.
-export interface ApiArtist { 
-    user_id: number;
-    profile_picture: { "480x480"?: string } | null;
-    name: string;
-    handle: string;
-    track_count: number;
 }
 
 export interface AudioPlayerProps {
@@ -132,12 +97,6 @@ export interface CoverImageProps {
     placeholderSrc?: string;
 }
 
-export interface Playlist {
-    id: string;
-    name: string;
-    tracks: TrackObject[];
-}
-
 export interface ListButtonProps {
     list: TrackObject[];
     track: TrackObject;
@@ -148,18 +107,6 @@ export interface ListButtonProps {
     onDeletePlaylistEntry?: (playlistId: string, entry: TrackObject) => void
     hasDeleteButton: boolean;
     hasFavoriteButton: boolean;
-}
-
-export interface FilterOption {
-    value: string;
-    label: string;
-}
-
-// what useFilter gives back for one dropdown
-export interface FilterState {
-    options: FilterOption[];
-    filter: string;
-    handleFilter: (e: ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export interface ExtraTrackListPaneProps {
@@ -284,32 +231,6 @@ export interface PillTitleProps {
     actionLabel: string;
     initialValue: string;
     onSubmit: (name: string) => void;
-}
-
-export interface MediaSessionHandlers {
-    onTogglePlay: () => void | Promise<void>;
-    onSkipNext: () => void;
-    onSkipPrev: () => void;
-    onRewind: () => void;
-    onFastForward: () => void;
-    onSeekTo: (time: number) => void;
-}
-
-export interface PlayerShortcutHandlers {
-    onTogglePlay: () => void | Promise<void>;
-    onToggleMute: () => void;
-    onChangeVolume: (delta: number) => void;
-    onRewind: () => void;
-    onFastForward: () => void;
-    onSkipNext: () => void;
-    onSkipPrev: () => void;
-    onAddToFavorites: (entry: TrackObject) => void;
-    onToggleUpNextVisible: React.Dispatch<SetStateAction<boolean>>;
-    onToggleShortcutOverlay: React.Dispatch<SetStateAction<boolean>>;
-    onQueueShortcut: (index: number) => void;
-    onCycleRepeatMode: () => void;
-    onToggleShuffle: () => void;
-    onToggleEqualizer: React.Dispatch<SetStateAction<boolean>>;
 }
 
 export interface AddToPlaylistProps {
