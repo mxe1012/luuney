@@ -4,15 +4,15 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import ExtraArtistListPane from "../../../ui/dashboard_components/ExtraArtistListPane";
 import type { ExtraArtistListPaneProps } from "../../../utils/types";
 import type { LibraryContextType } from "../../../utils/context_types";
-import { fetchTracksByUserId } from "../../../utils/data";
+import { fetchUserTracksByID } from "../../../utils/data";
 import { makeApiTrack, makeArtist } from "../../fixtures";
 import { splitLibrary, withLibrary } from "../../library";
 
 vi.mock("../../../utils/data", () => ({
-    fetchTracksByUserId: vi.fn(),
+    fetchUserTracksByID: vi.fn(),
 }));
 
-const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
+const mockFetchUserTracksByID = vi.mocked(fetchUserTracksByID);
 
 function setup(overrides: Partial<ExtraArtistListPaneProps & LibraryContextType> = {}) {
     const { library, props: own } = splitLibrary<ExtraArtistListPaneProps>(overrides);
@@ -38,7 +38,7 @@ async function clickArtist(name: string) {
 
 describe("ExtraArtistListPane", () => {
     beforeEach(() => {
-        mockFetchTracksByUserId.mockReset();
+        mockFetchUserTracksByID.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
@@ -66,12 +66,12 @@ describe("ExtraArtistListPane", () => {
     });
 
     it("plays the artist's tracks from the first one, with the rest queued", async () => {
-        mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(11), makeApiTrack(12)] });
+        mockFetchUserTracksByID.mockResolvedValue({ data: [makeApiTrack(11), makeApiTrack(12)] });
         const { props } = setup();
 
         await clickArtist("Artist 2");
 
-        expect(mockFetchTracksByUserId).toHaveBeenCalledWith(2);
+        expect(mockFetchUserTracksByID).toHaveBeenCalledWith(2);
         expect(props.onHandleFetch).toHaveBeenCalledWith(11);
         expect(props.onIsPlaying).toHaveBeenCalledWith(false);
         expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
@@ -79,7 +79,7 @@ describe("ExtraArtistListPane", () => {
     });
 
     it("leaves out tracks that can't be streamed", async () => {
-        mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(11, { stream: {} }), makeApiTrack(12)] });
+        mockFetchUserTracksByID.mockResolvedValue({ data: [makeApiTrack(11, { stream: {} }), makeApiTrack(12)] });
         const { props } = setup();
 
         await clickArtist("Artist 1");
@@ -89,7 +89,7 @@ describe("ExtraArtistListPane", () => {
     });
 
     it("plays nothing and says so when the artist has no playable tracks", async () => {
-        mockFetchTracksByUserId.mockResolvedValue({ data: [] });
+        mockFetchUserTracksByID.mockResolvedValue({ data: [] });
         const { props } = setup();
 
         await clickArtist("Artist 1");
@@ -100,7 +100,7 @@ describe("ExtraArtistListPane", () => {
     });
 
     it("plays nothing and says so when the tracks can't be loaded", async () => {
-        mockFetchTracksByUserId.mockRejectedValue(new Error("down"));
+        mockFetchUserTracksByID.mockRejectedValue(new Error("down"));
         const { props } = setup();
 
         await clickArtist("Artist 1");

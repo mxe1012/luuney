@@ -1,11 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
     fetchTrackById,
-    fetchTrackByQuery,
-    fetchTrackTrending,
-    fetchTrackLatest,
-    fetchArtistsByQuery,
-    fetchTracksByUserId,
+    fetchQueryable,
+    fetchTrackFeed,
+    fetchUserTracksByID,
+    fetchUserTracksByHandle,
 } from "../../utils/data";
 
 const BASE = "https://api.audius.co/v1";
@@ -37,18 +36,23 @@ describe("Audius data layer", () => {
     const cases: Array<{ name: string; call: () => Promise<unknown>; url: string }> = [
         { name: "fetchTrackById", call: () => fetchTrackById(42), url: `${BASE}/tracks/42` },
         {
-            name: "fetchTrackByQuery",
-            call: () => fetchTrackByQuery("lofi beats"),
+            name: "fetchQueryable (tracks)",
+            call: () => fetchQueryable("tracks", "lofi beats"),
             url: `${BASE}/tracks/search?limit=1000&query=lofi%20beats`,
         },
-        { name: "fetchTrackTrending", call: () => fetchTrackTrending(), url: `${BASE}/tracks/trending?genre=&time=week` },
-        { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest?genre=` },
+        { name: "fetchTrackFeed (trending)", call: () => fetchTrackFeed("trending", "", "week"), url: `${BASE}/tracks/trending?genre=&time=week` },
+        { name: "fetchTrackFeed (latest)", call: () => fetchTrackFeed("latest"), url: `${BASE}/tracks/latest?genre=` },
         {
-            name: "fetchArtistsByQuery",
-            call: () => fetchArtistsByQuery("dj"),
+            name: "fetchQueryable (users)",
+            call: () => fetchQueryable("users", "dj"),
             url: `${BASE}/users/search?limit=1000&query=dj`,
         },
-        { name: "fetchTracksByUserId", call: () => fetchTracksByUserId(7), url: `${BASE}/users/7/tracks?limit=100` },
+        { name: "fetchUserTracksByID", call: () => fetchUserTracksByID(7), url: `${BASE}/users/7/tracks?limit=100` },
+        {
+            name: "fetchUserTracksByHandle",
+            call: () => fetchUserTracksByHandle("luna"),
+            url: `${BASE}/users/handle/luna/tracks?limit=100`,
+        },
     ];
 
     describe.each(cases)("$name", ({ call, url }) => {
@@ -87,8 +91,8 @@ describe("Audius data layer", () => {
     it("URL-encodes special characters in search queries", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchTrackByQuery("a&b=c/d?#");
-        await fetchArtistsByQuery("björk & co");
+        await fetchQueryable("tracks", "a&b=c/d?#");
+        await fetchQueryable("users", "björk & co");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
@@ -103,8 +107,8 @@ describe("Audius data layer", () => {
     it("adds the genre and sort to a track search, encoded, and leaves them out when empty", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchTrackByQuery("love", "R&B/Soul", "popular");
-        await fetchTrackByQuery("love", "", "");
+        await fetchQueryable("tracks", "love", "R&B/Soul", "popular");
+        await fetchQueryable("tracks", "love", "", "");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
@@ -117,13 +121,24 @@ describe("Audius data layer", () => {
     it("adds the genre and sort to an artist search, encoded, and leaves them out when empty", async () => {
         fetchMock.mockResolvedValue(okResponse({ data: [] }));
 
-        await fetchArtistsByQuery("dj", "Hip-Hop/Rap", "recent");
-        await fetchArtistsByQuery("dj", "", "");
+        await fetchQueryable("users", "dj", "Hip-Hop/Rap", "recent");
+        await fetchQueryable("users", "dj", "", "");
 
         expect(fetchMock).toHaveBeenNthCalledWith(
             1,
             `${BASE}/users/search?limit=1000&query=dj&genre=Hip-Hop%2FRap&sort_method=recent`,
         );
         expect(fetchMock).toHaveBeenNthCalledWith(2, `${BASE}/users/search?limit=1000&query=dj`);
+    });
+
+    it("adds the genre and time to a track feed, encoded, and leaves the time out when empty", async () => {
+        fetchMock.mockResolvedValue(okResponse({ data: [] }));
+
+        await fetchTrackFeed("trending", "R&B/Soul", "month");
+        await fetchTrackFeed("latest", "Hip-Hop/Rap");
+
+        expect(fetchMock).toHaveBeenNthCalledWith(1, `${BASE}/tracks/trending?genre=R%26B%2FSoul&time=month`);
+        // latest has no time range, so its URL stays as it was
+        expect(fetchMock).toHaveBeenNthCalledWith(2, `${BASE}/tracks/latest?genre=Hip-Hop%2FRap`);
     });
 });

@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 
-import { fetchTrackByQuery, fetchTracksByUserHandle, fetchTracksByUserId, fetchArtistsByQuery } from "../utils/data";
+import { fetchQueryable, fetchUserTracksByHandle, fetchUserTracksByID } from "../utils/data";
 
-import type { ArtistObject, TrackObject } from "../utils/types";
+import type { ApiArtist, ApiTrack, ArtistObject, TrackObject } from "../utils/types";
 import type { SearchContextType } from "../utils/context_types";
 
 import { useSnackbar } from "./SnackbarContext";
@@ -86,7 +86,7 @@ export function useSearch(): SearchContextType {
         const key = searchKey(SEARCH_TYPES[0], query);
 
         try {
-            const result = await fetchTrackByQuery(query, searchGenreFilters.filter, searchSortFilters.filter);
+            const result = await fetchQueryable<ApiTrack>("tracks", query, searchGenreFilters.filter, searchSortFilters.filter);
 
             if(searchRef.current !== key) {
                 setIsLoaded(true);
@@ -144,7 +144,7 @@ export function useSearch(): SearchContextType {
         searchRef.current = key;
 
         try {
-            const result = await fetchTracksByUserHandle(track.handle);
+            const result = await fetchUserTracksByHandle(track.handle);
             const tracks = toTrackObjects(result.data);
 
             if (searchRef.current !== key) return;
@@ -172,7 +172,7 @@ export function useSearch(): SearchContextType {
         searchRef.current = key;
 
         try {
-            const result = await fetchTracksByUserId(artist.user_id);
+            const result = await fetchUserTracksByID(artist.user_id);
             const tracks = toTrackObjects(result.data);
 
             if (searchRef.current !== key) return;
@@ -201,7 +201,7 @@ export function useSearch(): SearchContextType {
         const key = searchKey(SEARCH_TYPES[1], query);
 
         try {
-            const result = await fetchArtistsByQuery(query, searchGenreFilters.filter, searchSortFilters.filter);
+            const result = await fetchQueryable<ApiArtist>("users", query, searchGenreFilters.filter, searchSortFilters.filter);
 
             if(searchRef.current !== key) {
                 setIsLoaded(true);
@@ -237,7 +237,7 @@ export function useSearch(): SearchContextType {
         setIsLoaded(false);
 
         try {
-            const result = await fetchTracksByUserId(id);
+            const result = await fetchUserTracksByID(id);
 
             if(searchRef.current !== key) return;
 
