@@ -5,20 +5,18 @@ import type { ChangeEvent } from "react";
 import { useSearch } from "../../hooks/useSearch";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { LibraryContext } from "../../hooks/LibraryContext";
-import { fetchQueryable, fetchTracksByUserId, fetchTracksByUserHandle } from "../../utils/data";
+import { fetchQueryable, fetchUserTracks } from "../../utils/data";
 import type { ChildrenProps } from "../../utils/types";
 import { makeApiTrack, makeApiUser, makeArtist, makeTrack, makeTracks } from "../fixtures";
 import { makeLibrary } from "../library";
 
 vi.mock("../../utils/data", () => ({
     fetchQueryable: vi.fn(),
-    fetchTracksByUserId: vi.fn(),
-    fetchTracksByUserHandle: vi.fn(),
+    fetchUserTracks: vi.fn(),
 }));
 
 const mockFetchQueryable = vi.mocked(fetchQueryable);
-const mockFetchTracksByUserId = vi.mocked(fetchTracksByUserId);
-const mockFetchTracksByUserHandle = vi.mocked(fetchTracksByUserHandle);
+const mockFetchUserTracks = vi.mocked(fetchUserTracks);
 
 // useSearch plays an artist's tracks through the library, so it is given one, the way Dashboard does
 function setup(library = makeLibrary()) {
@@ -59,8 +57,7 @@ describe("useSearch", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         mockFetchQueryable.mockReset();
-        mockFetchTracksByUserId.mockReset();
-        mockFetchTracksByUserHandle.mockReset();
+        mockFetchUserTracks.mockReset();
         vi.spyOn(console, "error").mockImplementation(() => {});
     });
 
@@ -119,21 +116,21 @@ describe("useSearch", () => {
 
     describe("onHandleFetchTracksByUserId", () => {
         it("shows the artist's playable tracks", async () => {
-            mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(5), makeApiTrack(6, { stream: {} })] });
+            mockFetchUserTracks.mockResolvedValue({ data: [makeApiTrack(5), makeApiTrack(6, { stream: {} })] });
             const { result } = setup();
 
             await act(async () => {
                 await result.current.onHandleFetchTracksByUserId(9);
             });
 
-            expect(mockFetchTracksByUserId).toHaveBeenCalledWith(9);
+            expect(mockFetchUserTracks).toHaveBeenCalledWith("user_id", 9);
             expect(ids(result.current.trackList)).toEqual([5]);
             expect(result.current.isLoaded).toBe(true);
         });
 
         it("drops the artist's tracks if a new search starts while they load", async () => {
             let resolveTracks: (value: { data: unknown[] }) => void = () => {};
-            mockFetchTracksByUserId.mockReturnValue(new Promise((resolve) => { resolveTracks = resolve; }));
+            mockFetchUserTracks.mockReturnValue(new Promise((resolve) => { resolveTracks = resolve; }));
             mockFetchQueryable.mockResolvedValue({ data: [makeApiTrack(1)] });
             const { result } = setup();
 
@@ -156,7 +153,7 @@ describe("useSearch", () => {
 
     describe("onHandlePlayArtist", () => {
         it("plays the artist's first track, queues the rest and shows them", async () => {
-            mockFetchTracksByUserId.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
+            mockFetchUserTracks.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
             const library = makeLibrary();
             const { result } = setup(library);
 
@@ -169,7 +166,7 @@ describe("useSearch", () => {
 
         it("drops the artist's tracks if a new search starts while they load", async () => {
             const artistTracks = deferred();
-            mockFetchTracksByUserId.mockReturnValue(artistTracks.promise);
+            mockFetchUserTracks.mockReturnValue(artistTracks.promise);
             mockFetchQueryable.mockResolvedValue({ data: [makeApiTrack(1)] });
             const library = makeLibrary();
             const { result } = setup(library);
@@ -194,7 +191,7 @@ describe("useSearch", () => {
 
         it("keeps the newer artist's tracks when an older artist's arrive later", async () => {
             const firstArtist = deferred();
-            mockFetchTracksByUserId.mockReturnValueOnce(firstArtist.promise).mockResolvedValueOnce({ data: [makeApiTrack(2)] });
+            mockFetchUserTracks.mockReturnValueOnce(firstArtist.promise).mockResolvedValueOnce({ data: [makeApiTrack(2)] });
             const library = makeLibrary();
             const { result } = setup(library);
 
@@ -215,7 +212,7 @@ describe("useSearch", () => {
 
         it("doesn't show an error for an artist that failed after a newer search started", async () => {
             let rejectTracks: (e: Error) => void = () => {};
-            mockFetchTracksByUserId.mockReturnValue(new Promise((_, reject) => { rejectTracks = reject; }));
+            mockFetchUserTracks.mockReturnValue(new Promise((_, reject) => { rejectTracks = reject; }));
             const { result } = setup();
 
             let pending: Promise<void> = Promise.resolve();
@@ -236,18 +233,18 @@ describe("useSearch", () => {
 
     describe("onHandleSearchArtistTracksByHandle", () => {
         it("shows the playing track's artist's tracks", async () => {
-            mockFetchTracksByUserHandle.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
+            mockFetchUserTracks.mockResolvedValue({ data: [makeApiTrack(1), makeApiTrack(2)] });
             const { result } = setup();
 
             await act(() => result.current.onHandleSearchArtistTracksByHandle(makeTrack(7, { handle: "luna" })));
 
-            expect(mockFetchTracksByUserHandle).toHaveBeenCalledWith("luna");
+            expect(mockFetchUserTracks).toHaveBeenCalledWith("user_handle", "luna");
             expect(ids(result.current.trackList)).toEqual([1, 2]);
         });
 
         it("drops the artist's tracks if a new search starts while they load", async () => {
             const handleTracks = deferred();
-            mockFetchTracksByUserHandle.mockReturnValue(handleTracks.promise);
+            mockFetchUserTracks.mockReturnValue(handleTracks.promise);
             mockFetchQueryable.mockResolvedValue({ data: [makeApiTrack(1)] });
             const { result } = setup();
 
