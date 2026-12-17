@@ -2,8 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
     fetchTrackById,
     fetchQueryable,
-    fetchTrackTrending,
-    fetchTrackLatest,
+    fetchTrackFeed,
     fetchTracksByUserId,
 } from "../../utils/data";
 
@@ -40,8 +39,8 @@ describe("Audius data layer", () => {
             call: () => fetchQueryable("tracks", "lofi beats"),
             url: `${BASE}/tracks/search?limit=1000&query=lofi%20beats`,
         },
-        { name: "fetchTrackTrending", call: () => fetchTrackTrending(), url: `${BASE}/tracks/trending?genre=&time=week` },
-        { name: "fetchTrackLatest", call: () => fetchTrackLatest(), url: `${BASE}/tracks/latest?genre=` },
+        { name: "fetchTrackFeed (trending)", call: () => fetchTrackFeed("trending", "", "week"), url: `${BASE}/tracks/trending?genre=&time=week` },
+        { name: "fetchTrackFeed (latest)", call: () => fetchTrackFeed("latest"), url: `${BASE}/tracks/latest?genre=` },
         {
             name: "fetchQueryable (users)",
             call: () => fetchQueryable("users", "dj"),
@@ -124,5 +123,16 @@ describe("Audius data layer", () => {
             `${BASE}/users/search?limit=1000&query=dj&genre=Hip-Hop%2FRap&sort_method=recent`,
         );
         expect(fetchMock).toHaveBeenNthCalledWith(2, `${BASE}/users/search?limit=1000&query=dj`);
+    });
+
+    it("adds the genre and time to a track feed, encoded, and leaves the time out when empty", async () => {
+        fetchMock.mockResolvedValue(okResponse({ data: [] }));
+
+        await fetchTrackFeed("trending", "R&B/Soul", "month");
+        await fetchTrackFeed("latest", "Hip-Hop/Rap");
+
+        expect(fetchMock).toHaveBeenNthCalledWith(1, `${BASE}/tracks/trending?genre=R%26B%2FSoul&time=month`);
+        // latest has no time range, so its URL stays as it was
+        expect(fetchMock).toHaveBeenNthCalledWith(2, `${BASE}/tracks/latest?genre=Hip-Hop%2FRap`);
     });
 });
