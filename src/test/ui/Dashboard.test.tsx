@@ -5,7 +5,7 @@ import Dashboard from "../../ui/Dashboard";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { makeApiTrack, makeApiUser, makePlaylist, makeTrack, makeTracks } from "../fixtures";
 import { fetchTopArtists, fetchTrackById, fetchTrackFeed, fetchUserTracksByID } from "../../utils/data";
-import type { Playlist, TrackObject } from "../../utils/types";
+import type { Playlist, TrackObject } from "../../types/object_types";
 
 vi.mock("../../utils/data", () => ({
     fetchTrackById: vi.fn(),

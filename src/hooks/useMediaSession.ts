@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 
-import type { MediaSessionHandlers, TrackObject } from "../utils/types";
+import type { TrackObject } from "../types/object_types";
+import type { MediaSessionHandlers } from "../types/handler_types";
 import { themedCover } from "../utils/helpers";
 
 const ACTIONS: MediaSessionAction[] = [

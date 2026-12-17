@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from "react";
 
-import type { PlayerShortcutHandlers, TrackObject } from "../utils/types";
+import type { TrackObject } from "../types/object_types";
+import type { PlayerShortcutHandlers } from "../types/handler_types";
 
 const VOLUME_SHORTCUT_STEP = 0.05;
 

@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
-import type { ChildrenProps } from "../utils/types";
-import type { SearchContextType } from "../utils/context_types";
+import type { ChildrenProps } from "../types/prop_types";
+import type { SearchContextType } from "../types/context_types";
 
 import { useSearch } from "./useSearch";
 

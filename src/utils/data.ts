@@ -1,4 +1,4 @@
-import type { ApiArtist, ApiTrack } from "./types";
+import type { ApiArtist, ApiTrack } from "../types/object_types";
 
 const BASE_URL = `https://api.audius.co/v1`;
 

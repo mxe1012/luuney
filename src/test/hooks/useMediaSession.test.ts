@@ -2,7 +2,8 @@
 import { renderHook, act, cleanup } from "@testing-library/react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { useMediaSession } from "../../hooks/useMediaSession";
-import type { MediaSessionHandlers, TrackObject } from "../../utils/types";
+import type { TrackObject } from "../../types/object_types";
+import type { MediaSessionHandlers } from "../../types/handler_types";
 import { makeTrack } from "../fixtures";
 
 const ACTIONS: MediaSessionAction[] = [

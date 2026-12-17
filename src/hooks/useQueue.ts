@@ -1,4 +1,4 @@
-import type { TrackObject } from "../utils/types";
+import type { TrackObject } from "../types/object_types";
 
 import { useLocalStorage } from "./useLocalStorage";
 import { useSnackbar } from "./SnackbarContext";

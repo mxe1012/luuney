@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRef } from "react";
 import { formatTime, switchVolumeIcon } from "../../../utils/helpers";
-import type { AudioPlayerStateProps } from "../../../utils/types";
+import type { AudioPlayerStateProps } from "../../../types/prop_types";
 import CoverImage from "../../CoverImage";
 import AudioPlayerButton from "./AudioPlayerButton";
 import AudioPlayerModeButton from "./AudioPlayerModeButton";

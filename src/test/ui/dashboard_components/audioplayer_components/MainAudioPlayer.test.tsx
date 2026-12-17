@@ -2,8 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import MainAudioPlayer from "../../../../ui/dashboard_components/audioplayer_components/MainAudioPlayer";
-import type { AudioPlayerStateProps } from "../../../../utils/types";
-import type { AudioPlayerControlsContextType, LibraryContextType } from "../../../../utils/context_types";
+import type { AudioPlayerStateProps } from "../../../../types/prop_types";
+import type { AudioPlayerControlsContextType, LibraryContextType } from "../../../../types/context_types";
 import { makeAudioPlayerUIProps, splitControls } from "../../../audioPlayerUIProps";
 import { makePlaylist, makeTrack } from "../../../fixtures";
 import { makeLibrary, withLibrary } from "../../../library";

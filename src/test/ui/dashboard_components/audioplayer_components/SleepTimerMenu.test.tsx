@@ -2,7 +2,7 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import SleepTimerMenu from "../../../../ui/dashboard_components/audioplayer_components/SleepTimerMenu";
-import type { SleepTimerMenuProps } from "../../../../utils/types";
+import type { SleepTimerMenuProps } from "../../../../types/prop_types";
 import { makeAudioPlayerControls } from "../../../audioPlayerUIProps";
 import { makeLibrary, withLibrary } from "../../../library";
 

@@ -5,7 +5,8 @@ import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import AudioPlayer from "../../../ui/dashboard_components/AudioPlayer";
 import { makeLibrary, withLibrary } from "../../library";
 import { LibraryContext } from "../../../hooks/LibraryContext";
-import type { AudioPlayerProps, TrackObject } from "../../../utils/types";
+import type { TrackObject } from "../../../types/object_types";
+import type { AudioPlayerProps } from "../../../types/prop_types";
 import { makeTrack, makeTracks } from "../../fixtures";
 
 // Web Audio / canvas are covered by Visualizer's own tests.

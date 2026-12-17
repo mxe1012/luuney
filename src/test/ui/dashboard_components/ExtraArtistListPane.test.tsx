@@ -2,8 +2,8 @@
 import { render, cleanup, fireEvent, screen, act } from "@testing-library/react";
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import ExtraArtistListPane from "../../../ui/dashboard_components/ExtraArtistListPane";
-import type { ExtraArtistListPaneProps } from "../../../utils/types";
-import type { LibraryContextType } from "../../../utils/context_types";
+import type { ExtraArtistListPaneProps } from "../../../types/prop_types";
+import type { LibraryContextType } from "../../../types/context_types";
 import { fetchUserTracksByID } from "../../../utils/data";
 import { makeApiTrack, makeArtist } from "../../fixtures";
 import { splitLibrary, withLibrary } from "../../library";

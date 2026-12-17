@@ -2,8 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
 import TrackSearchList from "../../../../ui/dashboard_components/searchlistpane_components/TrackSearchList";
-import type { TrackSearchListProps } from "../../../../utils/types";
-import type { LibraryContextType } from "../../../../utils/context_types";
+import type { TrackSearchListProps } from "../../../../types/prop_types";
+import type { LibraryContextType } from "../../../../types/context_types";
 import { makeTracks } from "../../../fixtures";
 import { splitLibrary, withLibrary } from "../../../library";
 

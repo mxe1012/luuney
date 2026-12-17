@@ -1,4 +1,4 @@
-import type { UpNextListProps } from "../../../utils/types";
+import type { UpNextListProps } from "../../../types/prop_types";
 
 import { formatTime } from "../../../utils/helpers";
 import usePagination from "../../../hooks/usePagination";

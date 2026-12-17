@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-import type { LibraryContextType } from "../utils/context_types";
+import type { LibraryContextType } from "../types/context_types";
 
 export const LibraryContext = createContext<LibraryContextType | undefined>(undefined);
 

@@ -1,6 +1,7 @@
 import type React from "react";
-import type { ArtistObject, TrackObject, Playlist, FilterState } from "./types";
+
 import type { ChangeEvent } from "react";
+import type { ArtistObject, FilterState, Playlist, TrackObject } from "./object_types";
 
 export interface SnackbarContextType {
     showSnackbar: (message: string, duration?: number, isPersist?: boolean) => void;

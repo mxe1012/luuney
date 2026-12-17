@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { FilterOption } from "../utils/types";
+import type { FilterOption } from "../types/object_types";
 
 export default function useFilter(options: FilterOption[]) {
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSnackbar } from "../hooks/SnackbarContext";
-import type { AddToPlaylistProps } from "../utils/types";
+import type { AddToPlaylistProps } from "../types/prop_types";
 import { useLibrary } from "../hooks/LibraryContext";
 
 export default function AddToPlaylist({track}: AddToPlaylistProps) {

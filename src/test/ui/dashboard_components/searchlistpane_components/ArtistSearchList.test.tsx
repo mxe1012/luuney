@@ -2,7 +2,7 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import ArtistSearchList from "../../../../ui/dashboard_components/searchlistpane_components/ArtistSearchList";
-import type { ArtistSearchListProps } from "../../../../utils/types";
+import type { ArtistSearchListProps } from "../../../../types/prop_types";
 import { makeArtist } from "../../../fixtures";
 
 function setup(overrides: Partial<ArtistSearchListProps> = {}) {

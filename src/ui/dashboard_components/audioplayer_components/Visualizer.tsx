@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import type { VisualizerProps } from "../../../utils/types";
+import type { VisualizerProps } from "../../../types/prop_types";
 import { getGraph } from "../../../utils/audioGraph";
 
 const BAR_COUNT = 32;

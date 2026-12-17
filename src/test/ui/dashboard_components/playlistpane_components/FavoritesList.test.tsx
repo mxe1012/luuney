@@ -2,8 +2,9 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import FavoritesList from "../../../../ui/dashboard_components/playlistpane_components/FavoritesList";
-import type { MainListProps, TrackObject } from "../../../../utils/types";
-import type { LibraryContextType } from "../../../../utils/context_types";
+import type { TrackObject } from "../../../../types/object_types";
+import type { MainListProps } from "../../../../types/prop_types";
+import type { LibraryContextType } from "../../../../types/context_types";
 import { makeTracks } from "../../../fixtures";
 import { splitLibrary, withLibrary } from "../../../library";
 

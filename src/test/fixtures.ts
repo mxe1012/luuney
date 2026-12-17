@@ -1,4 +1,4 @@
-import type { ArtistObject, Playlist, TrackObject } from "../utils/types";
+import type { ArtistObject, Playlist, TrackObject } from "../types/object_types";
 
 // Shared builders so tests only spell out the fields they care about.
 

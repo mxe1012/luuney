@@ -1,4 +1,4 @@
-import type { ShortcutOverlayProps } from "../../../utils/types";
+import type { ShortcutOverlayProps } from "../../../types/prop_types";
 
 export default function ShortcutHelpOverlay({isShortcutOverlayVisible}: ShortcutOverlayProps) {
     
