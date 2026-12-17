@@ -6,7 +6,8 @@ import { useSearch } from "../../hooks/useSearch";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { LibraryContext } from "../../hooks/LibraryContext";
 import { fetchQueryable, fetchUserTracksByID, fetchUserTracksByHandle } from "../../utils/data";
-import type { ApiTrack, ChildrenProps } from "../../utils/types";
+import type { ApiTrack } from "../../utils/types/object_types";
+import type { ChildrenProps } from "../../utils/types/prop_types";
 import { makeApiTrack, makeApiUser, makeArtist, makeTrack, makeTracks } from "../fixtures";
 import { makeLibrary } from "../library";
 

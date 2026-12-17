@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { PlaylistPaneProps } from "../../utils/types";
+import type { PlaylistPaneProps } from "../../utils/types/prop_types";
 import { useLibrary } from "../../hooks/LibraryContext";
 
 import RecentsList from "./playlistpane_components/RecentsList";

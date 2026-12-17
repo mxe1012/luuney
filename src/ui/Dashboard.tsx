@@ -4,8 +4,8 @@ import { fetchTopArtists, fetchTrackById, fetchTrackFeed } from "../utils/data";
 
 import AudioPlayer from "./dashboard_components/AudioPlayer";
 
-import type { ArtistObject, Playlist, TrackObject } from "../utils/types";
-import type { LibraryContextType } from "../utils/context_types";
+import type { ArtistObject, Playlist, TrackObject } from "../utils/types/object_types";
+import type { LibraryContextType } from "../utils/types/context_types";
 
 import { LibraryContext } from "../hooks/LibraryContext";
 

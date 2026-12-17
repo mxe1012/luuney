@@ -1,4 +1,5 @@
-import type { AudioPlayerProps, AudioPlayerStateProps } from "../../utils/types";
+import type { AudioPlayerProps, AudioPlayerStateProps } from "../../utils/types/prop_types";
+import type { AudioPlayerControlsContextType } from "../../utils/types/context_types";
 
 import { useRef, useState, useEffect, type ChangeEvent } from "react";
 
@@ -13,7 +14,6 @@ import UpNextList from "./audioplayer_components/UpNextList";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useMediaSession } from "../../hooks/useMediaSession";
 import { usePlayerShortcuts } from "../../hooks/usePlayerShortcuts";
-import type { AudioPlayerControlsContextType } from "../../utils/context_types";
 import { AudioPlayerControlsContext } from "../../hooks/AudioPlayerControlsContext";
 import { STORAGE_KEYS } from "../../utils/storage";
 import { useLibrary } from "../../hooks/LibraryContext";

@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import type { ChildrenProps } from "../utils/types";
-import type { AudioPlayerControlsContextType, LibraryContextType } from "../utils/context_types";
+import type { ChildrenProps } from "../utils/types/prop_types";
+import type { AudioPlayerControlsContextType, LibraryContextType } from "../utils/types/context_types";
 import { LibraryContext } from "../hooks/LibraryContext";
 import { AudioPlayerControlsContext } from "../hooks/AudioPlayerControlsContext";
 import SnackbarProvider from "../hooks/SnackbarContext";

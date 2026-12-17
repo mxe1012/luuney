@@ -2,7 +2,8 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import SearchController from "../../../../ui/dashboard_components/searchlistpane_components/SearchController";
-import type { FilterState, SearchControllerProps } from "../../../../utils/types";
+import type { FilterState } from "../../../../utils/types/object_types";
+import type { SearchControllerProps } from "../../../../utils/types/prop_types";
 import { genreFilterTypes, sortTypes } from "../../../../utils/helpers";
 
 function makeFilter(options: FilterState["options"]): FilterState {

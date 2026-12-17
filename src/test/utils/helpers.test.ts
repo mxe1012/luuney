@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { coverThemeSwap, formatTime, getDurationSum, isOnline, isSameEntry, moveItem, shuffleWithPlayingFirst, switchVolumeIcon, themedCover, toTrackObject, toTrackObjects } from "../../utils/helpers";
-import type { ApiTrack } from "../../utils/types";
+import type { ApiTrack } from "../../utils/types/object_types";
 import { makeApiTrack, makePlaylist, makeTrack, makeTracks } from "../fixtures";
 
 describe("formatTime", () => {

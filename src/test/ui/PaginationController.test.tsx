@@ -2,7 +2,7 @@
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import PaginationController from "../../ui/PaginationController";
-import type { PaginationControllerProps } from "../../utils/types";
+import type { PaginationControllerProps } from "../../utils/types/prop_types";
 
 function setup(overrides: Partial<PaginationControllerProps> = {}) {
     const props: PaginationControllerProps = {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { SleepTimerMenuProps } from "../../../utils/types";
+import type { SleepTimerMenuProps } from "../../../utils/types/prop_types";
 import { useAudioPlayerControls } from "../../../hooks/AudioPlayerControlsContext";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 

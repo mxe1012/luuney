@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { CoverImageProps } from "../utils/types";
+import type { CoverImageProps } from "../utils/types/prop_types";
 import { coverThemeSwap, themedCover } from "../utils/helpers";
 
 export default function CoverImage({ styles, src, size, placeholderSrc = `/assets/covers/${coverThemeSwap()}/placeholder-cover-track.svg` }: CoverImageProps) {

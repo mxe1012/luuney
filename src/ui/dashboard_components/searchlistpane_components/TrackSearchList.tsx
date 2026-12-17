@@ -1,5 +1,5 @@
 import usePagination from "../../../hooks/usePagination";
-import type { TrackSearchListProps } from "../../../utils/types";
+import type { TrackSearchListProps } from "../../../utils/types/prop_types";
 import PaginationController from "../../PaginationController";
 import ListButton from "../playlistpane_components/ListButton";
 

@@ -1,4 +1,4 @@
-import type { AudioPlayerButtonProps } from "../../../utils/types";
+import type { AudioPlayerButtonProps } from "../../../utils/types/prop_types";
 
 export default function AudioPlayerButton({onClick, size, toggleAction, label, labelTrue, labelFalse, src, srcTrue, srcFalse}: AudioPlayerButtonProps) {
 

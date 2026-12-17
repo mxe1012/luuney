@@ -1,4 +1,4 @@
-import type { SkeletonProps } from "../../utils/types";
+import type { SkeletonProps } from "../../utils/types/prop_types";
 
 export default function SkeletonExtraListPane({children, isLoaded}: SkeletonProps) {
     

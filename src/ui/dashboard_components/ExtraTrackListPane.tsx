@@ -1,6 +1,6 @@
 import usePagination from "../../hooks/usePagination";
 import { formatTime } from "../../utils/helpers";
-import type { ExtraTrackListPaneProps } from "../../utils/types";
+import type { ExtraTrackListPaneProps } from "../../utils/types/prop_types";
 import { useLibrary } from "../../hooks/LibraryContext";
 import CoverImage from "../CoverImage";
 import PaginationController from "../PaginationController";

@@ -1,4 +1,4 @@
-import type { PlaylistPaneControllerProps } from "../../../utils/types";
+import type { PlaylistPaneControllerProps } from "../../../utils/types/prop_types";
 
 export default function PlaylistPaneController({isRecentsVisible, isFavoritesVisible, isPlaylistSelectionVisible, isSelectedPlaylist, onSetIsRecentsVisible, onSetIsFavoritesVisible, onSetIsPlaylistSelectionVisible, onSetIsSelectedPlaylist}: PlaylistPaneControllerProps) {
 

@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from "react";
 
 import { fetchQueryable, fetchUserTracksByHandle, fetchUserTracksByID } from "../utils/data";
 
-import type { ApiArtist, ApiTrack, ArtistObject, TrackObject } from "../utils/types";
-import type { SearchContextType } from "../utils/context_types";
+import type { ApiArtist, ApiTrack, ArtistObject, TrackObject } from "../utils/types/object_types";
+import type { SearchContextType } from "../utils/types/context_types";
 
 import { useSnackbar } from "./SnackbarContext";
 import { genreFilterTypes, sortTypes, toArtistObjects, toTrackObjects } from "../utils/helpers";
