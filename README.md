@@ -131,8 +131,11 @@ src/
 ├── utils/
 │   ├── data.ts            # Audius API requests
 │   ├── helpers.ts         # formatting and small utilities
-│   ├── types.ts           # shared types and component props
-│   └── context_types.ts   # the context value types
+│   └── types/
+│       ├── object_types.ts    # tracks, artists, playlists, API shapes and filters
+│       ├── prop_types.ts      # component props
+│       ├── handler_types.ts   # media session and keyboard shortcut handlers
+│       └── context_types.ts   # the context value types
 ├── ui/
 │   ├── Dashboard.tsx      # app state: player, queue, favorites, recents, playlists
 │   ├── dashboard_components/
