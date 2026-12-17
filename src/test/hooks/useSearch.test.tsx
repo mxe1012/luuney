@@ -6,7 +6,7 @@ import { useSearch } from "../../hooks/useSearch";
 import SnackbarProvider from "../../hooks/SnackbarContext";
 import { LibraryContext } from "../../hooks/LibraryContext";
 import { fetchQueryable, fetchUserTracksByID, fetchUserTracksByHandle } from "../../utils/data";
-import type { ChildrenProps } from "../../utils/types";
+import type { ApiTrack, ChildrenProps } from "../../utils/types";
 import { makeApiTrack, makeApiUser, makeArtist, makeTrack, makeTracks } from "../fixtures";
 import { makeLibrary } from "../library";
 
@@ -34,8 +34,8 @@ function setup(library = makeLibrary()) {
 
 // a fetch that waits until the test resolves it, to control when a response arrives
 function deferred() {
-    let resolve: (value: { data: unknown[] }) => void = () => {};
-    const promise = new Promise<{ data: unknown[] }>((r) => { resolve = r; });
+    let resolve: (value: { data: ApiTrack[] }) => void = () => {};
+    const promise = new Promise<{ data: ApiTrack[] }>((r) => { resolve = r; });
     return { promise, resolve };
 }
 
@@ -132,7 +132,7 @@ describe("useSearch", () => {
         });
 
         it("drops the artist's tracks if a new search starts while they load", async () => {
-            let resolveTracks: (value: { data: unknown[] }) => void = () => {};
+            let resolveTracks: (value: { data: ApiTrack[] }) => void = () => {};
             mockFetchUserTracksByID.mockReturnValue(new Promise((resolve) => { resolveTracks = resolve; }));
             mockFetchQueryable.mockResolvedValue({ data: [makeApiTrack(1)] });
             const { result } = setup();
