@@ -1,6 +1,8 @@
+import type { ApiArtist, ApiTrack } from "./types";
+
 const BASE_URL = `https://api.audius.co/v1`;
 
-async function apiFetch(url: string) {
+async function apiFetch<T>(url: string): Promise<{ data: T }> {
     try {
        const result = await fetch(url); 
 
@@ -19,22 +21,22 @@ async function apiFetch(url: string) {
 }
 
 export async function fetchTrackById(id: number) {
-    return apiFetch(`${BASE_URL}/tracks/${id}`);
+    return apiFetch<ApiTrack>(`${BASE_URL}/tracks/${id}`);
 }
 
 export async function fetchUserTracksByID(id: number) {
-    return apiFetch(`${BASE_URL}/users/${id}/tracks?limit=100`);
+    return apiFetch<ApiTrack[]>(`${BASE_URL}/users/${id}/tracks?limit=100`);
 }
 
 export async function fetchUserTracksByHandle(handle: string) {
-    return apiFetch(`${BASE_URL}/users/handle/${encodeURIComponent(handle)}/tracks?limit=100`);
+    return apiFetch<ApiTrack[]>(`${BASE_URL}/users/handle/${encodeURIComponent(handle)}/tracks?limit=100`);
 }
 
 export async function fetchTopArtists() {
-    return apiFetch(`${BASE_URL}/users/top`);
+    return apiFetch<ApiArtist[]>(`${BASE_URL}/users/top`);
 }
 
-export async function fetchQueryable(endpoint: "tracks" | "users", query: string, genreFilter="", sortMethod="") {
+export async function fetchQueryable<T>(endpoint: "tracks" | "users", query: string, genreFilter="", sortMethod="") {
 
     const encodedQuery = encodeURIComponent(query);
 
@@ -42,7 +44,7 @@ export async function fetchQueryable(endpoint: "tracks" | "users", query: string
     const genreParam = genreFilter ? `&genre=${encodeURIComponent(genreFilter)}` : "";
     const sortParam = sortMethod ? `&sort_method=${encodeURIComponent(sortMethod)}` : "";
 
-    return apiFetch(`${BASE_URL}/${endpoint}/search?limit=1000&query=${encodedQuery}${genreParam}${sortParam}`);
+    return apiFetch<T[]>(`${BASE_URL}/${endpoint}/search?limit=1000&query=${encodedQuery}${genreParam}${sortParam}`);
 }
 
 export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilter="", timeFilter="") {
@@ -51,5 +53,5 @@ export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilte
 
     const timeParam = timeFilter ? `&time=${encodeURIComponent(timeFilter)}` : "";
 
-    return apiFetch(`${BASE_URL}/tracks/${endpoint}?genre=${encodedGenreFilter}${timeParam}`);
+    return apiFetch<ApiTrack[]>(`${BASE_URL}/tracks/${endpoint}?genre=${encodedGenreFilter}${timeParam}`);
 }
