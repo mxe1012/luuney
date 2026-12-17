@@ -22,6 +22,18 @@ export async function fetchTrackById(id: number) {
     return apiFetch(`${BASE_URL}/tracks/${id}`);
 }
 
+export async function fetchUserTracksByID(id: number) {
+    return apiFetch(`${BASE_URL}/users/${id}/tracks?limit=100`);
+}
+
+export async function fetchUserTracksByHandle(handle: string) {
+    return apiFetch(`${BASE_URL}/users/handle/${encodeURIComponent(handle)}/tracks?limit=100`);
+}
+
+export async function fetchTopArtists() {
+    return apiFetch(`${BASE_URL}/users/top`);
+}
+
 export async function fetchQueryable(endpoint: "tracks" | "users", query: string, genreFilter="", sortMethod="") {
 
     const encodedQuery = encodeURIComponent(query);
@@ -40,16 +52,4 @@ export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilte
     const timeParam = timeFilter ? `&time=${encodeURIComponent(timeFilter)}` : "";
 
     return apiFetch(`${BASE_URL}/tracks/${endpoint}?genre=${encodedGenreFilter}${timeParam}`);
-}
-
-export async function fetchUserTracksByID(id: number) {
-    return apiFetch(`${BASE_URL}/users/${id}/tracks?limit=100`);
-}
-
-export async function fetchUserTracksByHandle(handle: string) {
-    return apiFetch(`${BASE_URL}/users/handle/${encodeURIComponent(handle)}/tracks?limit=100`);
-}
-
-export async function fetchTopArtists() {
-    return apiFetch(`${BASE_URL}/users/top`);
 }
