@@ -45,33 +45,14 @@ export async function fetchQueryable(endpoint: "tracks" | "users", query: string
     }
 }
 
-export async function fetchTrackTrending(timeFilter="week", genreFilter="") {
-
-    const encodedGenreFilter = encodeURIComponent(genreFilter);
-
-    try {
-        const result = await fetch(`${BASE_URL}/tracks/trending?genre=${encodedGenreFilter}&time=${timeFilter}`);
-
-        if(result.ok) {
-            const data = await result.json();
-            return data;
-        }
-
-        throw new Error(`Failed with code ${result.status}`)
-
-    }
-    catch(e) {
-        console.error(e);
-        throw e;
-    }
-}
-
-export async function fetchTrackLatest(genreFilter="") {
+export async function fetchTrackFeed(endpoint: "trending" | "latest", genreFilter="", timeFilter="") {
 
     const encodedGenreFilter = encodeURIComponent(genreFilter);
     
+    const timeParam = timeFilter ? `&time=${encodeURIComponent(timeFilter)}` : "";
+
     try {
-        const result = await fetch(`${BASE_URL}/tracks/latest?genre=${encodedGenreFilter}`);
+        const result = await fetch(`${BASE_URL}/tracks/${endpoint}?genre=${encodedGenreFilter}${timeParam}`);
 
         if(result.ok) {
             const data = await result.json();
