@@ -256,3 +256,11 @@ export interface PlayAllButtonProps {
     list: TrackObject[];
     visible: boolean;
 }
+
+export interface FilterSelectProps {
+    value?: string;
+    options: FilterOption[];
+    label: string;
+    className?: string;
+    onChange?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
+}
