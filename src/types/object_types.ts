@@ -52,3 +52,8 @@ export interface FilterState {
     filter: string;
     handleFilter: (e: ChangeEvent<HTMLSelectElement>) => void;
 }
+
+export interface FeedOptions {
+    errorMessage: string;
+    errorDuration?: number;
+}

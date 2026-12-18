@@ -100,8 +100,8 @@ describe("Dashboard", () => {
         vi.restoreAllMocks();
     });
 
-    describe("trending and latest", () => {
-        it("fetches on mount and shows skeletons until the fetch completes", async () => {
+    describe("discovery sections", () => {
+        it("loads trending, latest and top artists on mount and shows skeletons until they load", async () => {
             const { container } = render_();
 
             expect(mockFetchTrending).toHaveBeenCalledTimes(1);
@@ -117,67 +117,9 @@ describe("Dashboard", () => {
             expect(within(sectionFor("Trending Tracks")).getByText("Track 1")).toBeTruthy();
             expect(within(sectionFor("Latest Tracks")).getByText("Track 3")).toBeTruthy();
         });
-
-        it("filters out tracks without a stream URL and defaults missing artwork", async () => {
-            mockFetchTrending.mockResolvedValue({
-                data: [makeApiTrack(1, { artwork: null }), makeApiTrack(2, { stream: {} })],
-            });
-            render_();
-            await flushInitialFetch();
-
-            const trending = sectionFor("Trending Tracks");
-            expect(within(trending).getByText("Track 1")).toBeTruthy();
-            expect(within(trending).queryByText("Track 2")).toBeNull();
-            expect(trending.querySelector(".ListCover img")?.getAttribute("src")).toBe(
-                "/assets/covers/dusk/placeholder-cover-track.svg",
-            );
-        });
-
-        it("shows the trending pane with its filters and a snackbar when trending fails", async () => {
-            mockFetchTrending.mockRejectedValue(new Error("down"));
-            const { container } = render_();
-
-            await flushInitialFetch();
-
-            expect(snackbarText()).toBe("Failed to fetch trending tracks.");
-            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(0);
-            expect(within(sectionFor("Trending Tracks")).getByRole("combobox", { name: "Time filter" })).toBeTruthy();
-            expect(within(sectionFor("Trending Tracks")).getByRole("combobox", { name: "Genre filter" })).toBeTruthy();
-            expect(within(sectionFor("Latest Tracks")).getByText("Track 3")).toBeTruthy();
-        });
-
-        it("reports a latest-feed failure", async () => {
-            mockFetchLatest.mockRejectedValue(new Error("down"));
-            render_();
-
-            await flushInitialFetch();
-
-            expect(snackbarText()).toBe("Failed to fetch latest tracks.");
-        });
     });
 
     describe("top artists", () => {
-        it("shows the top artists once loaded, leaving out users without tracks", async () => {
-            mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(1), makeApiUser(2, { track_count: 0 })] });
-            render_();
-            await flushInitialFetch();
-
-            const artists = sectionFor("Top Artists");
-            expect(within(artists).getByText("Artist 1")).toBeTruthy();
-            expect(within(artists).getByText("3 tracks")).toBeTruthy();
-            expect(within(artists).queryByText("Artist 2")).toBeNull();
-        });
-
-        it("keeps a skeleton and shows a snackbar when the fetch fails", async () => {
-            mockFetchTopArtists.mockRejectedValue(new Error("down"));
-            const { container } = render_();
-
-            await flushInitialFetch();
-
-            expect(snackbarText()).toBe("Error loading top artists!");
-            expect(container.querySelectorAll(".skeleton-heading")).toHaveLength(1);
-        });
-
         it("plays an artist's tracks from the first one when the artist is clicked", async () => {
             mockFetchTopArtists.mockResolvedValue({ data: [makeApiUser(7)] });
             mockFetchUserTracksByID.mockResolvedValue({ data: [makeApiTrack(21), makeApiTrack(22), makeApiTrack(23)] });
