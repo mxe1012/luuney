@@ -127,7 +127,7 @@ Every push to `main` and every pull request runs the [CI workflow](.github/workf
 src/
 ├── index.tsx              # entry point
 ├── App.tsx                # app shell: dashboard, data pane, offline notice, snackbar provider, footer
-├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, useQueue, SnackbarContext, LibraryContext, AudioPlayerControlsContext
+├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, useQueue, useFeed, SnackbarContext, LibraryContext, AudioPlayerControlsContext
 ├── types/
 │   ├── object_types.ts    # tracks, artists, playlists, API shapes and filters
 │   ├── prop_types.ts      # component props
@@ -145,7 +145,11 @@ src/
 │   │   ├── playlistpane_components/
 │   │   ├── SearchListPane.tsx         # track and artist search
 │   │   ├── searchlistpane_components/
-│   │   └── ExtraListPane.tsx          # trending and latest lists
+│   │   ├── TrendingSection.tsx        # loads trending tracks, with time and genre filters
+│   │   ├── LatestSection.tsx          # loads the latest tracks, with a genre filter
+│   │   ├── TopArtistsSection.tsx      # loads the top artists
+│   │   ├── ExtraTrackListPane.tsx     # paginated track list the trending and latest sections show
+│   │   └── ExtraArtistListPane.tsx    # paginated artist list the top artists section shows
 │   ├── DataPane.tsx       # clear, export, and import saved data
 │   ├── OfflineNotice.tsx  # notice shown while the connection is lost
 │   └── skeletons/         # loading placeholders
