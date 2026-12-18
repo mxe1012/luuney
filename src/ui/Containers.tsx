@@ -15,3 +15,13 @@ export function PlaylistControllerButtonMiniContainer({children}: ChildrenProps)
         </div>
     )
 }
+
+export function ExtraListContainer({children}: ChildrenProps) {
+    return (
+        <div className="RowCenter">
+            <div className="GlassCard ExtraListPane">
+                {children}
+            </div>
+        </div>
+    )
+}
