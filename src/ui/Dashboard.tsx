@@ -18,7 +18,7 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
 import ExtraTrackListPane from "./dashboard_components/ExtraTrackListPane";
-import { coverThemeSwap, genreFilterTypes, isOnline, isSameEntry, timeFilterTypes, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
+import { coverThemeSwap, genreFilterTypes, isSameEntry, timeFilterTypes, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
@@ -85,7 +85,7 @@ export default function Dashboard() {
 
     const latestTrackRequestId = useRef(0);
 
-    const { showSnackbar, hideSnackbar } = useSnackbar();
+    const { showSnackbar } = useSnackbar();
 
     async function handleFetch(id: number) {
 
@@ -293,25 +293,6 @@ export default function Dashboard() {
         handleGetTrending(timeFiltersTrending.filter, genreFiltersTrending.filter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [timeFiltersTrending.filter, genreFiltersTrending.filter])
-
-    useEffect(() => {
-        const notify = () => {
-            showSnackbar("You are offline!\nConnect to a network.", undefined, true);
-        }
-
-        const backOnline = () => {
-            hideSnackbar();
-        }
-
-        if (!isOnline()) notify(); else backOnline();
-
-        window.addEventListener("offline", notify);
-        window.addEventListener("online", backOnline)
-        return () => {
-            window.removeEventListener("offline", notify);
-            window.removeEventListener("online", backOnline)
-        }
-    }, [showSnackbar, hideSnackbar]);
 
     const library: LibraryContextType = {
         playlists,
