@@ -1,6 +1,12 @@
 import type { SearchControllerProps } from "../../../types/prop_types";
+import FilterSelect from "../../FilterSelect";
 
 export default function SearchController({searchType, searchTypes, searchTrack, searchArtist, searchGenreFilters, searchSortFilters, onHandleSearchTracks, onHandleSearchArtists, onHandleSearchType}: SearchControllerProps) {
+
+    const searchTypeOptions = [
+        { value: searchTypes[0], label: "Tracks" },
+        { value: searchTypes[1], label: "Artists" },
+    ];
 
     return (
         <>
@@ -15,20 +21,9 @@ export default function SearchController({searchType, searchTypes, searchTrack, 
                         </input>
                     </div>
                     <div className="RowBetween SmallGap">
-                        <select value={searchType} className="PillButton Search" onChange={onHandleSearchType} aria-label="Search type">
-                            <option value={searchTypes[0]}>Tracks</option>
-                            <option value={searchTypes[1]}>Artists</option>
-                        </select>
-                        <select value={searchGenreFilters.filter} className="PillButton Search" onChange={searchGenreFilters.handleFilter} aria-label="Genre filter">
-                            {searchGenreFilters.options.map((type) => (
-                                <option key={type.value} value={type.value}>{type.label}</option>
-                            ))}
-                        </select>
-                        <select value={searchSortFilters.filter} className="PillButton Search" onChange={searchSortFilters.handleFilter} aria-label="Sort by">
-                            {searchSortFilters.options.map((type) => (
-                                <option key={type.value} value={type.value}>{type.label}</option>
-                            ))}
-                        </select>
+                        <FilterSelect value={searchType} options={searchTypeOptions} label="Search type" className="PillButton Search" onChange={onHandleSearchType}/>
+                        <FilterSelect value={searchGenreFilters.filter} options={searchGenreFilters.options} label="Genre filter" className="PillButton Search" onChange={searchGenreFilters.handleFilter}/>
+                        <FilterSelect value={searchSortFilters.filter} options={searchSortFilters.options} label="Sort by" className="PillButton Search" onChange={searchSortFilters.handleFilter}/>
                     </div>
                 </div>
             </div>
