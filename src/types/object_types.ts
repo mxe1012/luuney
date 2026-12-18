@@ -52,3 +52,14 @@ export interface FilterState {
     filter: string;
     handleFilter: (e: ChangeEvent<HTMLSelectElement>) => void;
 }
+
+export interface FeedResult<T> {
+    key: string;
+    list: T[];
+    hasFailed: boolean;
+}
+
+export interface FeedOptions {
+    errorMessage: string;
+    errorDuration?: number;
+}
