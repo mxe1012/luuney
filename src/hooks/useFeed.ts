@@ -1,47 +1,54 @@
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { useSnackbar } from "./SnackbarContext";
-import type { FeedOptions, FeedResult } from "../types/object_types";
+import type { FeedOptions } from "../types/object_types";
 
 // loads a feed whenever its key changes, e.g. when one of its filters does.
-// the feed counts as loaded only once a result for the current key has arrived, so it shows a skeleton while
-// the next one loads; a failed load still counts as loaded and keeps the previous list
+// it counts as loaded once the load for the current key has finished, so a skeleton shows while the next one loads;
+// a failed load still counts as loaded and keeps the previous list
 export function useFeed<T>(key: string, load: () => Promise<T[]>, { errorMessage, errorDuration }: FeedOptions) {
 
-    const [result, setResult] = useState<FeedResult<T> | null>(null);
+    const [list, setList] = useState<T[]>([]);
+    const [loadedKey, setLoadedKey] = useState<string | null>(null);
+    const [hasFailed, setHasFailed] = useState(false);
 
     const { showSnackbar } = useSnackbar();
 
-    // an effect event, so the feed reloads only when its key changes and always uses the latest loader
-    const onLoad = useEffectEvent(() => load());
+    // effect events, so the feed reloads only when its key changes, yet always uses the latest loader and message
+    const loadItems = useEffectEvent(load);
 
-    const onError = useEffectEvent((e: unknown) => {
+    const reportError = useEffectEvent((e: unknown) => {
         showSnackbar(errorMessage, errorDuration);
         console.error(e);
     });
 
     useEffect(() => {
-        // a result that arrives after the key changed or the section unmounted is dropped
+        // a load that finishes after the key changed or the section unmounted is ignored
         let isCurrent = true;
 
-        onLoad()
-            .then(list => {
-                if (isCurrent) setResult({ key, list, hasFailed: false });
-            })
-            .catch(e => {
+        async function loadFeed() {
+            try {
+                const items = await loadItems();
                 if (!isCurrent) return;
-                setResult(prev => ({ key, list: prev?.list ?? [], hasFailed: true }));
-                onError(e);
-            });
+                setList(items);
+                setHasFailed(false);
+            }
+            catch (e) {
+                if (!isCurrent) return;
+                setHasFailed(true);
+                reportError(e);
+            }
+            setLoadedKey(key);
+        }
+
+        loadFeed();
 
         return () => {
             isCurrent = false;
         };
     }, [key]);
 
-    return {
-        list: result?.list ?? [],
-        isLoaded: result?.key === key,
-        hasFailed: result?.key === key && result.hasFailed,
-    };
+    const isLoaded = loadedKey === key;
+
+    return { list, isLoaded, hasFailed: isLoaded && hasFailed };
 }
