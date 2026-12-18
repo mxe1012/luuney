@@ -1,7 +1,3 @@
-import { useRef, useState } from "react";
-
-import { fetchTrackById } from "../utils/data";
-
 import AudioPlayer from "./dashboard_components/AudioPlayer";
 
 import type { Playlist, TrackObject } from "../types/object_types";
@@ -17,7 +13,8 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
-import { coverThemeSwap, isSameEntry, toTrackObject } from "../utils/helpers";
+import { useNowPlaying } from "../hooks/useNowPlaying";
+import { isSameEntry } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 import SearchProvider from "../hooks/SearchContext";
 import TrendingSection from "./dashboard_components/TrendingSection";
@@ -28,16 +25,7 @@ const MAX_LENGTH = 50;
 
 export default function Dashboard() {
 
-    const [track, setTrack] = useLocalStorage<TrackObject>(STORAGE_KEYS.currentTrack, {
-        track_id: -1,
-        artwork: `/assets/covers/${coverThemeSwap()}/placeholder-cover-track.svg`,
-        title: "Title",
-        handle: "Artist",
-        url: "",
-        duration: 0
-    });
-
-    const [isPlaying, setIsPlaying] = useState(false);
+    const { track, isPlaying, setIsPlaying, loadTrack } = useNowPlaying(handleAddToRecents);
 
     const [recents, setRecents] = useLocalStorage<TrackObject[]>(STORAGE_KEYS.recentTracks, [], { sync: true });
 
@@ -68,37 +56,7 @@ export default function Dashboard() {
         clearQueue,
     } = useQueue(track);
 
-    const latestTrackRequestId = useRef(0);
-
     const { showSnackbar } = useSnackbar();
-
-    async function handleFetch(id: number) {
-
-        showSnackbar("Loading track...", undefined, true);
-
-        latestTrackRequestId.current++;
-
-        const trackRequestId = latestTrackRequestId.current;
-
-        try {
-            const result = await fetchTrackById(id);
-
-            const newTrack = toTrackObject(result.data);
-
-            if (latestTrackRequestId.current !== trackRequestId) return;
-
-            setTrack(newTrack);
-            showSnackbar("Now playing:\n" + newTrack.title + "\n" + newTrack.handle);
-            handleAddToRecents(newTrack);
-
-        }
-        catch(e) {
-            if (latestTrackRequestId.current !== trackRequestId) return;
-            showSnackbar("Error loading track!", 12000)
-            console.error(e);
-        }
-        
-    }
 
     function handleAddToRecents(entry: TrackObject) {
        setRecents(prev => [
@@ -216,7 +174,7 @@ export default function Dashboard() {
         onHandleAddToPlaylist: handleAddToPlaylist,
         onHandleCreatePlaylist: handleCreatePlaylist,
         onHandlePlayInQueue: playInQueue,
-        onHandleFetch: handleFetch,
+        onHandleFetch: loadTrack,
         onIsPlaying: setIsPlaying,
         onSetTrackQueue: handleSetTrackQueue,
         onSetCurrentTrackIndex: setCurrentTrackIndex,
