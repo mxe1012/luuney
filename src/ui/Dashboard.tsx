@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
-import { fetchTopArtists, fetchTrackById, fetchTrackFeed } from "../utils/data";
+import { fetchTrackById } from "../utils/data";
 
 import AudioPlayer from "./dashboard_components/AudioPlayer";
 
-import type { ArtistObject, Playlist, TrackObject } from "../types/object_types";
+import type { Playlist, TrackObject } from "../types/object_types";
 import type { LibraryContextType } from "../types/context_types";
 
 import { LibraryContext } from "../hooks/LibraryContext";
@@ -17,12 +17,12 @@ import PlaylistPane from "./dashboard_components/PlaylistPane";
 
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useQueue } from "../hooks/useQueue";
-import ExtraTrackListPane from "./dashboard_components/ExtraTrackListPane";
-import { coverThemeSwap, genreFilterTypes, isSameEntry, timeFilterTypes, toArtistObjects, toTrackObject, toTrackObjects } from "../utils/helpers";
+import { coverThemeSwap, isSameEntry, toTrackObject } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
-import ExtraArtistListPane from "./dashboard_components/ExtraArtistListPane";
 import SearchProvider from "../hooks/SearchContext";
-import useFilter from "../hooks/useFilter";
+import TrendingSection from "./dashboard_components/TrendingSection";
+import TopArtistsSection from "./dashboard_components/TopArtistsSection";
+import LatestSection from "./dashboard_components/LatestSection";
 
 const MAX_LENGTH = 50;
 
@@ -51,16 +51,6 @@ export default function Dashboard() {
         return favorites.some((element) => isSameEntry(element, entry));
     }
 
-    const [trending, setTrending] = useState<TrackObject[]>([]);
-    const [latest, setLatest] = useState<TrackObject[]>([]);
-
-    const [topArtists, setTopArtists] = useState<ArtistObject[]>([]);
-
-    const [isLoadedTrending, setIsLoadedTrending] = useState(false);
-    const [isLoadedLatest, setIsLoadedLatest] = useState(false);
-
-    const [isLoadedTopArtists, setIsLoadedTopArtists] = useState(false);
-
     const {
         trackQueue,
         setTrackQueue,
@@ -77,11 +67,6 @@ export default function Dashboard() {
         moveInUpNext,
         clearQueue,
     } = useQueue(track);
-
-    const timeFiltersTrending = useFilter(timeFilterTypes);
-    const genreFiltersTrending = useFilter(genreFilterTypes);
-
-    const genreFiltersLatest = useFilter(genreFilterTypes);
 
     const latestTrackRequestId = useRef(0);
 
@@ -113,59 +98,6 @@ export default function Dashboard() {
             console.error(e);
         }
         
-    }
-
-    async function handleGetTrending(timeFilter: string, genreFilter: string) {
-
-        setIsLoadedTrending(false);
-
-        try {
-            const result = await fetchTrackFeed("trending", genreFilter, timeFilter);
-
-            setTrending(toTrackObjects(result.data));
-        }
-        catch(e) {
-            showSnackbar("Failed to fetch trending tracks.");
-            console.error("Failed to fetch trending tracks:", e);
-        }
-
-        // set even on failure, so the skeleton never hides the time and genre filter
-        setIsLoadedTrending(true);
-    }
-
-    async function handleGetLatest(genreFilter: string) {
-
-        setIsLoadedLatest(false);
-
-        try {
-            const result = await fetchTrackFeed("latest", genreFilter);
-
-            setLatest(toTrackObjects(result.data));
-        }
-        catch(e) {
-            showSnackbar("Failed to fetch latest tracks.");
-            console.error("Failed to fetch latest tracks:", e);
-        }
-
-        // set even on failure, so the skeleton never hides the genre filter
-        setIsLoadedLatest(true);
-    }
-
-    async function handleGetTopArtists() {
-
-        try {
-            const result = await fetchTopArtists();
-
-            const newList: ArtistObject[] = toArtistObjects(result.data);
-
-            setTopArtists(newList);
-            setIsLoadedTopArtists(true);
-        }
-        catch(e) {
-            showSnackbar("Error loading top artists!", 8000)
-            console.error(e);
-        }
-
     }
 
     function handleAddToRecents(entry: TrackObject) {
@@ -276,24 +208,6 @@ export default function Dashboard() {
         showSnackbar("Removed track from playlist.")
     }
 
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTopArtists();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetLatest(genreFiltersLatest.filter);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [genreFiltersLatest.filter])
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        handleGetTrending(timeFiltersTrending.filter, genreFiltersTrending.filter);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [timeFiltersTrending.filter, genreFiltersTrending.filter])
-
     const library: LibraryContextType = {
         playlists,
         isShuffle,
@@ -348,34 +262,9 @@ export default function Dashboard() {
                     <SearchListPane />
                 </div>
             </div>
-            <ExtraTrackListPane
-                isLoaded={isLoadedTrending}
-                list={trending}
-                heading="Trending Tracks"
-                isFilterableByTime={true}
-                isFilterableByGenre={true}
-                timeFilter={timeFiltersTrending.filter}
-                genreFilter={genreFiltersTrending.filter}
-                timeFilterType={timeFiltersTrending.options}
-                genreFilterType={genreFiltersTrending.options}
-                onHandleTimeFilterType={timeFiltersTrending.handleFilter}
-                onHandleGenreFilterType={genreFiltersTrending.handleFilter}
-            />
-            <ExtraArtistListPane 
-                isLoaded={isLoadedTopArtists}
-                list={topArtists}
-                heading="Top Artists"
-            />
-            <ExtraTrackListPane
-                isLoaded={isLoadedLatest}
-                list={latest}
-                heading="Latest Tracks"
-                isFilterableByTime={false}
-                isFilterableByGenre={true}
-                genreFilter={genreFiltersLatest.filter}
-                genreFilterType={genreFiltersLatest.options}
-                onHandleGenreFilterType={genreFiltersLatest.handleFilter}
-            />
+            <TrendingSection />
+            <TopArtistsSection />
+            <LatestSection />
         </SearchProvider>
         </LibraryContext>
        
