@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import PlayAllButton from "../../ui/dashboard_components/playlistpane_components/PlayAllButton";
-import type { PlayAllButtonProps } from "../../types/prop_types";
-import type { LibraryContextType } from "../../types/context_types";
-import { makeTracks } from "../fixtures";
-import { splitLibrary, withLibrary } from "../library";
+import PlayAllButton from "../../../../ui/dashboard_components/playlistpane_components/PlayAllButton";
+import type { PlayAllButtonProps } from "../../../../types/prop_types";
+import type { LibraryContextType } from "../../../../types/context_types";
+import { makeTracks } from "../../../fixtures";
+import { splitLibrary, withLibrary } from "../../../library";
 
 function setup(overrides: Partial<PlayAllButtonProps & LibraryContextType> = {}) {
     const { library, props: own } = splitLibrary<PlayAllButtonProps>(overrides);
