@@ -246,3 +246,8 @@ export interface TrackFeedButtonProps {
 export interface ArtistFeedButtonProps {
     artist: ArtistObject;
 }
+
+export interface EmptyListMessageProps {
+    listName: string;
+    extraMessage: string;
+}

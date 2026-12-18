@@ -1,5 +1,6 @@
+import type { EmptyListMessageProps } from "../../../types/prop_types";
 
-export default function EmptyListMessage({listName, extraMessage=""}) {
+export default function EmptyListMessage({listName, extraMessage=""}: EmptyListMessageProps) {
     return (
         <>
             <div className="ColumnCenter CenterText">
