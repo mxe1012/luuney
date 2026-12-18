@@ -20,6 +20,7 @@ import Dashboard from './ui/Dashboard';
 import SnackbarProvider from './hooks/SnackbarContext';
 import Footer from './ui/Footer'
 import DataPane from './ui/DataPane'
+import OfflineNotice from './ui/OfflineNotice'
 
 export default function App() {
 
@@ -30,6 +31,7 @@ export default function App() {
 					<Dashboard />
 				</MainPane>
 				<DataPane />
+				<OfflineNotice />
 			</SnackbarProvider>
 			<Footer />
 		</>	
