@@ -251,3 +251,8 @@ export interface EmptyListMessageProps {
     listName: string;
     extraMessage: string;
 }
+
+export interface PlayAllButtonProps {
+    list: TrackObject[];
+    visible: boolean;
+}
