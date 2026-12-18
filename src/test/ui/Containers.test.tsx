@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, cleanup, screen } from "@testing-library/react";
 import { describe, it, expect, afterEach } from "vitest";
-import { MainPane, MiniIcon, PlaylistControllerButtonMiniContainer } from "../../ui/Containers";
+import { ExtraListContainer, MainPane, MiniIcon, PlaylistControllerButtonMiniContainer } from "../../ui/Containers";
 
 describe("Containers", () => {
     afterEach(() => {
@@ -45,5 +45,23 @@ describe("Containers", () => {
         const wrapper = container.firstElementChild;
         expect(wrapper?.className).toBe("RowStart");
         expect(wrapper?.querySelector("button")?.textContent).toBe("a");
+    });
+
+    it("ExtraListContainer wraps children in a centered glass card", () => {
+        const { container } = render(
+            <ExtraListContainer>
+                <h1>heading</h1>
+                <ul></ul>
+            </ExtraListContainer>,
+        );
+
+        const row = container.firstElementChild;
+        expect(container.children).toHaveLength(1);
+        expect(row?.className).toBe("RowCenter");
+        expect(row?.children).toHaveLength(1);
+
+        const card = row?.firstElementChild;
+        expect(card?.className).toBe("GlassCard ExtraListPane");
+        expect(Array.from(card?.children ?? []).map((child) => child.tagName)).toEqual(["H1", "UL"]);
     });
 });
