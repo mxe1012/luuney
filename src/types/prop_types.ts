@@ -236,3 +236,13 @@ export interface PillTitleProps {
 export interface AddToPlaylistProps {
     track: TrackObject;
 }
+
+export interface TrackFeedButtonProps {
+    track: TrackObject;
+    list: TrackObject[];
+    index: number;
+}
+
+export interface ArtistFeedButtonProps {
+    artist: ArtistObject;
+}
