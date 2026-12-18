@@ -1,6 +1,7 @@
 import usePagination from "../../hooks/usePagination";
 import type { ExtraTrackListPaneProps } from "../../types/prop_types";
 import { ExtraListContainer } from "../Containers";
+import FilterSelect from "../FilterSelect";
 import PaginationController from "../PaginationController";
 import SkeletonExtraListPane from "../skeletons/SkeletonExtraListPane";
 import TrackFeedButton from "./extralistpane_components/TrackFeedButton";
@@ -22,18 +23,10 @@ export default function ExtraTrackListPane({list, heading, isLoaded, isFilterabl
                                 <div className="ColumnCenter">
                                     <div className="RowCenter SmallGap">
                                         {isFilterableByGenre &&
-                                            <select value={genreFilter} className="PillButton" onChange={onHandleGenreFilterType} aria-label="Genre filter">
-                                                {genreFilterType?.map((type) => (
-                                                    <option key={type.value} value={type.value}>{type.label}</option>
-                                                ))}
-                                            </select>
+                                            <FilterSelect value={genreFilter} options={genreFilterType ?? []} label="Genre filter" onChange={onHandleGenreFilterType}/>
                                         }
-                                        {isFilterableByTime && 
-                                            <select value={timeFilter} className="PillButton" onChange={onHandleTimeFilterType} aria-label="Time filter">
-                                                {timeFilterType?.map((type) => (
-                                                    <option key={type.value} value={type.value}>{type.label}</option>
-                                                ))}
-                                            </select>
+                                        {isFilterableByTime &&
+                                            <FilterSelect value={timeFilter} options={timeFilterType ?? []} label="Time filter" onChange={onHandleTimeFilterType}/>
                                         }
                                     </div>
                                 </div>
