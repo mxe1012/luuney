@@ -21,6 +21,14 @@ describe("SkeletonExtraListPane", () => {
         expect(screen.queryByText("real content")).toBeNull();
     });
 
+    it("shows its placeholders in the same card as the loaded pane", () => {
+        const { container } = render(<SkeletonExtraListPane isLoaded={false}><p>real content</p></SkeletonExtraListPane>);
+
+        const card = container.querySelector(".RowCenter > .GlassCard.ExtraListPane");
+        expect(card).not.toBeNull();
+        expect(card?.querySelector(".skeleton-heading")).not.toBeNull();
+    });
+
     it("renders only its children once loaded", () => {
         const { container } = render(
             <SkeletonExtraListPane isLoaded={true}>
