@@ -4,11 +4,7 @@ import type { EqualizerProps } from "../../../types/prop_types";
 import { EQ_BANDS, EQ_FLAT, EQ_MAX_GAIN, getGraph, hasGraph } from "../../../utils/audioGraph";
 import { useLocalStorage } from "../../../hooks/useLocalStorage";
 import { STORAGE_KEYS } from "../../../utils/storage";
-
-// 1000 -> "1k", so every label fits under its bar
-function formatBand(frequency: number) {
-    return frequency >= 1000 ? `${frequency / 1000}k` : `${frequency}`;
-}
+import { formatBand } from "../../../utils/helpers";
 
 export default function Equalizer({ audioRef, isPlaying }: EqualizerProps) {
     const [gains, setGains] = useLocalStorage<number[]>(STORAGE_KEYS.equalizerGains, EQ_FLAT);
