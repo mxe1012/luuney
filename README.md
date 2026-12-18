@@ -127,7 +127,7 @@ Every push to `main` and every pull request runs the [CI workflow](.github/workf
 src/
 ├── index.tsx              # entry point
 ├── App.tsx                # app shell: dashboard, data pane, offline notice, snackbar provider, footer
-├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, useQueue, useNowPlaying, useFeed, SnackbarContext, LibraryContext, AudioPlayerControlsContext
+├── hooks/                 # useLocalStorage, usePagination, useMediaSession, usePlayerShortcuts, useQueue, useNowPlaying, useLibraryState, useFeed, SnackbarContext, LibraryContext, AudioPlayerControlsContext
 ├── types/
 │   ├── object_types.ts    # tracks, artists, playlists, API shapes and filters
 │   ├── prop_types.ts      # component props
@@ -137,7 +137,7 @@ src/
 │   ├── data.ts            # Audius API requests
 │   └── helpers.ts         # formatting and small utilities
 ├── ui/
-│   ├── Dashboard.tsx      # app state: player, queue, favorites, recents, playlists
+│   ├── Dashboard.tsx      # connects the player, queue and library, and lays out the panes
 │   ├── dashboard_components/
 │   │   ├── AudioPlayer.tsx            # playback logic and the <audio> element
 │   │   ├── audioplayer_components/    # player UI, buttons, visualizer
