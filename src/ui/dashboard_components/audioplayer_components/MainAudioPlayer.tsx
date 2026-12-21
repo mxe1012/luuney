@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useRef } from "react";
-import { formatTime, switchVolumeIcon } from "../../../utils/helpers";
+import { formatTime, REPEAT_MODES, switchVolumeIcon } from "../../../utils/helpers";
 import type { AudioPlayerStateProps } from "../../../types/prop_types";
 import CoverImage from "../../CoverImage";
 import AudioPlayerButton from "./AudioPlayerButton";
@@ -21,7 +21,6 @@ export default function MainAudioPlayer({
     isMuted,
     volume,
     repeatMode,
-    REPEAT_MODES,
     progressTrack,
     progressVolume,
     onHandleUpNextVisibility}: AudioPlayerStateProps) {
