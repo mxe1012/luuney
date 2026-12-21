@@ -98,3 +98,8 @@ export interface AudioData {
     setVolume: Dispatch<SetStateAction<number>>;
     setIsMuted: Dispatch<SetStateAction<boolean>>;
 }
+
+export interface SleepTimerParams {
+    audioRef: RefObject<HTMLAudioElement | null>;
+    onIsPlaying: Dispatch<SetStateAction<boolean>>;
+}
