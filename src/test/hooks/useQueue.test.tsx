@@ -57,6 +57,46 @@ describe("useQueue", () => {
         expect(result.current.trackQueue).not.toBe(list);
     });
 
+    describe("reshuffling", () => {
+        it("reshuffles a new queue with the playing track first while shuffle is on", () => {
+            const hook = setupQueue(null, 2);
+            act(() => hook.result.current.setIsShuffle(true));
+
+            const newQueue = makeTracks(5, 10);
+            act(() => {
+                hook.result.current.setQueue(newQueue, null);
+                hook.result.current.setCurrentTrackIndex(3);
+            });
+
+            const shuffled = hook.result.current.shuffleTrackQueue;
+            expect(shuffled[0].track_id).toBe(newQueue[3].track_id);
+            expect([...titles(shuffled)].sort()).toEqual([...titles(newQueue)].sort());
+            expect(hook.result.current.currentTrackIndex).toBe(0);
+        });
+
+        it("leaves the shuffle queue alone when a new queue is loaded with shuffle off", () => {
+            const hook = setupQueue(null, 2);
+
+            act(() => hook.result.current.setQueue(makeTracks(5, 10), null));
+
+            expect(hook.result.current.shuffleTrackQueue).toEqual([]);
+            expect(hook.result.current.currentTrackIndex).toBe(2);
+        });
+
+        it("keeps a saved shuffled order on the first render", () => {
+            const saved = [TRACKS[2], TRACKS[0], TRACKS[3], TRACKS[1]];
+            localStorage.setItem("track_queue", JSON.stringify(TRACKS));
+            localStorage.setItem("shuffle_track_queue", JSON.stringify(saved));
+            localStorage.setItem("is_shuffle", JSON.stringify(true));
+            localStorage.setItem("current_track_index", JSON.stringify(1));
+
+            const hook = setup(TRACKS[0]);
+
+            expect(titles(hook.result.current.shuffleTrackQueue)).toEqual(titles(saved));
+            expect(hook.result.current.currentTrackIndex).toBe(1);
+        });
+    });
+
     describe("playInQueue", () => {
         it("next puts the track right after the playing one", () => {
             const { result } = setupQueue("favorites", 1);

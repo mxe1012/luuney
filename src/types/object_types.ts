@@ -1,4 +1,5 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from "react";
+import type { RepeatMode } from "../utils/helpers";
 
 export interface TrackObject {
     track_id: number;
@@ -56,4 +57,49 @@ export interface FilterState {
 export interface FeedOptions {
     errorMessage: string;
     errorDuration?: number;
+}
+
+export interface AudioPlayerControllerParams {
+    audioRef: RefObject<HTMLAudioElement | null>;
+    track: TrackObject;
+    currentTime: number;
+    duration: number;
+    tracks: TrackObject[];
+    shuffleTrackQueue: TrackObject[];
+    currentTrackIndex: number;
+    repeatMode: RepeatMode;
+    isShuffle: boolean;
+    isMuted: boolean;
+    onHandleFetch: (id: number) => Promise<void>;
+    onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
+    setCurrentTime: Dispatch<SetStateAction<number>>;
+    setRepeatMode: Dispatch<SetStateAction<RepeatMode>>;
+    onSetIsShuffle: Dispatch<SetStateAction<boolean>>;
+    onSetTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
+    onSetShuffleTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
+}
+
+export interface AudioData {
+    audioRef: RefObject<HTMLAudioElement | null>;
+    track: TrackObject;
+    currentTime: number;
+    tracks: TrackObject[];
+    shuffleTrackQueue: TrackObject[];
+    currentTrackIndex: number;
+    repeatMode: RepeatMode;
+    isShuffle: boolean;
+    onHandleFetch: (id: number) => Promise<void>;
+    onIsPlaying: Dispatch<SetStateAction<boolean>>;
+    onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
+    onSkipNext: () => void;
+    checkSleepTimer: (audio: HTMLAudioElement) => void;
+    setDuration: Dispatch<SetStateAction<number>>;
+    setCurrentTime: Dispatch<SetStateAction<number>>;
+    setVolume: Dispatch<SetStateAction<number>>;
+    setIsMuted: Dispatch<SetStateAction<boolean>>;
+}
+
+export interface SleepTimerParams {
+    audioRef: RefObject<HTMLAudioElement | null>;
+    onIsPlaying: Dispatch<SetStateAction<boolean>>;
 }

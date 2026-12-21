@@ -688,26 +688,6 @@ describe("AudioPlayer", () => {
             expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(3);
             expect(snackbarText()).toBe("Shuffle Disabled!");
         });
-
-        it("reshuffles when a new queue is loaded while shuffle is on", () => {
-            const spies: Spies = {
-                onSetCurrentTrackIndex: vi.fn(),
-                onIsPlaying: vi.fn(),
-                onHandleFetch: vi.fn().mockResolvedValue(undefined),
-                onSetTrackQueue: vi.fn(),
-            };
-            const { rerender, container } = render(<Harness spies={spies} tracks={makeTracks(2)} />, {
-                wrapper: withLibrary(makeLibrary()),
-            });
-            fakeMedia(container.querySelector("audio") as HTMLAudioElement);
-            fireEvent.click(mainButton("Shuffle Off"));
-            spies.onSetCurrentTrackIndex.mockClear();
-
-            const newQueue: TrackObject[] = makeTracks(3, 10);
-            rerender(<Harness spies={spies} tracks={newQueue} />);
-
-            expect(spies.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
-        });
     });
 
     describe("skip next / previous", () => {

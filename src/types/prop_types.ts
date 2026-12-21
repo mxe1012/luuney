@@ -1,6 +1,7 @@
 import type { ChangeEvent } from "react";
 import type React from "react";
 import type { ArtistObject, FilterOption, FilterState, Playlist, TrackObject } from "./object_types";
+import type { RepeatMode } from "../utils/helpers";
 
 export interface ChildrenProps {
     children: React.ReactNode;
@@ -177,8 +178,7 @@ export interface AudioPlayerStateProps {
     isScrolled: boolean;
     isMuted: boolean;
     volume: number;
-    repeatMode: "off" | "one" | "all";
-    REPEAT_MODES: readonly ["off", "one", "all"];
+    repeatMode: RepeatMode;
     progressTrack: number;
     progressVolume: number;
     onHandleUpNextVisibility: () => void;
