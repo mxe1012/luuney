@@ -20,9 +20,9 @@ import { useLibrary } from "../../hooks/LibraryContext";
 import ShortcutHelpOverlay from "./audioplayer_components/ShortcutHelpOverlay";
 import useAudioPlayerController from "../../hooks/useAudioPlayerController";
 import useAudioData from "../../hooks/useAudioData";
+import useSleepTimer from "../../hooks/useSleepTimer";
 
 const SCROLL_THRESHOLD = 555; 
-const SLEEP_FADE_MS = 20000; // the sleep timer fades the volume out over its last 20 seconds
 
 export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onRemoveFromQueue, onMoveInUpNext, onClearQueue}: AudioPlayerProps) {
 
@@ -59,12 +59,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     // so it is only reshuffled once the queue actually changes
     const previousTracksRef = useRef(tracks);
 
-    const [isSleepTimerEnabled, setIsSleepTimerEnabled] = useState(false);
-    const [sleepEndsAt, setSleepEndsAt] = useState(Date.now);
-
-    // the volume from before the sleep timer's fade started, so it can be put back
-    const fadeVolumeRef = useRef<number | null>(null);
-
     const controller = useAudioPlayerController({
         audioRef,
         track, 
@@ -86,6 +80,11 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onSetShuffleTrackQueue
     });
 
+    const sleepTimer = useSleepTimer({
+        audioRef,
+        onIsPlaying
+    });
+
     const audioData = useAudioData({
         audioRef,
         track,
@@ -99,7 +98,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onIsPlaying,
         onSetCurrentTrackIndex,
         onSkipNext: controller.handleSkipNext,
-        checkSleepTimer,
+        checkSleepTimer: sleepTimer.checkSleepTimer,
         setDuration,
         setCurrentTime,
         setVolume,
@@ -131,58 +130,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
         onSetCurrentTrackIndex(newIndex);
         onHandleFetch(activeQueue[newIndex].track_id);
-    }
-
-    // puts back the volume from before the sleep timer's fade, if the fade had started
-    function restoreFadedVolume() {
-        const audio = audioRef.current;
-        if (audio && fadeVolumeRef.current !== null) audio.volume = fadeVolumeRef.current;
-        fadeVolumeRef.current = null;
-    }
-
-    // starts a sleep timer for the given minutes, or turns it off with null
-    function handleSetSleepTimer(minutes: number | null) {
-        restoreFadedVolume();
-
-        if (minutes === null) {
-            setIsSleepTimerEnabled(false);
-            showSnackbar("Sleep timer off");
-            return;
-        }
-
-        setSleepEndsAt(Date.now() + minutes * 60 * 1000);
-        setIsSleepTimerEnabled(true);
-        showSnackbar(`Sleep timer: ${minutes} minutes`);
-    }
-
-    // checked as the track plays, since timeupdate keeps firing in a background tab where timers are slowed down
-    function checkSleepTimer(audio: HTMLAudioElement) {
-        if (!isSleepTimerEnabled) return;
-
-        const remaining = sleepEndsAt - Date.now();
-
-        if (remaining <= 0) {
-            audio.pause();
-            restoreFadedVolume();
-            setIsSleepTimerEnabled(false);
-            showSnackbar("Sleep timer ended");
-            return;
-        }
-
-        if (remaining <= SLEEP_FADE_MS) {
-            if (fadeVolumeRef.current === null) fadeVolumeRef.current = audio.volume;
-            audio.volume = fadeVolumeRef.current * (remaining / SLEEP_FADE_MS);
-        }
-    }
-
-    // the timer keeps counting while paused, so one that ran out in the meantime is simply turned off
-    function handlePlay() {
-        onIsPlaying(true);
-
-        if (isSleepTimerEnabled && Date.now() >= sleepEndsAt) {
-            restoreFadedVolume();
-            setIsSleepTimerEnabled(false);
-        }
     }
 
     function handleSeekTo(time: number) {
@@ -274,7 +221,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onHandleToggleMute: controller.handleToggleMute,
         onHandleVolumeChange: controller.handleVolumeChange,
         onCycleRepeatMode: controller.cycleRepeatMode,
-        onSetSleepTimer: handleSetSleepTimer,
+        onSetSleepTimer: sleepTimer.handleSetSleepTimer,
     }
 
     const uiProps: AudioPlayerStateProps = {
@@ -302,7 +249,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
                 crossOrigin="anonymous" 
                 ref={audioRef}
                 src={track.url || undefined}
-                onPlay={handlePlay}
+                onPlay={sleepTimer.handlePlay}
                 onPlaying={audioData.handlePlaying}
                 onPause={() => onIsPlaying(false)}
                 onEnded={audioData.handleOnEnded}
@@ -320,8 +267,8 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
                     ? <Equalizer audioRef={audioRef} isPlaying={isPlaying}/>
                     : <Visualizer audioRef={audioRef} isPlaying={isPlaying}/>}
                 <ExtraActions
-                    isSleepTimerEnabled={isSleepTimerEnabled}
-                    sleepEndsAt={sleepEndsAt}
+                    isSleepTimerEnabled={sleepTimer.isSleepTimerEnabled}
+                    sleepEndsAt={sleepTimer.sleepEndsAt}
                     isEqualizerVisible={isEqualizerVisible}
                     onHandleShortcutOverlayVisibility={handleShortcutOverlayVisibility}
                     onHandleEqualizerVisibility={handleEqualizerVisibility} />
