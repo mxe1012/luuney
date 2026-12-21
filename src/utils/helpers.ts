@@ -2,6 +2,10 @@ import type { ApiArtist, ApiTrack, ArtistObject, FilterOption, Playlist, TrackOb
 
 import { STORAGE_KEYS } from "./storage";
 
+// the order the repeat button cycles through
+export const REPEAT_MODES = ["off", "one", "all"] as const;
+export type RepeatMode = (typeof REPEAT_MODES)[number];
+
 export const timeFilterTypes: FilterOption[] = [
     { value: "week", label: "Week" },
     { value: "month", label: "Month" },
