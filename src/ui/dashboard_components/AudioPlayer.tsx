@@ -1,7 +1,7 @@
 import type { AudioPlayerProps, AudioPlayerStateProps } from "../../types/prop_types";
 import type { AudioPlayerControlsContextType } from "../../types/context_types";
 
-import { useRef, useState, useEffect, type ChangeEvent } from "react";
+import { useRef, useState, useEffect } from "react";
 
 import { useSnackbar } from "../../hooks/SnackbarContext";
 import { shuffleWithPlayingFirst } from "../../utils/helpers";
@@ -18,11 +18,10 @@ import { AudioPlayerControlsContext } from "../../hooks/AudioPlayerControlsConte
 import { STORAGE_KEYS } from "../../utils/storage";
 import { useLibrary } from "../../hooks/LibraryContext";
 import ShortcutHelpOverlay from "./audioplayer_components/ShortcutHelpOverlay";
+import useAudioPlayerController from "../../hooks/useAudioPlayerController";
 
 const SCROLL_THRESHOLD = 555; 
-const SKIP_PREV_THRESHOLD = 3;
 const STREAM_ERROR_SKIP_DELAY = 1500; // long enough to read the error before the next track's "Loading track..." replaces it
-const SEEK_STEP = 10;
 const SLEEP_FADE_MS = 20000; // the sleep timer fades the volume out over its last 20 seconds
 
 export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onRemoveFromQueue, onMoveInUpNext, onClearQueue}: AudioPlayerProps) {
@@ -73,15 +72,29 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // the volume from before the sleep timer's fade started, so it can be put back
     const fadeVolumeRef = useRef<number | null>(null);
-    
-    const { showSnackbar } = useSnackbar();
 
-    function cycleRepeatMode() {
-        const nextMode = REPEAT_MODES[(REPEAT_MODES.indexOf(repeatMode) + 1) % REPEAT_MODES.length];
-        
-        setRepeatMode(nextMode);
-        showSnackbar("Repeat, " + nextMode);
-    }
+    const controller = useAudioPlayerController({
+        audioRef,
+        track, 
+        currentTime,
+        duration,
+        tracks,
+        shuffleTrackQueue,
+        currentTrackIndex,
+        REPEAT_MODES, 
+        repeatMode,
+        isShuffle,
+        isMuted,
+        onHandleFetch,
+        onSetCurrentTrackIndex,
+        setCurrentTime,
+        setRepeatMode,
+        onSetIsShuffle,
+        onSetTrackQueue,
+        onSetShuffleTrackQueue
+    });
+
+    const { showSnackbar } = useSnackbar();
 
     function handleUpNextVisibility() {
         const current = isUpNextVisible;
@@ -98,31 +111,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         setIsEqualizerVisible(!current)
     }
 
-    function handleShuffle() {
-
-        const nextIsShuffle = !isShuffle;
-        const activeQueue = isShuffle ? shuffleTrackQueue : tracks;
-        const playing = activeQueue[currentTrackIndex];
-
-        onSetIsShuffle(nextIsShuffle);
-
-        if (nextIsShuffle) {
-            onSetShuffleTrackQueue(shuffleWithPlayingFirst(tracks, playing));
-            onSetCurrentTrackIndex(0);
-            showSnackbar("Shuffle Enabled!")
-        } 
-        else {
-            // tracks deleted while shuffled are only removed from the shuffle queue, so drop them here too
-            const remaining = tracks.filter(track => shuffleTrackQueue.some(entry => entry.track_id === track.track_id));
-            onSetTrackQueue(remaining);
-
-            const originalIndex = remaining.findIndex(track => track.track_id === playing?.track_id);
-            if (originalIndex !== -1) onSetCurrentTrackIndex(originalIndex);
-            showSnackbar("Shuffle Disabled!")
-        }
-
-    }
-
     function handleQueueShortcut(index: number) {
         const activeQueue = isShuffle ? shuffleTrackQueue : tracks;
         const newIndex = currentTrackIndex + index;
@@ -133,39 +121,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onHandleFetch(activeQueue[newIndex].track_id);
     }
 
-    async function handleTogglePlay() {
-        const audio = audioRef.current;
-    
-        if(!audio) return;
-
-        // the placeholder has no stream url, so the track at the queue's current position is loaded instead.
-        // autoPlay starts it once it loads; calling play() before then can fail and skip the track
-        if(!track.url) {
-            const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
-
-            if(currentQueue.length === 0) {
-                showSnackbar("No track loaded!\nPlay a track to get started!");
-                return;
-            }
-
-            onHandleFetch((currentQueue[currentTrackIndex] ?? currentQueue[0]).track_id);
-            return;
-        }
-    
-        if (audio.paused) {
-            try {
-                await audio.play();
-            }
-            catch (e) {
-                console.error("Playback failed: ", e);
-                showSnackbar("Playback failed!");
-            }
-        }
-        else {
-            audio.pause();
-        }
-    }
-    
     function handleLoadedMetadata() {
         const audio = audioRef.current;
         if (!audio) return;
@@ -244,18 +199,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
             setIsSleepTimerEnabled(false);
         }
     }
-    
-    function handleSeek(e: ChangeEvent<HTMLInputElement>) {
-        const audio = audioRef.current;
-    
-        if(!audio) return;
-    
-        const newTime = Number(e.target.value);
-    
-        audio.currentTime = newTime;
-    
-        setCurrentTime(newTime);
-    }
 
     function handleSeekTo(time: number) {
         const audio = audioRef.current;
@@ -264,55 +207,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         audio.currentTime = time;
         setCurrentTime(time);
     }
-
-    function handleFastForward() {
-        const audio = audioRef.current;
-        if(!audio) return;
-
-        const newTime = audio.currentTime + SEEK_STEP;
-
-        audio.currentTime = newTime;
-
-        setCurrentTime(newTime > duration ? duration : newTime)
-    }
-
-    function handleRewind() {
-        const audio = audioRef.current;
-        if(!audio) return;
-
-        const newTime = audio.currentTime - SEEK_STEP;
-
-        audio.currentTime = newTime;
-
-        setCurrentTime(newTime < 0 ? 0 : newTime)
-    }
-
-    function handleVolumeChange(e: ChangeEvent<HTMLInputElement>) {
-        const audio = audioRef.current;
-        if (!audio) return;
-
-        const newVolume = Number(e.target.value);
-
-        audio.volume = newVolume;
-
-        if (audio.muted && newVolume > 0) {
-            audio.muted = false;
-        }
-
-        showSnackbar("Volume: " + Math.round(newVolume * 100))
-    };
-
-    function handleToggleMute() {
-        const audio = audioRef.current;
-        if (!audio) return;
-
-        if (audio.muted && audio.volume === 0) {
-            audio.volume = 0.5;
-        }
-
-        audio.muted = !audio.muted;
-        showSnackbar(!isMuted ? "Audio muted!" : "Audio unmuted!")
-    };
 
     function handleElementVolumeChange() {
         const audio = audioRef.current;
@@ -335,37 +229,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         }
 
         showSnackbar("Volume: " + Math.round(newVolume * 100));
-    }
-
-    function handleSkipNext() {
-        const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
-
-        if (currentQueue.length  <= 1 ) return;
-
-        const next = currentTrackIndex < (currentQueue.length - 1) ? currentTrackIndex + 1 : 0;
-
-        onSetCurrentTrackIndex(next)
-        onHandleFetch(currentQueue[next].track_id)
-    }
-
-    function handleSkipPrev() {
-        const audio = audioRef.current;
-        if(!audio) return;
-
-        const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
-
-        if (currentQueue.length  <= 1 ) return;
-
-        const prev = currentTrackIndex > 0 ? currentTrackIndex - 1 : (currentQueue.length - 1);
-        
-        if (currentTime > SKIP_PREV_THRESHOLD) {
-            audio.currentTime = 0;
-            setCurrentTime(audio.currentTime);
-        }
-        else {
-        onSetCurrentTrackIndex(prev)
-        onHandleFetch(currentQueue[prev].track_id)
-        }
     }
 
     function handleOnEnded() {
@@ -423,7 +286,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         }
 
         showSnackbar(`Couldn't play:\n${track.title}\nSkipping...`, STREAM_ERROR_SKIP_DELAY);
-        skipTimerRef.current = setTimeout(handleSkipNext, STREAM_ERROR_SKIP_DELAY);
+        skipTimerRef.current = setTimeout(controller.handleSkipNext, STREAM_ERROR_SKIP_DELAY);
     }
 
     // a pending skip is cancelled when the track changes, e.g. when the user picks another track while it waits
@@ -457,11 +320,11 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     }, [])
 
     useMediaSession(track, currentTime, duration, {
-        onTogglePlay: handleTogglePlay,
-        onSkipNext: handleSkipNext,
-        onSkipPrev: handleSkipPrev,
-        onRewind: handleRewind,
-        onFastForward: handleFastForward,
+        onTogglePlay: controller.handleTogglePlay,
+        onSkipNext: controller.handleSkipNext,
+        onSkipPrev: controller.handleSkipPrev,
+        onRewind: controller.handleRewind,
+        onFastForward: controller.handleFastForward,
         onSeekTo: handleSeekTo,
     });
 
@@ -472,33 +335,33 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     }, []);
 
     usePlayerShortcuts({
-        onTogglePlay: handleTogglePlay,
-        onToggleMute: handleToggleMute,
+        onTogglePlay: controller.handleTogglePlay,
+        onToggleMute: controller.handleToggleMute,
         onChangeVolume: handleShortcutVolumeChange,
-        onRewind: handleRewind,
-        onFastForward: handleFastForward,
-        onSkipNext: handleSkipNext,
-        onSkipPrev: handleSkipPrev,
+        onRewind: controller.handleRewind,
+        onFastForward: controller.handleFastForward,
+        onSkipNext: controller.handleSkipNext,
+        onSkipPrev: controller.handleSkipPrev,
         onAddToFavorites: onAddToFavorites,
         onToggleUpNextVisible: setIsUpNextVisible,
         onToggleShortcutOverlay: setIsShortcutOverlayVisible,
         onQueueShortcut: handleQueueShortcut,
-        onCycleRepeatMode: cycleRepeatMode,
-        onToggleShuffle: handleShuffle,
+        onCycleRepeatMode: controller.cycleRepeatMode,
+        onToggleShuffle: controller.handleShuffle,
         onToggleEqualizer: setIsEqualizerVisible
     }, track);
 
     const controls: AudioPlayerControlsContextType = {
-        onHandleSeek: handleSeek,
-        onHandleShuffle:  handleShuffle,
-        onHandleRewind:  handleRewind,
-        onHandleSkipNext: handleSkipNext,
-        onHandleSkipPrev: handleSkipPrev,
-        onHandleTogglePlay: handleTogglePlay,
-        onHandleFastForward:  handleFastForward,
-        onHandleToggleMute: handleToggleMute,
-        onHandleVolumeChange: handleVolumeChange,
-        onCycleRepeatMode: cycleRepeatMode,
+        onHandleSeek: controller.handleSeek,
+        onHandleShuffle:  controller.handleShuffle,
+        onHandleRewind:  controller.handleRewind,
+        onHandleSkipNext: controller.handleSkipNext,
+        onHandleSkipPrev: controller.handleSkipPrev,
+        onHandleTogglePlay: controller.handleTogglePlay,
+        onHandleFastForward:  controller.handleFastForward,
+        onHandleToggleMute: controller.handleToggleMute,
+        onHandleVolumeChange: controller.handleVolumeChange,
+        onCycleRepeatMode: controller.cycleRepeatMode,
         onSetSleepTimer: handleSetSleepTimer,
     }
 
