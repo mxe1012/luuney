@@ -78,3 +78,23 @@ export interface AudioPlayerControllerParams {
     onSetTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
     onSetShuffleTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
 }
+
+export interface AudioData {
+    audioRef: RefObject<HTMLAudioElement | null>;
+    track: TrackObject;
+    currentTime: number;
+    tracks: TrackObject[];
+    shuffleTrackQueue: TrackObject[];
+    currentTrackIndex: number;
+    repeatMode: "off" | "one" | "all";
+    isShuffle: boolean;
+    onHandleFetch: (id: number) => Promise<void>;
+    onIsPlaying: Dispatch<SetStateAction<boolean>>;
+    onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
+    onSkipNext: () => void;
+    checkSleepTimer: (audio: HTMLAudioElement) => void;
+    setDuration: Dispatch<SetStateAction<number>>;
+    setCurrentTime: Dispatch<SetStateAction<number>>;
+    setVolume: Dispatch<SetStateAction<number>>;
+    setIsMuted: Dispatch<SetStateAction<boolean>>;
+}
