@@ -20,6 +20,7 @@ import ShortcutHelpOverlay from "./audioplayer_components/ShortcutHelpOverlay";
 import useAudioPlayerController from "../../hooks/useAudioPlayerController";
 import useAudioData from "../../hooks/useAudioData";
 import useSleepTimer from "../../hooks/useSleepTimer";
+import useScrolled from "../../hooks/useScrolled";
 
 const SCROLL_THRESHOLD = 555; 
 
@@ -39,8 +40,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     const [isShortcutOverlayVisible, setIsShortcutOverlayVisible] = useState(false);
     const [isEqualizerVisible, setIsEqualizerVisible] = useState(false);
 
-    const [isScrolled, setIsScrolled] = useState(false);
-
     const audioRef = useRef<HTMLAudioElement>(null);
 
     const [repeatMode, setRepeatMode] = useLocalStorage<RepeatMode>(STORAGE_KEYS.repeatMode, "off");
@@ -50,6 +49,8 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // the tracks after the one playing, in the order they will play
     const upNext = (isShuffle ? shuffleTrackQueue : tracks).slice(currentTrackIndex + 1);
+
+    const { isScrolled } = useScrolled(SCROLL_THRESHOLD);
 
     const controller = useAudioPlayerController({
         audioRef,
@@ -110,18 +111,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         const current = isEqualizerVisible;
         setIsEqualizerVisible(!current)
     }
-
-    useEffect(() => {
-
-        const handleScroll = () => {
-            const scrollTop = document.body.scrollTop || document.documentElement.scrollTop;
-            setIsScrolled(scrollTop > SCROLL_THRESHOLD);
-        }
-        
-        window.addEventListener("scroll", handleScroll)
-        return () => window.removeEventListener("scroll", handleScroll)
-
-    }, [])
 
     // the element always starts at full volume, so the saved volume is applied to it once it mounts
     useEffect(() => {
