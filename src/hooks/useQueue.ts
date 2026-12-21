@@ -1,9 +1,10 @@
 import type { TrackObject } from "../types/object_types";
 
+import { useEffect, useRef } from "react";
 import { useLocalStorage } from "./useLocalStorage";
 import { useSnackbar } from "./SnackbarContext";
 import { STORAGE_KEYS } from "../utils/storage";
-import { moveItem } from "../utils/helpers";
+import { moveItem, shuffleWithPlayingFirst } from "../utils/helpers";
 
 // the play queue: its tracks, the shuffled order, the playing position, and the list it was started from
 export function useQueue(track: TrackObject) {
@@ -20,6 +21,21 @@ export function useQueue(track: TrackObject) {
     const [queueSource, setQueueSource] = useLocalStorage<string | null>(STORAGE_KEYS.queueSource, null)
 
     const { showSnackbar } = useSnackbar();
+
+    // a saved queue is already in place on the first render, with its own shuffled order,
+    // so it is only reshuffled once the queue actually changes
+    const previousTrackQueueRef = useRef(trackQueue);
+
+    useEffect(() => {
+        if (previousTrackQueueRef.current === trackQueue) return;
+        previousTrackQueueRef.current = trackQueue;
+
+        if (!isShuffle) return;
+
+        setShuffleTrackQueue(shuffleWithPlayingFirst(trackQueue, trackQueue[currentTrackIndex]));
+        setCurrentTrackIndex(0);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [trackQueue]);
 
     function setQueue(list: TrackObject[], source: string | null) {
         setQueueSource(source);
