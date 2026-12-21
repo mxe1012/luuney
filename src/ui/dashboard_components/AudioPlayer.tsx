@@ -1,5 +1,6 @@
 import type { AudioPlayerProps, AudioPlayerStateProps } from "../../types/prop_types";
 import type { AudioPlayerControlsContextType } from "../../types/context_types";
+import type { RepeatMode } from "../../utils/helpers";
 
 import { useRef, useState, useEffect } from "react";
 
@@ -43,9 +44,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     const audioRef = useRef<HTMLAudioElement>(null);
 
-    const REPEAT_MODES = ["off", "one", "all"] as const;
-    type RepeatMode = (typeof REPEAT_MODES)[number];
-
     const [repeatMode, setRepeatMode] = useLocalStorage<RepeatMode>(STORAGE_KEYS.repeatMode, "off");
 
     const progressTrack = duration > 0 ? (currentTime / duration) * 100 : 0;
@@ -66,7 +64,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         tracks,
         shuffleTrackQueue,
         currentTrackIndex,
-        REPEAT_MODES, 
         repeatMode,
         isShuffle,
         isMuted,
@@ -199,7 +196,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         isMuted,
         volume,
         repeatMode,
-        REPEAT_MODES,
         progressTrack,
         progressVolume,
         onHandleUpNextVisibility: handleUpNextVisibility
