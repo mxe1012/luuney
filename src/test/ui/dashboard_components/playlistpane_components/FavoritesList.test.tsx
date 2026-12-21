@@ -109,6 +109,12 @@ describe("FavoritesList", () => {
             vi.restoreAllMocks();
         });
 
+        it("is hidden while the favorites are not the list shown", () => {
+            setup({ visible: false });
+
+            expect(screen.getByText("Play All").style.display).toBe("none");
+        });
+
         it("plays from the first favorite when shuffle is off", () => {
             const { props } = setup();
 

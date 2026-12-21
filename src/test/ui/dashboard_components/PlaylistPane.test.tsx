@@ -108,4 +108,47 @@ describe("PlaylistPane", () => {
         expect(screen.queryByText("< Back")).toBeNull();
         expect(isShown("Track 1")).toBe(true);
     });
+
+    describe("Play All", () => {
+        // every Play All button stays mounted, so only those not set to display: none count
+        function shownPlayAllCount() {
+            return screen.queryAllByText("Play All").filter((button) => button.style.display !== "none").length;
+        }
+
+        it("shows no Play All on the Recents tab, even with favorites", () => {
+            setup();
+
+            expect(shownPlayAllCount()).toBe(0);
+        });
+
+        it("shows one Play All on the Favorites tab", () => {
+            setup();
+
+            fireEvent.click(screen.getByText("Favorites"));
+
+            expect(shownPlayAllCount()).toBe(1);
+        });
+
+        it("shows no Play All on the list of playlists", () => {
+            setup();
+
+            fireEvent.click(screen.getByText("Playlists"));
+
+            expect(shownPlayAllCount()).toBe(0);
+        });
+
+        it("shows only the open playlist's Play All, which plays that playlist", () => {
+            const { props } = setup();
+
+            fireEvent.click(screen.getByText("Playlists"));
+            fireEvent.click(screen.getByText("Road Trip").closest("button")!);
+
+            const shown = screen.getAllByText("Play All").filter((button) => button.style.display !== "none");
+            expect(shown).toHaveLength(1);
+
+            fireEvent.click(shown[0]);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(3);
+            expect(vi.mocked(props.onSetTrackQueue).mock.calls[0][0]).toBe(props.playlist[0].tracks);
+        });
+    });
 });

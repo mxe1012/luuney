@@ -156,6 +156,12 @@ export function themedCover(src: string): string {
     return src.replace(/^\/assets\/covers\/(dusk|dawn)\//, `/assets/covers/${coverThemeSwap()}/`);
 }
 
+// 1000 -> "1k", so every label fits under its bar
+export function formatBand(frequency: number) {
+    return frequency >= 1000 ? `${frequency / 1000}k` : `${frequency}`;
+}
+
+
 export function isOnline(): boolean {
     return navigator.onLine;
 }

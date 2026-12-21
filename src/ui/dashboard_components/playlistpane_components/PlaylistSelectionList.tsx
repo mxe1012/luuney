@@ -14,12 +14,13 @@ import PaginationController from "../../PaginationController";
 import { useSnackbar } from "../../../hooks/SnackbarContext";
 import { useLibrary } from "../../../hooks/LibraryContext";
 import PillTitle from "./PillTitle";
+import PlayAllButton from "./PlayAllButton";
 
 const EMPTY_TRACKS: TrackObject[] = [];
 
 export default function PlaylistSelectionList({list, visible, isSelectedPlaylist, onIsSelectedPlaylist, onSetIsPlaylistSelectionVisible, onDeletePlaylist, onDeletePlaylistEntry, onClearQueue, onSetPlaylist, onHandleRenamePlaylist}: PlaylistSelectionProps) {
 
-    const { isShuffle, onHandleFetch, onSetTrackQueue, onSetCurrentTrackIndex, onHandleCreatePlaylist } = useLibrary();
+    const { onHandleCreatePlaylist } = useLibrary();
 
     const [playlistId, setPlaylistId] = useState("");
 
@@ -49,15 +50,6 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
             prev.map(p => p.id === playlistId ? { ...p, tracks: moveItem(p.tracks, from, to) } : p)
         )
     );
-
-    function handlePlayAll() {
-        // with shuffle on, a random track plays first and the rest are shuffled after it
-        const startIndex = isShuffle ? Math.floor(Math.random() * selectedPlaylist.length) : 0;
-
-        onHandleFetch(selectedPlaylist[startIndex].track_id);
-        onSetTrackQueue(selectedPlaylist);
-        onSetCurrentTrackIndex(startIndex);
-    }
 
     if(!isSelectedPlaylist) {
         return (
@@ -180,14 +172,7 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                             />
                         </div>
                         <div className="RowCenter ActionButtonRow">
-                            <button 
-                                style={{
-                                    display: selectedPlaylist.length >= 1 ? "" : "none", 
-                                }}
-                                className="PillButton Filled" 
-                                onClick={handlePlayAll}>
-                                Play All
-                            </button>
+                            <PlayAllButton list={selectedPlaylist} visible={true}/>
                             <button 
                                 style={{
                                     display: selectedPlaylist.length >= 1 ? "" : "none", 

@@ -236,3 +236,31 @@ export interface PillTitleProps {
 export interface AddToPlaylistProps {
     track: TrackObject;
 }
+
+export interface TrackFeedButtonProps {
+    track: TrackObject;
+    list: TrackObject[];
+    index: number;
+}
+
+export interface ArtistFeedButtonProps {
+    artist: ArtistObject;
+}
+
+export interface EmptyListMessageProps {
+    listName: string;
+    extraMessage: string;
+}
+
+export interface PlayAllButtonProps {
+    list: TrackObject[];
+    visible: boolean;
+}
+
+export interface FilterSelectProps {
+    value?: string;
+    options: FilterOption[];
+    label: string;
+    className?: string;
+    onChange?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
+}
