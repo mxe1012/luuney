@@ -19,9 +19,9 @@ import { STORAGE_KEYS } from "../../utils/storage";
 import { useLibrary } from "../../hooks/LibraryContext";
 import ShortcutHelpOverlay from "./audioplayer_components/ShortcutHelpOverlay";
 import useAudioPlayerController from "../../hooks/useAudioPlayerController";
+import useAudioData from "../../hooks/useAudioData";
 
 const SCROLL_THRESHOLD = 555; 
-const STREAM_ERROR_SKIP_DELAY = 1500; // long enough to read the error before the next track's "Loading track..." replaces it
 const SLEEP_FADE_MS = 20000; // the sleep timer fades the volume out over its last 20 seconds
 
 export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying, isFavorited, isShuffle, shuffleTrackQueue, onSetIsShuffle, onSetShuffleTrackQueue, onSetTrackQueue, onRemoveFromQueue, onMoveInUpNext, onClearQueue}: AudioPlayerProps) {
@@ -44,10 +44,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     const audioRef = useRef<HTMLAudioElement>(null);
 
-    // streams that failed in a row; reset once a track actually starts playing
-    const failedStreamsRef = useRef(0);
-    const skipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
     const REPEAT_MODES = ["off", "one", "all"] as const;
     type RepeatMode = (typeof REPEAT_MODES)[number];
 
@@ -58,10 +54,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // the tracks after the one playing, in the order they will play
     const upNext = (isShuffle ? shuffleTrackQueue : tracks).slice(currentTrackIndex + 1);
-
-    const restoredTime = useRef(currentTime);
-    // with no saved track there is nothing to restore, so the first track picked still autoplays
-    const hasRestoredPosition = useRef(!track.url);
 
     // a saved queue is already in place on the first render, with its own shuffled order,
     // so it is only reshuffled once the queue actually changes
@@ -94,6 +86,26 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onSetShuffleTrackQueue
     });
 
+    const audioData = useAudioData({
+        audioRef,
+        track,
+        currentTime,
+        tracks,
+        shuffleTrackQueue,
+        currentTrackIndex,
+        repeatMode,
+        isShuffle,
+        onHandleFetch,
+        onIsPlaying,
+        onSetCurrentTrackIndex,
+        onSkipNext: controller.handleSkipNext,
+        checkSleepTimer,
+        setDuration,
+        setCurrentTime,
+        setVolume,
+        setIsMuted
+    });
+
     const { showSnackbar } = useSnackbar();
 
     function handleUpNextVisibility() {
@@ -119,33 +131,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
         onSetCurrentTrackIndex(newIndex);
         onHandleFetch(activeQueue[newIndex].track_id);
-    }
-
-    function handleLoadedMetadata() {
-        const audio = audioRef.current;
-        if (!audio) return;
-        
-        if (!hasRestoredPosition.current) {
-            // the track loaded when the page opens waits for play; pausing before the browser autoplays cancels it
-            audio.pause();
-
-            // it resumes where it was left, unless that is at or past its end
-            if (restoredTime.current > 0 && restoredTime.current < audio.duration) {
-                audio.currentTime = restoredTime.current;
-            }
-
-            hasRestoredPosition.current = true;
-        }
-
-        setDuration(audio.duration);
-    }
-    
-    function handleTimeUpdate() {
-        const audio = audioRef.current;
-    
-        if(!audio) return;
-        setCurrentTime(audio.currentTime);
-        checkSleepTimer(audio);
     }
 
     // puts back the volume from before the sleep timer's fade, if the fade had started
@@ -208,14 +193,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         setCurrentTime(time);
     }
 
-    function handleElementVolumeChange() {
-        const audio = audioRef.current;
-        if (!audio) return;
-
-        setVolume(audio.volume);
-        setIsMuted(audio.muted);
-    };
-
     function handleShortcutVolumeChange(delta: number) {
         const audio = audioRef.current;
         if (!audio) return;
@@ -230,71 +207,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
         showSnackbar("Volume: " + Math.round(newVolume * 100));
     }
-
-    function handleOnEnded() {
-        const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
-        let nextIndex = currentTrackIndex + 1;
-
-        if(currentQueue.length <= 1 && repeatMode === "all") {
-            setCurrentTime(0);
-            audioRef.current?.play();
-            return
-        }
-
-        if (nextIndex >= currentQueue.length) {
-            if (repeatMode === "off") {
-                onIsPlaying(false); // end of queue
-                return;
-            }
-            else if (repeatMode === "all") {
-                nextIndex = 0;
-            }
-        }
-        onSetCurrentTrackIndex(nextIndex);
-        onHandleFetch(currentQueue[nextIndex].track_id);
-    }
-
-    function handleError() {
-        const audio = audioRef.current;
-        const fallbackUrl = `https://api.audius.co/v1/tracks/${track.track_id}/stream`;
-
-        // the track's own node failed, so let Audius pick a healthy node instead;
-        // "#t=" makes the browser start from where playback stopped once the new stream loads
-        if (audio && !audio.src.startsWith(fallbackUrl)) {
-            const resumeAt = audio.currentTime;
-            audio.src = resumeAt > 0 ? `${fallbackUrl}#t=${resumeAt}` : fallbackUrl;
-            return;
-        }
-
-        const currentQueue = isShuffle ? shuffleTrackQueue : tracks;
-
-        failedStreamsRef.current++;
-
-        if (currentQueue.length <= 1) {
-            failedStreamsRef.current = 0;
-            onIsPlaying(false);
-            showSnackbar(`Couldn't play:\n${track.title}`, 4000);
-            return;
-        }
-
-        // once every track in the queue has failed in a row, stop, so a streaming outage can't cycle through the queue forever
-        if (failedStreamsRef.current >= currentQueue.length) {
-            failedStreamsRef.current = 0;
-            onIsPlaying(false);
-            showSnackbar("Couldn't play any track in the queue.", 4000);
-            return;
-        }
-
-        showSnackbar(`Couldn't play:\n${track.title}\nSkipping...`, STREAM_ERROR_SKIP_DELAY);
-        skipTimerRef.current = setTimeout(controller.handleSkipNext, STREAM_ERROR_SKIP_DELAY);
-    }
-
-    // a pending skip is cancelled when the track changes, e.g. when the user picks another track while it waits
-    useEffect(() => {
-        return () => {
-            if (skipTimerRef.current) clearTimeout(skipTimerRef.current);
-        };
-    }, [track]);
 
     useEffect(() => {
         if (previousTracksRef.current === tracks) return;
@@ -391,13 +303,13 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
                 ref={audioRef}
                 src={track.url || undefined}
                 onPlay={handlePlay}
-                onPlaying={() => { failedStreamsRef.current = 0; }}
+                onPlaying={audioData.handlePlaying}
                 onPause={() => onIsPlaying(false)}
-                onEnded={handleOnEnded}
-                onLoadedData={handleLoadedMetadata}
-                onTimeUpdate={handleTimeUpdate}
-                onVolumeChange={handleElementVolumeChange} 
-                onError={handleError}
+                onEnded={audioData.handleOnEnded}
+                onLoadedData={audioData.handleLoadedMetadata}
+                onTimeUpdate={audioData.handleTimeUpdate}
+                onVolumeChange={audioData.handleElementVolumeChange} 
+                onError={audioData.handleError}
             />
             {/* the extra actions' sleep timer reads the player's controls, so it sits inside the same context */}
             <AudioPlayerControlsContext value={controls}>
