@@ -3,7 +3,6 @@ import type { AudioPlayerControlsContextType } from "../../types/context_types";
 
 import { useRef, useState, useEffect } from "react";
 
-import { useSnackbar } from "../../hooks/SnackbarContext";
 import { shuffleWithPlayingFirst } from "../../utils/helpers";
 import MainAudioPlayer from "./audioplayer_components/MainAudioPlayer";
 import MiniAudioPlayer from "./audioplayer_components/MiniAudioPlayer";
@@ -105,8 +104,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         setIsMuted
     });
 
-    const { showSnackbar } = useSnackbar();
-
     function handleUpNextVisibility() {
         const current = isUpNextVisible;
         setIsUpNextVisible(!current)
@@ -120,39 +117,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
     function handleEqualizerVisibility() {
         const current = isEqualizerVisible;
         setIsEqualizerVisible(!current)
-    }
-
-    function handleQueueShortcut(index: number) {
-        const activeQueue = isShuffle ? shuffleTrackQueue : tracks;
-        const newIndex = currentTrackIndex + index;
-
-        if(activeQueue[newIndex] === undefined) return;
-
-        onSetCurrentTrackIndex(newIndex);
-        onHandleFetch(activeQueue[newIndex].track_id);
-    }
-
-    function handleSeekTo(time: number) {
-        const audio = audioRef.current;
-        if (!audio) return;
-
-        audio.currentTime = time;
-        setCurrentTime(time);
-    }
-
-    function handleShortcutVolumeChange(delta: number) {
-        const audio = audioRef.current;
-        if (!audio) return;
-
-        const newVolume = Math.round(Math.min(1, Math.max(0, audio.volume + delta)) * 100) / 100;
-
-        audio.volume = newVolume;
-
-        if (audio.muted && newVolume > 0) {
-            audio.muted = false;
-        }
-
-        showSnackbar("Volume: " + Math.round(newVolume * 100));
     }
 
     useEffect(() => {
@@ -190,13 +154,13 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onSkipPrev: controller.handleSkipPrev,
         onRewind: controller.handleRewind,
         onFastForward: controller.handleFastForward,
-        onSeekTo: handleSeekTo,
+        onSeekTo: controller.handleSeekTo,
     });
 
     usePlayerShortcuts({
         onTogglePlay: controller.handleTogglePlay,
         onToggleMute: controller.handleToggleMute,
-        onChangeVolume: handleShortcutVolumeChange,
+        onChangeVolume: controller.handleShortcutVolumeChange,
         onRewind: controller.handleRewind,
         onFastForward: controller.handleFastForward,
         onSkipNext: controller.handleSkipNext,
@@ -204,7 +168,7 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onAddToFavorites: onAddToFavorites,
         onToggleUpNextVisible: setIsUpNextVisible,
         onToggleShortcutOverlay: setIsShortcutOverlayVisible,
-        onQueueShortcut: handleQueueShortcut,
+        onQueueShortcut: controller.handleQueueShortcut,
         onCycleRepeatMode: controller.cycleRepeatMode,
         onToggleShuffle: controller.handleShuffle,
         onToggleEqualizer: setIsEqualizerVisible

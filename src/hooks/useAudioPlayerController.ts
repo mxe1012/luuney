@@ -90,6 +90,14 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
         params.setCurrentTime(newTime);
     }
 
+    function handleSeekTo(time: number) {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        audio.currentTime = time;
+        params.setCurrentTime(time);
+    }
+
     function handleSkipNext() {
         const currentQueue = params.isShuffle ? params.shuffleTrackQueue : params.tracks;
 
@@ -136,6 +144,21 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
         showSnackbar("Volume: " + Math.round(newVolume * 100))
     };
 
+    function handleShortcutVolumeChange(delta: number) {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        const newVolume = Math.round(Math.min(1, Math.max(0, audio.volume + delta)) * 100) / 100;
+
+        audio.volume = newVolume;
+
+        if (audio.muted && newVolume > 0) {
+            audio.muted = false;
+        }
+
+        showSnackbar("Volume: " + Math.round(newVolume * 100));
+    }
+
     function handleFastForward() {
         const audio = audioRef.current;
         if(!audio) return;
@@ -168,18 +191,31 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
 
         audio.muted = !audio.muted;
         showSnackbar(!params.isMuted ? "Audio muted!" : "Audio unmuted!")
-    };
+    }
+
+    function handleQueueShortcut(index: number) {
+        const activeQueue = params.isShuffle ? params.shuffleTrackQueue : params.tracks;
+        const newIndex = params.currentTrackIndex + index;
+
+        if(activeQueue[newIndex] === undefined) return;
+
+        params.onSetCurrentTrackIndex(newIndex);
+        params.onHandleFetch(activeQueue[newIndex].track_id);
+    }
 
     return {
         cycleRepeatMode,
         handleShuffle,
         handleTogglePlay,
         handleSeek,
+        handleSeekTo,
         handleSkipNext,
         handleSkipPrev,
         handleVolumeChange,
+        handleShortcutVolumeChange,
         handleFastForward,
         handleRewind,
-        handleToggleMute
+        handleToggleMute,
+        handleQueueShortcut
     }
 }
