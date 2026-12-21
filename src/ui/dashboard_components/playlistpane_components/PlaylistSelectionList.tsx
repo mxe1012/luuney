@@ -10,11 +10,9 @@ import usePagination from "../../../hooks/usePagination";
 
 import CoverImage from "../../CoverImage";
 import ListButton from "./ListButton";
-import PaginationController from "../../PaginationController";
-import { useSnackbar } from "../../../hooks/SnackbarContext";
 import { useLibrary } from "../../../hooks/LibraryContext";
 import PillTitle from "./PillTitle";
-import PlayAllButton from "./PlayAllButton";
+import ListFooter from "./ListFooter";
 
 const EMPTY_TRACKS: TrackObject[] = [];
 
@@ -24,23 +22,12 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
 
     const [playlistId, setPlaylistId] = useState("");
 
-    const { pageItems, page, pageCount, hasPrev, hasNext, next, prev, start } = usePagination(list, 10);
+    const { pageItems, start, ...pagination } = usePagination(list, 10);
     
     const selectedPlaylist = list.find((p) => p.id === playlistId)?.tracks ?? EMPTY_TRACKS;
     const selectedPlaylistName = list.find((p) => p.id === playlistId)?.name ?? "";
 
-    const { showSnackbar } = useSnackbar();
-
-    const {
-        pageItems: trackPageItems,
-        page: trackPage,
-        pageCount: trackPageCount,
-        hasPrev: trackHasPrev,
-        hasNext: trackHasNext,
-        next: trackNext,
-        prev: trackPrev,
-        start: trackStart
-    } = usePagination(selectedPlaylist, 10);
+    const { pageItems: trackPageItems, start: trackStart, ...trackPagination } = usePagination(selectedPlaylist, 10);
 
     // one for the playlists themselves, one for the tracks of the open playlist
     const { dragProps } = useDragReorder((from, to) => onSetPlaylist(prev => moveItem(prev, from, to)));
@@ -98,30 +85,13 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         </li>
                     ))}
                 </ul>
-                <div className="RowBetween">
-                    <div>
-                        <PaginationController 
-                            className="Pagination"
-                            page={page} 
-                            pageCount={pageCount} 
-                            prev={prev} 
-                            hasPrev={hasPrev} 
-                            next={next} 
-                            hasNext={hasNext} 
-                            visible={visible}
-                        />
-                    </div>
-                    <div>
-                        <button 
-                        style={{
-                            display: (visible && list.length >= 1) ? "" : "none", 
-                        }}
-                        className="PillButton" 
-                        onClick={() => {showSnackbar("All playlists cleared!"); onSetPlaylist?.([]); list.forEach(p => onClearQueue?.(p.id))}}>
-                            Clear
-                        </button>
-                    </div>
-                </div>
+                <ListFooter
+                    pagination={pagination}
+                    visible={visible}
+                    itemCount={list.length}
+                    clearMessage="All playlists cleared!"
+                    onClear={() => {onSetPlaylist?.([]); list.forEach(p => onClearQueue?.(p.id))}}
+                />
             </>
         );
     }
@@ -157,37 +127,20 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         </li>
                     ))}   
                 </ul>
-                {playlist.id === playlistId && 
-                    <div className="RowBetween">
-                        <div>
-                            <PaginationController 
-                                className="Pagination"
-                                page={trackPage} 
-                                pageCount={trackPageCount} 
-                                prev={trackPrev} 
-                                hasPrev={trackHasPrev} 
-                                next={trackNext} 
-                                hasNext={trackHasNext} 
-                                visible={true}
-                            />
-                        </div>
-                        <div className="RowCenter ActionButtonRow">
-                            <PlayAllButton list={selectedPlaylist} visible={true}/>
-                            <button 
-                                style={{
-                                    display: selectedPlaylist.length >= 1 ? "" : "none", 
-                                }}
-                                className="PillButton" 
-                                onClick={() => {showSnackbar("Playlist cleared!"); 
-                                onSetPlaylist(prev =>
-                                    prev.map(p => p.id === playlistId ? { ...p, tracks: [] } : p)
-                                );
-                                onClearQueue?.(playlistId);
-                            }}>
-                                Clear
-                            </button>
-                        </div>
-                    </div>
+                {playlist.id === playlistId &&
+                    <ListFooter
+                        pagination={trackPagination}
+                        visible={true}
+                        itemCount={selectedPlaylist.length}
+                        playAllList={selectedPlaylist}
+                        clearMessage="Playlist cleared!"
+                        onClear={() => {
+                            onSetPlaylist(prev =>
+                                prev.map(p => p.id === playlistId ? { ...p, tracks: [] } : p)
+                            );
+                            onClearQueue?.(playlistId);
+                        }}
+                    />
                 }
                 </Fragment>
             ))}

@@ -264,3 +264,12 @@ export interface FilterSelectProps {
     className?: string;
     onChange?: (e: ChangeEvent<HTMLSelectElement, Element>) => void;
 }
+
+export interface ListFooterProps {
+    pagination: Omit<PaginationControllerProps, "className" | "visible">;
+    visible: boolean;
+    itemCount: number;
+    playAllList?: TrackObject[];
+    clearMessage: string;
+    onClear: () => void;
+}

@@ -1,19 +1,14 @@
 import { useDragReorder } from "../../../hooks/useDragReorder";
 import { moveItem } from "../../../utils/helpers";
-import { useSnackbar } from "../../../hooks/SnackbarContext";
 import usePagination from "../../../hooks/usePagination";
 import type { MainListProps } from "../../../types/prop_types";
 
-import PaginationController from "../../PaginationController";
-
 import ListButton from "./ListButton";
-import PlayAllButton from "./PlayAllButton";
+import ListFooter from "./ListFooter";
 
 export default function FavoritesList({list, visible, onFavoritesList, onDeleteEntry, onClearQueue}: MainListProps) {
     
-    const { pageItems, page, pageCount, hasPrev, hasNext, next, prev, start} = usePagination(list, 10);
-
-    const { showSnackbar } = useSnackbar();
+    const { pageItems, start, ...pagination } = usePagination(list, 10);
 
     const { dragProps } = useDragReorder((from, to) => onFavoritesList?.(prev => moveItem(prev, from, to)));
 
@@ -34,31 +29,14 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
                     </li>
                 ))}
             </ul>
-            <div className="RowBetween">
-                <div>
-                    <PaginationController 
-                        className="Pagination"
-                        page={page} 
-                        pageCount={pageCount} 
-                        prev={prev} 
-                        hasPrev={hasPrev} 
-                        next={next} 
-                        hasNext={hasNext} 
-                        visible={visible}
-                    />
-                </div>
-                <div className="RowCenter ActionButtonRow">
-                    <PlayAllButton list={list} visible={visible}/>
-                    <button 
-                    style={{
-                        display: (visible && list.length >= 1) ? "" : "none", 
-                    }}
-                    className="PillButton" 
-                    onClick={() => {showSnackbar("Favorites cleared!"); onFavoritesList?.([]); onClearQueue?.("favorites")}}>
-                        Clear
-                    </button>
-                </div>
-            </div>
+            <ListFooter
+                pagination={pagination}
+                visible={visible}
+                itemCount={list.length}
+                playAllList={list}
+                clearMessage="Favorites cleared!"
+                onClear={() => {onFavoritesList?.([]); onClearQueue?.("favorites")}}
+            />
         </>
     )
 }
