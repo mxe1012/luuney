@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from "react";
 
 export interface TrackObject {
     track_id: number;
@@ -56,4 +56,25 @@ export interface FilterState {
 export interface FeedOptions {
     errorMessage: string;
     errorDuration?: number;
+}
+
+export interface AudioPlayerControllerParams {
+    audioRef: RefObject<HTMLAudioElement | null>;
+    track: TrackObject;
+    currentTime: number;
+    duration: number;
+    tracks: TrackObject[];
+    shuffleTrackQueue: TrackObject[];
+    currentTrackIndex: number;
+    REPEAT_MODES: readonly ["off", "one", "all"];
+    repeatMode: "off" | "one" | "all";
+    isShuffle: boolean;
+    isMuted: boolean;
+    onHandleFetch: (id: number) => Promise<void>;
+    onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
+    setCurrentTime: Dispatch<SetStateAction<number>>;
+    setRepeatMode: Dispatch<SetStateAction<"off" | "one" | "all">>;
+    onSetIsShuffle: Dispatch<SetStateAction<boolean>>;
+    onSetTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
+    onSetShuffleTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
 }
