@@ -4,7 +4,6 @@ import type { RepeatMode } from "../../utils/helpers";
 
 import { useRef, useState, useEffect } from "react";
 
-import { shuffleWithPlayingFirst } from "../../utils/helpers";
 import MainAudioPlayer from "./audioplayer_components/MainAudioPlayer";
 import MiniAudioPlayer from "./audioplayer_components/MiniAudioPlayer";
 import Visualizer from "./audioplayer_components/Visualizer";
@@ -51,10 +50,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     // the tracks after the one playing, in the order they will play
     const upNext = (isShuffle ? shuffleTrackQueue : tracks).slice(currentTrackIndex + 1);
-
-    // a saved queue is already in place on the first render, with its own shuffled order,
-    // so it is only reshuffled once the queue actually changes
-    const previousTracksRef = useRef(tracks);
 
     const controller = useAudioPlayerController({
         audioRef,
@@ -115,17 +110,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         const current = isEqualizerVisible;
         setIsEqualizerVisible(!current)
     }
-
-    useEffect(() => {
-        if (previousTracksRef.current === tracks) return;
-        previousTracksRef.current = tracks;
-
-        if (!isShuffle) return;
-
-        onSetShuffleTrackQueue(shuffleWithPlayingFirst(tracks, tracks[currentTrackIndex]));
-        onSetCurrentTrackIndex(0);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tracks]);
 
     useEffect(() => {
 
