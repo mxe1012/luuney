@@ -1,4 +1,5 @@
 import type { ChangeEvent, Dispatch, RefObject, SetStateAction } from "react";
+import type { RepeatMode } from "../utils/helpers";
 
 export interface TrackObject {
     track_id: number;
@@ -66,14 +67,13 @@ export interface AudioPlayerControllerParams {
     tracks: TrackObject[];
     shuffleTrackQueue: TrackObject[];
     currentTrackIndex: number;
-    REPEAT_MODES: readonly ["off", "one", "all"];
-    repeatMode: "off" | "one" | "all";
+    repeatMode: RepeatMode;
     isShuffle: boolean;
     isMuted: boolean;
     onHandleFetch: (id: number) => Promise<void>;
     onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
     setCurrentTime: Dispatch<SetStateAction<number>>;
-    setRepeatMode: Dispatch<SetStateAction<"off" | "one" | "all">>;
+    setRepeatMode: Dispatch<SetStateAction<RepeatMode>>;
     onSetIsShuffle: Dispatch<SetStateAction<boolean>>;
     onSetTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
     onSetShuffleTrackQueue: Dispatch<SetStateAction<TrackObject[]>>;
@@ -86,7 +86,7 @@ export interface AudioData {
     tracks: TrackObject[];
     shuffleTrackQueue: TrackObject[];
     currentTrackIndex: number;
-    repeatMode: "off" | "one" | "all";
+    repeatMode: RepeatMode;
     isShuffle: boolean;
     onHandleFetch: (id: number) => Promise<void>;
     onIsPlaying: Dispatch<SetStateAction<boolean>>;
