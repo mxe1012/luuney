@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { shuffleWithPlayingFirst } from "../utils/helpers";
+import { REPEAT_MODES, shuffleWithPlayingFirst } from "../utils/helpers";
 import { useSnackbar } from "./SnackbarContext";
 import type { AudioPlayerControllerParams } from "../types/object_types";
 
@@ -14,7 +14,7 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
     const audioRef = params.audioRef;
 
     function cycleRepeatMode() {
-        const nextMode = params.REPEAT_MODES[(params.REPEAT_MODES.indexOf(params.repeatMode) + 1) % params.REPEAT_MODES.length];
+        const nextMode = REPEAT_MODES[(REPEAT_MODES.indexOf(params.repeatMode) + 1) % REPEAT_MODES.length];
         
         params.setRepeatMode(nextMode);
         showSnackbar("Repeat, " + nextMode);
