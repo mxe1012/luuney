@@ -231,6 +231,12 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
 
     }, [])
 
+    // the element always starts at full volume, so the saved volume is applied to it once it mounts
+    useEffect(() => {
+        if (audioRef.current) audioRef.current.volume = volume;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     useMediaSession(track, currentTime, duration, {
         onTogglePlay: controller.handleTogglePlay,
         onSkipNext: controller.handleSkipNext,
@@ -239,12 +245,6 @@ export default function AudioPlayer({track, tracks, currentTrackIndex, isPlaying
         onFastForward: controller.handleFastForward,
         onSeekTo: handleSeekTo,
     });
-
-    // the element always starts at full volume, so the saved volume is applied to it once it mounts
-    useEffect(() => {
-        if (audioRef.current) audioRef.current.volume = volume;
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
     usePlayerShortcuts({
         onTogglePlay: controller.handleTogglePlay,
