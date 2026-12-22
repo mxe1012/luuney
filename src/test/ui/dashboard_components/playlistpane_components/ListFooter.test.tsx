@@ -15,8 +15,8 @@ function setup(overrides: Partial<ListFooterProps> = {}) {
         pagination: makePagination(),
         visible: true,
         itemCount: 3,
-        clearMessage: "Recents cleared!",
-        onClear: vi.fn(),
+        source: "recents",
+        onClearList: vi.fn(),
         ...overrides,
     };
     const utils = render(<ListFooter {...props} />, { wrapper: withLibrary(makeLibrary()) });
@@ -26,10 +26,6 @@ function setup(overrides: Partial<ListFooterProps> = {}) {
 // found by text, since a button set to display: none has no accessible name to find it by
 function clearButton() {
     return screen.getByText("Clear");
-}
-
-function snackbarText() {
-    return document.getElementById("snackbar")?.textContent;
 }
 
 describe("ListFooter", () => {
@@ -81,13 +77,13 @@ describe("ListFooter", () => {
             expect(clearButton().style.display).toBe("none");
         });
 
-        it("clears the list and says so", () => {
-            const { props } = setup({ clearMessage: "Favorites cleared!" });
+        it("asks to clear its own list", () => {
+            const { props } = setup({ source: "favorites" });
 
             fireEvent.click(clearButton());
 
-            expect(props.onClear).toHaveBeenCalledTimes(1);
-            expect(snackbarText()).toBe("Favorites cleared!");
+            expect(props.onClearList).toHaveBeenCalledTimes(1);
+            expect(props.onClearList).toHaveBeenCalledWith("favorites");
         });
     });
 

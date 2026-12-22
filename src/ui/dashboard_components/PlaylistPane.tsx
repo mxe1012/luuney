@@ -11,7 +11,7 @@ import PlaylistPaneController from "./playlistpane_components/PlaylistPaneContro
 import EmptyListMessage from "./playlistpane_components/EmptyListMessage";
 import PillTitle from "./playlistpane_components/PillTitle";
 
-export default function PlaylistPane({recents, favorites, playlist, onFavoritesList, onRecentsList, onSetPlaylist, onHandleRenamePlaylist, onDeleteEntry, onClearQueue, onDeletePlaylist, onDeletePlaylistEntry}: PlaylistPaneProps) {
+export default function PlaylistPane({recents, favorites, playlist, onFavoritesList, onRecentsList, onSetPlaylist, onHandleRenamePlaylist, onDeleteEntry, onClearList, onDeletePlaylist, onDeletePlaylistEntry}: PlaylistPaneProps) {
 
     const { onHandleCreatePlaylist } = useLibrary();
 
@@ -43,7 +43,7 @@ export default function PlaylistPane({recents, favorites, playlist, onFavoritesL
                 <RecentsList 
                     list={recents} 
                     onRecentsList={onRecentsList} 
-                    onClearQueue={onClearQueue}
+                    onClearList={onClearList}
                     onDeleteEntry={onDeleteEntry} 
                     visible={isRecentsVisible} 
                 />
@@ -58,7 +58,7 @@ export default function PlaylistPane({recents, favorites, playlist, onFavoritesL
                 <FavoritesList 
                     list={favorites}  
                     onFavoritesList={onFavoritesList} 
-                    onClearQueue={onClearQueue}
+                    onClearList={onClearList}
                     visible={isFavoritesVisible}
                     onDeleteEntry={onDeleteEntry} 
                 />
@@ -88,7 +88,7 @@ export default function PlaylistPane({recents, favorites, playlist, onFavoritesL
                     onHandleRenamePlaylist={onHandleRenamePlaylist}
                     onDeletePlaylist={onDeletePlaylist} 
                     onDeletePlaylistEntry={onDeletePlaylistEntry}
-                    onClearQueue={onClearQueue}
+                    onClearList={onClearList}
                     onSetIsPlaylistSelectionVisible={setIsPlaylistSelectionVisible}
                 />
             }

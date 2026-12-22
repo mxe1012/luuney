@@ -27,3 +27,13 @@
     transform: translate(-50%, 0);
     transition: opacity 200ms ease, transform 200ms ease, visibility 0s;
 }
+
+/* with an undo button, the message sits on the left and the button on the right */
+#snackbar:has(.UndoButton) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 12px 10px 20px;
+    text-align: left;
+}

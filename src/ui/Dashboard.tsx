@@ -34,6 +34,7 @@ export default function Dashboard() {
         renamePlaylist,
         addToPlaylist,
         deleteEntry,
+        clearList,
         deletePlaylist,
         deletePlaylistEntry,
     } = useLibraryState();
@@ -66,7 +67,13 @@ export default function Dashboard() {
     function handleDeleteEntry(list: TrackObject[], entry: TrackObject) {
         const source = sourceOf(list);
         if (source === "recents" || source === "favorites") removeFromSource(source, entry);
-        return deleteEntry(entry);
+        return deleteEntry(list, entry);
+    }
+
+    function handleClearList(source: string) {
+        if (source === "playlists") playlists.forEach((playlist) => clearQueue(playlist.id));
+        else clearQueue(source);
+        clearList(source);
     }
 
     function handleDeletePlaylist(entry: Playlist) {
@@ -109,7 +116,7 @@ export default function Dashboard() {
                         onDeletePlaylist={handleDeletePlaylist}
                         onDeletePlaylistEntry={handleDeletePlaylistEntry}
                         onDeleteEntry={handleDeleteEntry}
-                        onClearQueue={clearQueue}
+                        onClearList={handleClearList}
                     />
                 </div>
                 <div>

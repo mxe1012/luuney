@@ -14,6 +14,7 @@ function setup(overrides: Partial<MainListProps & LibraryContextType> = {}) {
         list: makeTracks(3),
         visible: true,
         onFavoritesList: vi.fn(),
+        onClearList: vi.fn(),
         onDeleteEntry: vi.fn((_list, entry) => (prev: TrackObject[]) => prev.filter((t) => t.track_id !== entry.track_id)),
         ...own,
     };
@@ -85,22 +86,12 @@ describe("FavoritesList", () => {
             expect(screen.getByText("Clear").style.display).toBe("none");
         });
 
-        it("empties favorites and shows a snackbar", () => {
+        it("asks to clear Favorites", () => {
             const { props } = setup();
 
             fireEvent.click(screen.getByText("Clear"));
 
-            expect(props.onFavoritesList).toHaveBeenCalledWith([]);
-            expect(document.getElementById("snackbar")?.textContent).toBe("Favorites cleared!");
-        });
-
-        it("asks to clear a queue started from Favorites", () => {
-            const onClearQueue = vi.fn();
-            setup({ onClearQueue });
-
-            fireEvent.click(screen.getByText("Clear"));
-
-            expect(onClearQueue).toHaveBeenCalledWith("favorites");
+            expect(props.onClearList).toHaveBeenCalledWith("favorites");
         });
     });
 

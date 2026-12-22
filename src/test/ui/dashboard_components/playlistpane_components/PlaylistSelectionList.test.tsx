@@ -36,6 +36,7 @@ function Harness({ initial, spies, ...rest }: HarnessProps) {
             onSetIsPlaylistSelectionVisible={vi.fn()}
             onDeletePlaylist={(entry) => (prev) => prev.filter((p) => p.id !== entry.id)}
             onDeletePlaylistEntry={vi.fn()}
+            onClearList={vi.fn()}
             onHandleRenamePlaylist={(id, name) => setList((prev) => prev.map((p) => (p.id === id ? { ...p, name } : p)))}
             {...rest}
         />
@@ -47,10 +48,6 @@ function setup(initial: Playlist[], overrides: Partial<HarnessProps & LibraryCon
     const { library, props: rest } = splitLibrary<HarnessProps>(overrides);
     const utils = render(<Harness initial={initial} spies={spies} {...rest} />, { wrapper: withLibrary(library) });
     return { ...utils, spies };
-}
-
-function snackbarText() {
-    return document.getElementById("snackbar")?.textContent;
 }
 
 const PLAYLISTS = [
@@ -104,22 +101,13 @@ describe("PlaylistSelectionList", () => {
             expect(onDeletePlaylist).not.toHaveBeenCalled();
         });
 
-        it("Clear removes all playlists and shows a snackbar", () => {
-            const { spies } = setup(PLAYLISTS);
+        it("Clear asks to clear all playlists", () => {
+            const onClearList = vi.fn();
+            setup(PLAYLISTS, { onClearList });
 
             fireEvent.click(screen.getByText("Clear"));
 
-            expect(spies.onSetPlaylist).toHaveBeenCalledWith([]);
-            expect(snackbarText()).toBe("All playlists cleared!");
-        });
-
-        it("Clear asks to clear a queue started from any of the playlists", () => {
-            const onClearQueue = vi.fn();
-            setup(PLAYLISTS, { onClearQueue });
-
-            fireEvent.click(screen.getByText("Clear"));
-
-            expect(onClearQueue.mock.calls).toEqual([["a"], ["b"]]);
+            expect(onClearList.mock.calls).toEqual([["playlists"]]);
         });
 
         it("hides Clear when there are no playlists", () => {
@@ -368,25 +356,14 @@ describe("PlaylistSelectionList", () => {
             expect(onDeletePlaylistEntry).toHaveBeenCalledWith("b", PLAYLISTS[1].tracks[0]);
         });
 
-        it("Clear empties only the open playlist", () => {
-            const { spies } = setup(PLAYLISTS);
+        it("Clear asks to clear only the open playlist", () => {
+            const onClearList = vi.fn();
+            setup(PLAYLISTS, { onClearList });
             open("Chill");
 
             fireEvent.click(screen.getByText("Clear"));
 
-            const updater = spies.onSetPlaylist.mock.calls[0][0] as (prev: Playlist[]) => Playlist[];
-            expect(updater(PLAYLISTS)).toEqual([{ ...PLAYLISTS[0], tracks: [] }, PLAYLISTS[1]]);
-            expect(snackbarText()).toBe("Playlist cleared!");
-        });
-
-        it("Clear asks to clear a queue started from the open playlist only", () => {
-            const onClearQueue = vi.fn();
-            setup(PLAYLISTS, { onClearQueue });
-            open("Chill");
-
-            fireEvent.click(screen.getByText("Clear"));
-
-            expect(onClearQueue.mock.calls).toEqual([["a"]]);
+            expect(onClearList.mock.calls).toEqual([["a"]]);
         });
 
         it("paginates tracks inside a playlist", () => {

@@ -289,7 +289,7 @@ describe("Dashboard", () => {
 
             await toggleFavoriteOfCurrent();
             expect(stored<TrackObject[]>("favorite_tracks")).toEqual([]);
-            expect(snackbarText()).toBe("Removed track from favorites!");
+            expect(snackbarText()).toContain("Removed track from favorites!");
         });
 
         it("loads persisted favorites into the Favorites tab", () => {
@@ -312,7 +312,7 @@ describe("Dashboard", () => {
             fireEvent.click(screen.getByText("Remove"));
 
             expect(stored<TrackObject[]>("favorite_tracks").map((t) => t.track_id)).toEqual([2]);
-            expect(snackbarText()).toBe("Removed track from list.");
+            expect(snackbarText()).toContain("Removed track from list.");
         });
     });
 
@@ -391,7 +391,7 @@ describe("Dashboard", () => {
             fireEvent.click(within(row).getByLabelText("delete playlist"));
 
             expect(stored<Playlist[]>("user_playlists").map((p) => p.name)).toEqual(["Keep"]);
-            expect(snackbarText()).toBe("Removed playlist.");
+            expect(snackbarText()).toContain("Removed playlist.");
         });
 
         it("removes a track from inside a playlist", () => {
@@ -408,7 +408,7 @@ describe("Dashboard", () => {
             fireEvent.click(screen.getByText("Remove"));
 
             expect(stored<Playlist[]>("user_playlists")[0].tracks.map((t) => t.track_id)).toEqual([2]);
-            expect(snackbarText()).toBe("Removed track from playlist.");
+            expect(snackbarText()).toContain("Removed track from playlist.");
         });
 
         it("adds a track from Recents to a playlist through its more actions menu", () => {
@@ -751,6 +751,30 @@ describe("Dashboard", () => {
 
                     expect(upNextTitles()).toEqual([]);
                 });
+            });
+
+            it.each([
+                ["all playlists", true],
+                ["the open playlist", false],
+            ])("clearing %s empties a queue started from it, and undo brings back the playlist", async (_, goBack) => {
+                localStorage.setItem("user_playlists", JSON.stringify([
+                    makePlaylist("p1", makeTracks(3), "Chill"),
+                    makePlaylist("p2", [], "Empty"),
+                ]));
+                render_();
+                await flushInitialFetch();
+                fireEvent.click(screen.getByText("Playlists"));
+                fireEvent.click(playlistPane().getByText("Chill").closest("button")!);
+                await playFromPane("Track 1");
+                if (goBack) fireEvent.click(screen.getByText("< Back"));
+                const before = stored<Playlist[]>("user_playlists");
+
+                clickShownClear();
+                expect(stored<Playlist[]>("user_playlists")).not.toEqual(before);
+                expect(upNextTitles()).toEqual([]);
+
+                fireEvent.click(screen.getByText("Undo"));
+                expect(stored<Playlist[]>("user_playlists")).toEqual(before);
             });
 
             it("clearing while shuffled empties the queue, and it stays empty after turning shuffle off", async () => {

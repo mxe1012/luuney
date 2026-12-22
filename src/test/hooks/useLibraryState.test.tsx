@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderHook, act, cleanup } from "@testing-library/react";
+import { renderHook, act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { useLibraryState } from "../../hooks/useLibraryState";
 import SnackbarProvider from "../../hooks/SnackbarContext";
@@ -105,7 +105,7 @@ describe("useLibraryState", () => {
 
             expect(result.current.favorites).toEqual([]);
             expect(result.current.isFavorited(makeTrack(1))).toBe(false);
-            expect(snackbarText()).toBe("Removed track from favorites!");
+            expect(snackbarText()).toContain("Removed track from favorites!");
         });
 
         it("adds new favorites to the end", () => {
@@ -198,7 +198,33 @@ describe("useLibraryState", () => {
 
             expect(ids(result.current.playlists[0].tracks)).toEqual([2]);
             expect(ids(result.current.playlists[1].tracks)).toEqual([1, 2]);
-            expect(snackbarText()).toBe("Removed track from playlist.");
+            expect(snackbarText()).toContain("Removed track from playlist.");
+        });
+    });
+
+    describe("clearing", () => {
+        it.each([
+            ["recents", "Recents cleared!", { recents: [] }],
+            ["favorites", "Favorites cleared!", { favorites: [] }],
+            ["playlists", "All playlists cleared!", { playlists: [] }],
+            ["a", "Playlist cleared!", { playlists: [makePlaylist("a"), makePlaylist("b", makeTracks(3))] }],
+        ])("empties only %s, and puts it back when undone", (source, message, cleared) => {
+            const before = {
+                recents: makeTracks(3),
+                favorites: makeTracks(4),
+                playlists: [makePlaylist("a", makeTracks(2)), makePlaylist("b", makeTracks(3))],
+            };
+            localStorage.setItem("recent_tracks", JSON.stringify(before.recents));
+            localStorage.setItem("favorite_tracks", JSON.stringify(before.favorites));
+            localStorage.setItem("user_playlists", JSON.stringify(before.playlists));
+            const { result } = setup();
+
+            act(() => result.current.clearList(source));
+            expect(result.current).toMatchObject({ ...before, ...cleared });
+            expect(snackbarText()).toContain(message);
+
+            fireEvent.click(screen.getByText("Undo"));
+            expect(result.current).toMatchObject(before);
         });
     });
 
@@ -208,11 +234,29 @@ describe("useLibraryState", () => {
 
             let updater: (prev: TrackObject[]) => TrackObject[] = () => [];
             act(() => {
-                updater = result.current.deleteEntry(makeTrack(2));
+                updater = result.current.deleteEntry(result.current.recents, makeTrack(2));
             });
 
             expect(ids(updater(makeTracks(3)))).toEqual([1, 3]);
-            expect(snackbarText()).toBe("Removed track from list.");
+            expect(snackbarText()).toContain("Removed track from list.");
+        });
+
+        it("puts a deleted track back in its place, in the list it came from, when undone", () => {
+            localStorage.setItem("recent_tracks", JSON.stringify(makeTracks(3)));
+            localStorage.setItem("favorite_tracks", JSON.stringify(makeTracks(4)));
+            const { result } = setup();
+
+            act(() => result.current.setRecents(result.current.deleteEntry(result.current.recents, makeTrack(2))));
+            expect(ids(result.current.recents)).toEqual([1, 3]);
+            fireEvent.click(screen.getByText("Undo"));
+            expect(ids(result.current.recents)).toEqual([1, 2, 3]);
+            expect(ids(result.current.favorites)).toEqual([1, 2, 3, 4]);
+
+            act(() => result.current.setFavorites(result.current.deleteEntry(result.current.favorites, makeTrack(2))));
+            expect(ids(result.current.favorites)).toEqual([1, 3, 4]);
+            fireEvent.click(screen.getByText("Undo"));
+            expect(ids(result.current.favorites)).toEqual([1, 2, 3, 4]);
+            expect(ids(result.current.recents)).toEqual([1, 2, 3]);
         });
 
         it("returns an updater that removes the playlist", () => {
@@ -224,7 +268,20 @@ describe("useLibraryState", () => {
             });
 
             expect(updater([makePlaylist("a"), makePlaylist("b")]).map((playlist) => playlist.id)).toEqual(["a"]);
-            expect(snackbarText()).toBe("Removed playlist.");
+            expect(snackbarText()).toContain("Removed playlist.");
+        });
+
+        it("puts a deleted playlist back in its place when undone", () => {
+            localStorage.setItem("user_playlists", JSON.stringify([makePlaylist("a"), makePlaylist("b"), makePlaylist("c")]));
+            const { result } = setup();
+            const playlistIds = () => result.current.playlists.map((playlist) => playlist.id);
+
+            act(() => result.current.setPlaylists(result.current.deletePlaylist(result.current.playlists[1])));
+            expect(playlistIds()).toEqual(["a", "c"]);
+
+            fireEvent.click(screen.getByText("Undo"));
+            expect(playlistIds()).toEqual(["a", "b", "c"]);
+            expect(document.getElementById("snackbar")?.classList.contains("show")).toBe(false);
         });
     });
 

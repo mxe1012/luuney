@@ -1,16 +1,18 @@
 import { createContext, useState, useRef, useContext, useCallback } from "react";
 
 import type { ChildrenProps } from "../types/prop_types";
-import type { SnackbarContextType } from "../types/context_types";
+import type { SnackbarContextType, SnackbarOptions } from "../types/context_types";
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
 export default function SnackbarProvider({ children }: ChildrenProps) {
     const [notice, setNotice] = useState("");
     const [visible, setVisible] = useState(false);
+    const [undo, setUndo] = useState<(() => void) | undefined>(undefined);
+
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const showSnackbar = useCallback((message: string, duration = 2000, isPersist = false) => {
+    const showSnackbar = useCallback((message: string, duration = 2000, { isPersist = false, onUndo }: SnackbarOptions = {}) => {
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
         }
@@ -18,11 +20,15 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
         setNotice(message);
         setVisible(true);
 
-        if(!isPersist){
+        if(!isPersist) {
             timeoutRef.current = setTimeout(() => {
                 setVisible(false);
             }, duration);
         }
+
+        // set on every message, so the button goes away once another message replaces it;
+        // wrapped in a function, since useState would call onUndo itself
+        setUndo(() => onUndo);
     }, [])
 
     const hideSnackbar = useCallback(() => {
@@ -36,7 +42,10 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
     return (
         <SnackbarContext.Provider value={{ showSnackbar, hideSnackbar }}>
             {children}
-            <div id="snackbar" className={visible ? "GlassPanel show" : "GlassPanel"}>{notice}</div>
+            <div id="snackbar" className={visible ? "GlassPanel show" : "GlassPanel"}>
+                {notice}
+                {undo && <button className="UndoButton" onClick={() => { hideSnackbar(); undo(); }}>Undo</button>}
+            </div>
         </SnackbarContext.Provider>
     );
 }

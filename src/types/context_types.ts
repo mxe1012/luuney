@@ -3,8 +3,13 @@ import type React from "react";
 import type { ChangeEvent } from "react";
 import type { ArtistObject, FilterState, Playlist, TrackObject } from "./object_types";
 
+export interface SnackbarOptions {
+    isPersist?: boolean;
+    onUndo?: () => void;
+}
+
 export interface SnackbarContextType {
-    showSnackbar: (message: string, duration?: number, isPersist?: boolean) => void;
+    showSnackbar: (message: string, duration?: number, options?: SnackbarOptions) => void;
     hideSnackbar: () => void;
 }
 

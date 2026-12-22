@@ -180,3 +180,37 @@ select.PillButton option:checked {
     outline: 2px solid rgb(var(--lavender));
     outline-offset: 3px;
 }
+
+/* small pill-shaped button inside the snackbar */
+.UndoButton {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: rgb(var(--lavender));
+    background-color: rgba(var(--violet), 0.2);
+    border: 1px solid rgba(var(--lavender), 0.3);
+    border-radius: 50px;
+    transition: background-color 0.3s ease, border-color 0.3s ease,
+                box-shadow 0.3s ease, color 0.3s ease;
+    cursor: pointer;
+    pointer-events: auto;   /* the snackbar lets clicks through, so its button takes them back */
+}
+
+.UndoButton:hover {
+    color: rgb(var(--cream));
+    background-color: rgba(var(--violet), 0.4);
+    border-color: rgba(var(--lavender), 0.55);
+    box-shadow:
+        0 0 14px rgba(var(--violet), 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.UndoButton:active {
+    background-color: rgba(var(--lavender), 0.35);
+}
+
+.UndoButton:focus-visible {
+    outline: 2px solid rgb(var(--lavender));
+    outline-offset: 3px;
+}
