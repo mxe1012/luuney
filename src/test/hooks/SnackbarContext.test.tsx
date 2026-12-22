@@ -7,7 +7,7 @@ function Trigger({ message, duration, persist }: { message: string; duration?: n
     const { showSnackbar, hideSnackbar } = useSnackbar();
     return (
         <>
-            <button onClick={() => showSnackbar(message, duration, persist)}>show</button>
+            <button onClick={() => showSnackbar(message, duration, { isPersist: persist })}>show</button>
             <button onClick={() => hideSnackbar()}>hide</button>
         </>
     );
@@ -111,7 +111,7 @@ describe("SnackbarProvider / useSnackbar", () => {
         const { result } = renderHook(() => useSnackbar(), { wrapper: SnackbarProvider });
 
         act(() => result.current.showSnackbar("temporary"));
-        act(() => result.current.showSnackbar("loading...", undefined, true));
+        act(() => result.current.showSnackbar("loading...", undefined, { isPersist: true }));
         act(() => vi.advanceTimersByTime(10_000));
 
         expect(getSnackbar().className).toBe("GlassPanel show");
