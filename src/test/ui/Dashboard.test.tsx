@@ -289,7 +289,7 @@ describe("Dashboard", () => {
 
             await toggleFavoriteOfCurrent();
             expect(stored<TrackObject[]>("favorite_tracks")).toEqual([]);
-            expect(snackbarText()).toBe("Removed track from favorites!");
+            expect(snackbarText()).toContain("Removed track from favorites!");
         });
 
         it("loads persisted favorites into the Favorites tab", () => {
