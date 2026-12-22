@@ -4,7 +4,7 @@ import type { MainListProps } from "../../../types/prop_types";
 import ListButton from "./ListButton";
 import ListFooter from "./ListFooter";
 
-export default function RecentsList({list, visible, onRecentsList, onDeleteEntry, onClearQueue}: MainListProps) {
+export default function RecentsList({list, visible, onRecentsList, onDeleteEntry, onClearList}: MainListProps) {
     
     const { pageItems, start, ...pagination } = usePagination(list, 10);
 
@@ -29,8 +29,8 @@ export default function RecentsList({list, visible, onRecentsList, onDeleteEntry
                 pagination={pagination}
                 visible={visible}
                 itemCount={list.length}
-                clearMessage="Recents cleared!"
-                onClear={() => {onRecentsList?.([]); onClearQueue?.("recents")}}
+                source="recents"
+                onClearList={onClearList}
             />
         </>
     )
