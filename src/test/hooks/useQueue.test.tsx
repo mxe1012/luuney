@@ -156,6 +156,36 @@ describe("useQueue", () => {
             expect(titles(result.current.shuffleTrackQueue)).toEqual(["Track 1", "Track 2", "Track 4", "Track 3"]);
             expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4"]);
         });
+
+        it("while shuffled, next adds a new track after the playing one in both orders without reshuffling", () => {
+            const { result } = setupQueue();
+            act(() => {
+                result.current.setIsShuffle(true);
+                result.current.setShuffleTrackQueue([TRACKS[3], TRACKS[1], TRACKS[0], TRACKS[2]]);
+                result.current.setCurrentTrackIndex(1);
+            });
+
+            act(() => result.current.playInQueue(makeTrack(9), "next"));
+
+            expect(titles(result.current.shuffleTrackQueue)).toEqual(["Track 4", "Track 2", "Track 9", "Track 1", "Track 3"]);
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 9", "Track 3", "Track 4"]);
+            expect(result.current.currentTrackIndex).toBe(1);
+        });
+
+        it("while shuffled, last adds a new track to the end of both orders without reshuffling", () => {
+            const { result } = setupQueue();
+            act(() => {
+                result.current.setIsShuffle(true);
+                result.current.setShuffleTrackQueue([TRACKS[3], TRACKS[1], TRACKS[0], TRACKS[2]]);
+                result.current.setCurrentTrackIndex(1);
+            });
+
+            act(() => result.current.playInQueue(makeTrack(9), "last"));
+
+            expect(titles(result.current.shuffleTrackQueue)).toEqual(["Track 4", "Track 2", "Track 1", "Track 3", "Track 9"]);
+            expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4", "Track 9"]);
+            expect(result.current.currentTrackIndex).toBe(1);
+        });
     });
 
     describe("removeFromQueue", () => {
