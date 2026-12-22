@@ -202,6 +202,32 @@ describe("useLibraryState", () => {
         });
     });
 
+    describe("clearing", () => {
+        it.each([
+            ["recents", "Recents cleared!", { recents: [] }],
+            ["favorites", "Favorites cleared!", { favorites: [] }],
+            ["playlists", "All playlists cleared!", { playlists: [] }],
+            ["a", "Playlist cleared!", { playlists: [makePlaylist("a"), makePlaylist("b", makeTracks(3))] }],
+        ])("empties only %s, and puts it back when undone", (source, message, cleared) => {
+            const before = {
+                recents: makeTracks(3),
+                favorites: makeTracks(4),
+                playlists: [makePlaylist("a", makeTracks(2)), makePlaylist("b", makeTracks(3))],
+            };
+            localStorage.setItem("recent_tracks", JSON.stringify(before.recents));
+            localStorage.setItem("favorite_tracks", JSON.stringify(before.favorites));
+            localStorage.setItem("user_playlists", JSON.stringify(before.playlists));
+            const { result } = setup();
+
+            act(() => result.current.clearList(source));
+            expect(result.current).toMatchObject({ ...before, ...cleared });
+            expect(snackbarText()).toContain(message);
+
+            fireEvent.click(screen.getByText("Undo"));
+            expect(result.current).toMatchObject(before);
+        });
+    });
+
     describe("deleting", () => {
         it("returns an updater that removes the track from a list", () => {
             const { result } = setup();
