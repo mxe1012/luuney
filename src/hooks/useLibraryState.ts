@@ -119,6 +119,30 @@ export function useLibraryState() {
         return (prev: TrackObject[]) => prev.filter((element) => element.track_id !== entry.track_id);
     }
 
+    // source is "recents", "favorites", "playlists" for all of them, or a playlist id for only its tracks
+    function clearList(source: string) {
+        if (source === "recents") {
+            undoRecents.storeItem(recents);
+            setRecents([]);
+            showSnackbar("Recents cleared!", UNDO_DURATION, { onUndo: undoRecents.restoreItem });
+        }
+        else if (source === "favorites") {
+            undoFavorites.storeItem(favorites);
+            setFavorites([]);
+            showSnackbar("Favorites cleared!", UNDO_DURATION, { onUndo: undoFavorites.restoreItem });
+        }
+        else if (source === "playlists") {
+            undoPlaylists.storeItem(playlists);
+            setPlaylists([]);
+            showSnackbar("All playlists cleared!", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem });
+        }
+        else {
+            undoPlaylists.storeItem(playlists);
+            setPlaylists(prev => prev.map(playlist => playlist.id === source ? { ...playlist, tracks: [] } : playlist));
+            showSnackbar("Playlist cleared!", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem });
+        }
+    }
+
     function deletePlaylist(entry: Playlist) {
         undoPlaylists.storeItem(playlists);
         showSnackbar("Removed playlist.", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem })
@@ -158,6 +182,7 @@ export function useLibraryState() {
         renamePlaylist,
         addToPlaylist,
         deleteEntry,
+        clearList,
         deletePlaylist,
         deletePlaylistEntry,
     };
