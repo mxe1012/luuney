@@ -66,7 +66,7 @@ export default function Dashboard() {
     function handleDeleteEntry(list: TrackObject[], entry: TrackObject) {
         const source = sourceOf(list);
         if (source === "recents" || source === "favorites") removeFromSource(source, entry);
-        return deleteEntry(entry);
+        return deleteEntry(list, entry);
     }
 
     function handleDeletePlaylist(entry: Playlist) {
