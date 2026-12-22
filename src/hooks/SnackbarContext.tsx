@@ -1,7 +1,7 @@
 import { createContext, useState, useRef, useContext, useCallback } from "react";
 
 import type { ChildrenProps } from "../types/prop_types";
-import type { SnackbarContextType } from "../types/context_types";
+import type { SnackbarContextType, SnackbarOptions } from "../types/context_types";
 
 const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
 
@@ -12,7 +12,7 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
 
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const showSnackbar = useCallback((message: string, duration = 2000, isPersist = false, onUndo?: () => void) => {
+    const showSnackbar = useCallback((message: string, duration = 2000, { isPersist = false, onUndo }: SnackbarOptions = {}) => {
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
         }
