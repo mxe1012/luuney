@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useLocalStorage } from "./useLocalStorage";
 import { useSnackbar } from "./SnackbarContext";
 import { STORAGE_KEYS } from "../utils/storage";
-import { moveItem, shuffleWithPlayingFirst } from "../utils/helpers";
+import { isSameEntry, moveItem, shuffleWithPlayingFirst } from "../utils/helpers";
 
 // the play queue: its tracks, the shuffled order, the playing position, and the list it was started from
 export function useQueue(track: TrackObject) {
@@ -36,6 +36,11 @@ export function useQueue(track: TrackObject) {
         setCurrentTrackIndex(0);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [trackQueue]);
+
+    function setTrackQueueKeepingShuffle(list: TrackObject[]) {
+        previousTrackQueueRef.current = list;
+        setTrackQueue(list);
+    }
 
     function setQueue(list: TrackObject[], source: string | null) {
         setQueueSource(source);
@@ -97,6 +102,16 @@ export function useQueue(track: TrackObject) {
         // while shuffled only the shuffle queue changes, since changing trackQueue would reshuffle it
         if (isShuffle) setShuffleTrackQueue(updatedQueue);
         else setTrackQueue(updatedQueue);
+
+        // a new track also joins the original order, or turning shuffle off would drop it
+        if (isShuffle && !trackQueue.some((element) => isSameEntry(element, entry))) {
+            const playing = activeQueue[currentTrackIndex];
+            const position = mode === "next"
+                ? trackQueue.findIndex((element) => element.track_id === playing?.track_id) + 1
+                : trackQueue.length;
+
+            setTrackQueueKeepingShuffle(trackQueue.toSpliced(position, 0, entry));
+        }
     }
 
     // moves a track within the up next list, whose positions start right after the playing track
