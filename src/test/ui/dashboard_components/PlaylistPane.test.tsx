@@ -19,7 +19,7 @@ function setup(overrides: Partial<PlaylistPaneProps & LibraryContextType> = {}) 
         onSetPlaylist: vi.fn(),
         onHandleRenamePlaylist: vi.fn(),
         onDeleteEntry: vi.fn(() => (prev: TrackObject[]) => prev),
-        onClearQueue: vi.fn(),
+        onClearList: vi.fn(),
         onDeletePlaylist: vi.fn(() => () => []),
         onDeletePlaylistEntry: vi.fn(),
         ...own,
