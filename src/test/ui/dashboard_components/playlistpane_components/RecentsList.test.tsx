@@ -14,6 +14,7 @@ function setup(overrides: Partial<MainListProps & LibraryContextType> = {}) {
         list: makeTracks(3),
         visible: true,
         onRecentsList: vi.fn(),
+        onClearList: vi.fn(),
         onDeleteEntry: vi.fn((_list, entry) => (prev: TrackObject[]) => prev.filter((t) => t.track_id !== entry.track_id)),
         ...own,
     };
@@ -101,22 +102,12 @@ describe("RecentsList", () => {
             expect(screen.getByText("Clear").style.display).toBe("none");
         });
 
-        it("empties the list and shows a snackbar", () => {
+        it("asks to clear Recents", () => {
             const { props } = setup();
 
             fireEvent.click(screen.getByText("Clear"));
 
-            expect(props.onRecentsList).toHaveBeenCalledWith([]);
-            expect(document.getElementById("snackbar")?.textContent).toBe("Recents cleared!");
-        });
-
-        it("asks to clear a queue started from Recents", () => {
-            const onClearQueue = vi.fn();
-            setup({ onClearQueue });
-
-            fireEvent.click(screen.getByText("Clear"));
-
-            expect(onClearQueue).toHaveBeenCalledWith("recents");
+            expect(props.onClearList).toHaveBeenCalledWith("recents");
         });
     });
 });
