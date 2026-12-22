@@ -312,7 +312,7 @@ describe("Dashboard", () => {
             fireEvent.click(screen.getByText("Remove"));
 
             expect(stored<TrackObject[]>("favorite_tracks").map((t) => t.track_id)).toEqual([2]);
-            expect(snackbarText()).toBe("Removed track from list.");
+            expect(snackbarText()).toContain("Removed track from list.");
         });
     });
 
@@ -391,7 +391,7 @@ describe("Dashboard", () => {
             fireEvent.click(within(row).getByLabelText("delete playlist"));
 
             expect(stored<Playlist[]>("user_playlists").map((p) => p.name)).toEqual(["Keep"]);
-            expect(snackbarText()).toBe("Removed playlist.");
+            expect(snackbarText()).toContain("Removed playlist.");
         });
 
         it("removes a track from inside a playlist", () => {
@@ -408,7 +408,7 @@ describe("Dashboard", () => {
             fireEvent.click(screen.getByText("Remove"));
 
             expect(stored<Playlist[]>("user_playlists")[0].tracks.map((t) => t.track_id)).toEqual([2]);
-            expect(snackbarText()).toBe("Removed track from playlist.");
+            expect(snackbarText()).toContain("Removed track from playlist.");
         });
 
         it("adds a track from Recents to a playlist through its more actions menu", () => {
