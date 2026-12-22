@@ -8,11 +8,11 @@ const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined
 export default function SnackbarProvider({ children }: ChildrenProps) {
     const [notice, setNotice] = useState("");
     const [visible, setVisible] = useState(false);
-    const [isUndo, setIsUndo] = useState(false);
+    const [undo, setUndo] = useState<(() => void) | undefined>(undefined);
 
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const showSnackbar = useCallback((message: string, duration = 2000, isPersist = false, undo = false) => {
+    const showSnackbar = useCallback((message: string, duration = 2000, isPersist = false, onUndo?: () => void) => {
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
         }
@@ -26,9 +26,9 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
             }, duration);
         }
 
-        if(undo) {
-            setIsUndo(true);
-        }
+        // set on every message, so the button goes away once another message replaces it;
+        // wrapped in a function, since useState would call onUndo itself
+        setUndo(() => onUndo);
     }, [])
 
     const hideSnackbar = useCallback(() => {
@@ -44,7 +44,7 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
             {children}
             <div id="snackbar" className={visible ? "GlassPanel show" : "GlassPanel"}>
                 {notice}
-                {isUndo && <><br/><button className="UndoButton">Undo</button></>}
+                {undo && <button className="UndoButton" onClick={() => { hideSnackbar(); undo(); }}>Undo</button>}
             </div>
         </SnackbarContext.Provider>
     );
