@@ -6,7 +6,7 @@ import type { MainListProps } from "../../../types/prop_types";
 import ListButton from "./ListButton";
 import ListFooter from "./ListFooter";
 
-export default function FavoritesList({list, visible, onFavoritesList, onDeleteEntry, onClearQueue}: MainListProps) {
+export default function FavoritesList({list, visible, onFavoritesList, onDeleteEntry, onClearList}: MainListProps) {
     
     const { pageItems, start, ...pagination } = usePagination(list, 10);
 
@@ -34,8 +34,8 @@ export default function FavoritesList({list, visible, onFavoritesList, onDeleteE
                 visible={visible}
                 itemCount={list.length}
                 playAllList={list}
-                clearMessage="Favorites cleared!"
-                onClear={() => {onFavoritesList?.([]); onClearQueue?.("favorites")}}
+                source="favorites"
+                onClearList={onClearList}
             />
         </>
     )
