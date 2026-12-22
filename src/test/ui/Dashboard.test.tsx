@@ -866,6 +866,20 @@ describe("Dashboard", () => {
 
                 expect(upNextTitles()).toEqual(["Track 2", "Track 4", "Track 3"]);
             });
+
+            it("a track added while shuffled stays up next after turning shuffle off", async () => {
+                localStorage.setItem("user_playlists", JSON.stringify([makePlaylist("p1", [makeTrack(9)], "Chill")]));
+                await playFromFavorites("Track 1");
+                enableShuffle();
+                fireEvent.click(screen.getByText("Playlists"));
+                fireEvent.click(playlistPane().getByText("Chill").closest("button")!);
+
+                playNextFromPane("Track 9");
+                expect(upNextTitles()).toEqual(["Track 9", "Track 4", "Track 3", "Track 2"]);
+
+                fireEvent.click(within(mainPlayer()).getByRole("button", { name: "Shuffle On" }));
+                expect(upNextTitles()).toEqual(["Track 9", "Track 2", "Track 3", "Track 4"]);
+            });
         });
 
         describe("playing a track last", () => {
@@ -892,6 +906,20 @@ describe("Dashboard", () => {
                 playLastFromPane("Track 2");
 
                 expect(upNextTitles()).toEqual(["Track 3", "Track 4", "Track 2"]);
+            });
+
+            it("a track added while shuffled stays last after turning shuffle off", async () => {
+                localStorage.setItem("user_playlists", JSON.stringify([makePlaylist("p1", [makeTrack(9)], "Chill")]));
+                await playFromFavorites("Track 1");
+                enableShuffle();
+                fireEvent.click(screen.getByText("Playlists"));
+                fireEvent.click(playlistPane().getByText("Chill").closest("button")!);
+
+                playLastFromPane("Track 9");
+                expect(upNextTitles()).toEqual(["Track 4", "Track 3", "Track 2", "Track 9"]);
+
+                fireEvent.click(within(mainPlayer()).getByRole("button", { name: "Shuffle On" }));
+                expect(upNextTitles()).toEqual(["Track 2", "Track 3", "Track 4", "Track 9"]);
             });
 
             it("keeps the playing track when a track before it moves to the end", async () => {
