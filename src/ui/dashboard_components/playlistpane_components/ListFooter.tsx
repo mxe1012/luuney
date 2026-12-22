@@ -1,13 +1,10 @@
 import type { ListFooterProps } from "../../../types/prop_types";
-import { useSnackbar } from "../../../hooks/SnackbarContext";
 
 import PaginationController from "../../PaginationController";
 import PlayAllButton from "./PlayAllButton";
 
 // the row under a playlist pane list: its pages on the left, Play All (for track lists) and Clear on the right
-export default function ListFooter({pagination, visible, itemCount, playAllList, clearMessage, onClear}: ListFooterProps) {
-
-    const { showSnackbar } = useSnackbar();
+export default function ListFooter({pagination, visible, itemCount, playAllList, source, onClearList}: ListFooterProps) {
 
     return (
         <div className="RowBetween">
@@ -21,7 +18,7 @@ export default function ListFooter({pagination, visible, itemCount, playAllList,
                         display: (visible && itemCount >= 1) ? "" : "none",
                     }}
                     className="PillButton"
-                    onClick={() => {showSnackbar(clearMessage); onClear();}}>
+                    onClick={() => onClearList(source)}>
                     Clear
                 </button>
             </div>
