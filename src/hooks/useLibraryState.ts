@@ -4,8 +4,10 @@ import { isSameEntry } from "../utils/helpers";
 import { STORAGE_KEYS } from "../utils/storage";
 import { useLocalStorage } from "./useLocalStorage";
 import { useSnackbar } from "./SnackbarContext";
+import useUndo from "./useUndo";
 
 const MAX_LENGTH = 50;
+const UNDO_DURATION = 5000; // long enough to notice the undo button and reach it
 
 // the recents, favorites and playlists, saved and kept in step across tabs, and everything that changes them.
 // it leaves the queue alone: whoever uses it updates a queue started from a list when that list changes
@@ -18,6 +20,9 @@ export function useLibraryState() {
     const [playlists, setPlaylists] = useLocalStorage<Playlist[]>(STORAGE_KEYS.userPlaylists, [], { sync: true });
 
     const { showSnackbar } = useSnackbar();
+
+    const storePlaylist = useUndo<Playlist[]>();
+    const storeTracks = useUndo<TrackObject[]>();
 
     function isFavorited(entry: TrackObject) {
         return favorites.some((element) => isSameEntry(element, entry));
@@ -47,8 +52,9 @@ export function useLibraryState() {
         const isInList = favorites.some((element) => isSameEntry(element, entry));
 
         if(isInList) {
+            storeTracks.storeItem(favorites);
             setFavorites(prev => prev.filter((element) => element.track_id !== entry.track_id))
-            showSnackbar("Removed track from favorites!")
+            showSnackbar("Removed track from favorites!", UNDO_DURATION, false, () => setFavorites(prev => storeTracks.restoreItem() ?? prev))
         }
         else {
             setFavorites(prev =>
@@ -102,30 +108,38 @@ export function useLibraryState() {
             );
     }
 
-    function deleteEntry(entry: TrackObject) {
-        showSnackbar("Removed track from list.");
+    // only called for the recents and favorites
+    function deleteEntry(list: TrackObject[], entry: TrackObject) {
+        const setList = list === recents ? setRecents : setFavorites;
+
+        storeTracks.storeItem(list);
+        showSnackbar("Removed track from list.", UNDO_DURATION, false, () => setList(prev => storeTracks.restoreItem() ?? prev))
         // returns an updater so the caller's setter filters the latest list, not this render's copy
         return (prev: TrackObject[]) => prev.filter((element) => element.track_id !== entry.track_id);
     }
 
     function deletePlaylist(entry: Playlist) {
-        showSnackbar("Removed playlist.")
+        storePlaylist.storeItem(playlists);
+        showSnackbar("Removed playlist.", UNDO_DURATION, false, () => setPlaylists(prev => storePlaylist.restoreItem() ?? prev))
         // returns an updater so the caller's setter filters the latest playlists, not this render's copy
         return (prev: Playlist[]) => prev.filter((element) => element.id !== entry.id);
     }
 
     function deletePlaylistEntry(playlistId: string, entry: TrackObject) {
-    setPlaylists(prev =>
-        prev.map(playlist =>
-            playlist.id === playlistId
-                ? {
-                    ...playlist,
-                    tracks: playlist.tracks.filter(t => t.track_id !== entry.track_id),
-                  }
-                : playlist
-            )
-        );
-        showSnackbar("Removed track from playlist.")
+        
+        storePlaylist.storeItem(playlists);
+
+        setPlaylists(prev =>
+            prev.map(playlist =>
+                playlist.id === playlistId
+                    ? {
+                        ...playlist,
+                        tracks: playlist.tracks.filter(t => t.track_id !== entry.track_id),
+                    }
+                    : playlist
+                )
+            );
+        showSnackbar("Removed track from playlist.", UNDO_DURATION, false,  () => setPlaylists(prev => storePlaylist.restoreItem() ?? prev))
     }
 
     return {
