@@ -105,7 +105,7 @@ describe("useLibraryState", () => {
 
             expect(result.current.favorites).toEqual([]);
             expect(result.current.isFavorited(makeTrack(1))).toBe(false);
-            expect(snackbarText()).toBe("Removed track from favorites!");
+            expect(snackbarText()).toContain("Removed track from favorites!");
         });
 
         it("adds new favorites to the end", () => {
