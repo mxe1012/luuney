@@ -31,7 +31,7 @@ export function useNowPlaying(onLoaded: (track: TrackObject) => void) {
     // loads the track with the given id into the player, which starts playing it once it loads
     async function loadTrack(id: number) {
 
-        showSnackbar("Loading track...", undefined, true);
+        showSnackbar("Loading track...", undefined, { isPersist: true });
 
         latestTrackRequestId.current++;
 
