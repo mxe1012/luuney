@@ -7,7 +7,7 @@ export default function OfflineNotice() {
 
     useEffect(() => {
         const notify = () => {
-            showSnackbar("You are offline!\nConnect to a network.", undefined, true);
+            showSnackbar("You are offline!\nConnect to a network.", undefined, { isPersist: true });
         }
 
         const backOnline = () => {
