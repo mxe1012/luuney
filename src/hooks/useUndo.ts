@@ -1,7 +1,7 @@
 import { useRef } from "react";
 
-// holds on to the last item stored, so it can be put back
-export default function useUndo<T>() {
+// holds on to the last item stored, and puts it back through setItem when restored
+export default function useUndo<T>(setItem: (item: T) => void) {
 
     const stored = useRef<T | null>(null);
 
@@ -10,7 +10,7 @@ export default function useUndo<T>() {
     }
 
     function restoreItem() {
-        return stored.current;
+        if (stored.current !== null) setItem(stored.current);
     }
 
     return { storeItem, restoreItem };
