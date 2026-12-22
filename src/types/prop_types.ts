@@ -32,7 +32,7 @@ export interface PlaylistPaneProps {
     onSetPlaylist: React.Dispatch<React.SetStateAction<Playlist[]>>
     onHandleRenamePlaylist: (playlistId: string, newName: string) => void;
     onDeleteEntry: (list: TrackObject[], entry: TrackObject) => (prev: TrackObject[]) => TrackObject[];
-    onClearQueue: (source: string) => void;
+    onClearList: (source: string) => void;
     onDeletePlaylist: (entry: Playlist) => (prev: Playlist[]) => Playlist[];
     onDeletePlaylistEntry: (playlistId: string, entry: TrackObject) => void
 }
@@ -54,7 +54,7 @@ export interface MainListProps {
     onRecentsList?: React.Dispatch<React.SetStateAction<TrackObject[]>>;
     onFavoritesList?: React.Dispatch<React.SetStateAction<TrackObject[]>>
     onDeleteEntry: (list: TrackObject[], entry: TrackObject) => (prev: TrackObject[]) => TrackObject[];
-    onClearQueue?: (source: string) => void;
+    onClearList: (source: string) => void;
 }
 
 export interface PlaylistSelectionProps {
@@ -69,7 +69,7 @@ export interface PlaylistSelectionProps {
     onFavoritesList?: React.Dispatch<React.SetStateAction<TrackObject[]>>
     onDeletePlaylist: (entry: Playlist) => (prev: Playlist[]) => Playlist[];
     onDeletePlaylistEntry: (playlistId: string, entry: TrackObject) => void
-    onClearQueue?: (source: string) => void;
+    onClearList: (source: string) => void;
 }
 
 export interface AudioPlayerButtonProps {
@@ -270,6 +270,6 @@ export interface ListFooterProps {
     visible: boolean;
     itemCount: number;
     playAllList?: TrackObject[];
-    clearMessage: string;
-    onClear: () => void;
+    source: string;
+    onClearList: (source: string) => void;
 }
