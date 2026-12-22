@@ -16,7 +16,7 @@ import ListFooter from "./ListFooter";
 
 const EMPTY_TRACKS: TrackObject[] = [];
 
-export default function PlaylistSelectionList({list, visible, isSelectedPlaylist, onIsSelectedPlaylist, onSetIsPlaylistSelectionVisible, onDeletePlaylist, onDeletePlaylistEntry, onClearQueue, onSetPlaylist, onHandleRenamePlaylist}: PlaylistSelectionProps) {
+export default function PlaylistSelectionList({list, visible, isSelectedPlaylist, onIsSelectedPlaylist, onSetIsPlaylistSelectionVisible, onDeletePlaylist, onDeletePlaylistEntry, onClearList, onSetPlaylist, onHandleRenamePlaylist}: PlaylistSelectionProps) {
 
     const { onHandleCreatePlaylist } = useLibrary();
 
@@ -89,8 +89,8 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                     pagination={pagination}
                     visible={visible}
                     itemCount={list.length}
-                    clearMessage="All playlists cleared!"
-                    onClear={() => {onSetPlaylist?.([]); list.forEach(p => onClearQueue?.(p.id))}}
+                    source="playlists"
+                    onClearList={onClearList}
                 />
             </>
         );
@@ -133,13 +133,8 @@ export default function PlaylistSelectionList({list, visible, isSelectedPlaylist
                         visible={true}
                         itemCount={selectedPlaylist.length}
                         playAllList={selectedPlaylist}
-                        clearMessage="Playlist cleared!"
-                        onClear={() => {
-                            onSetPlaylist(prev =>
-                                prev.map(p => p.id === playlistId ? { ...p, tracks: [] } : p)
-                            );
-                            onClearQueue?.(playlistId);
-                        }}
+                        source={playlistId}
+                        onClearList={onClearList}
                     />
                 }
                 </Fragment>
