@@ -753,6 +753,30 @@ describe("Dashboard", () => {
                 });
             });
 
+            it.each([
+                ["all playlists", true],
+                ["the open playlist", false],
+            ])("clearing %s empties a queue started from it, and undo brings back the playlist", async (_, goBack) => {
+                localStorage.setItem("user_playlists", JSON.stringify([
+                    makePlaylist("p1", makeTracks(3), "Chill"),
+                    makePlaylist("p2", [], "Empty"),
+                ]));
+                render_();
+                await flushInitialFetch();
+                fireEvent.click(screen.getByText("Playlists"));
+                fireEvent.click(playlistPane().getByText("Chill").closest("button")!);
+                await playFromPane("Track 1");
+                if (goBack) fireEvent.click(screen.getByText("< Back"));
+                const before = stored<Playlist[]>("user_playlists");
+
+                clickShownClear();
+                expect(stored<Playlist[]>("user_playlists")).not.toEqual(before);
+                expect(upNextTitles()).toEqual([]);
+
+                fireEvent.click(screen.getByText("Undo"));
+                expect(stored<Playlist[]>("user_playlists")).toEqual(before);
+            });
+
             it("clearing while shuffled empties the queue, and it stays empty after turning shuffle off", async () => {
                 await playFromFavorites("Track 1");
                 enableShuffle();
