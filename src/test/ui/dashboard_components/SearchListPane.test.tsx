@@ -166,7 +166,7 @@ describe("SearchListPane", () => {
             await flushDebounce();
             fireEvent.click(screen.getByText("Track 7").closest("button")!);
 
-            expect(props.onHandleFetch).toHaveBeenCalledWith(7);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 7 }));
         });
     });
 
