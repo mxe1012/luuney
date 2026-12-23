@@ -204,15 +204,39 @@ describe("Dashboard", () => {
             expect(recents.some((t) => t.track_id === 149)).toBe(false);
         });
 
-        it("shows an error snackbar when the track fails to load", async () => {
+        it("plays the list's copy of a track that fails to load, without adding it to the recents", async () => {
             mockFetchTrackById.mockRejectedValue(new Error("404"));
             render_();
             await flushInitialFetch();
 
             await playFromTrending("Track 1");
 
-            expect(snackbarText()).toBe("Error loading track!");
+            expect(snackbarText()).toBe("Now playing:\nTrack 1\nartist1");
+            expect(stored<TrackObject>("current_track").track_id).toBe(1);
             expect(localStorage.getItem("recent_tracks")).toBe("[]");
+        });
+
+        it("skips to the track after one that can neither load nor stream", async () => {
+            localStorage.setItem("track_queue", JSON.stringify(makeTracks(3)));
+            localStorage.setItem("current_track", JSON.stringify(makeTrack(1)));
+            mockFetchTrackById.mockImplementation(async (id: number) => {
+                if (id === 2) throw new Error("404");
+                return trackFromApi(id);
+            });
+            render_();
+            await flushInitialFetch();
+
+            const audio = document.querySelector("audio") as HTMLAudioElement;
+
+            await act(async () => { fireEvent.ended(audio); });
+            expect(stored<TrackObject>("current_track").track_id).toBe(2);
+
+            // the track's own node fails, then the Audius stream endpoint fails too
+            fireEvent.error(audio);
+            fireEvent.error(audio);
+            await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+
+            expect(stored<TrackObject>("current_track").track_id).toBe(3);
         });
 
         describe("when requests overlap", () => {
