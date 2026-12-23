@@ -129,6 +129,17 @@ describe("SnackbarProvider / useSnackbar", () => {
         expect(getSnackbar().className).toBe("GlassPanel");
     });
 
+    it("clears a pending timer on unmount", () => {
+        const { result, unmount } = renderHook(() => useSnackbar(), { wrapper: SnackbarProvider });
+
+        act(() => result.current.showSnackbar("bye"));
+        expect(vi.getTimerCount()).toBe(1);
+
+        // A timer left running could fire after the test file ends, when there is no window anymore.
+        unmount();
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
     it("returns stable function references across renders", () => {
         const { result, rerender } = renderHook(() => useSnackbar(), { wrapper: SnackbarProvider });
         const first = result.current;

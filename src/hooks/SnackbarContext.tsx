@@ -1,4 +1,4 @@
-import { createContext, useState, useRef, useContext, useCallback } from "react";
+import { createContext, useState, useRef, useContext, useCallback, useEffect } from "react";
 
 import type { ChildrenProps } from "../types/prop_types";
 import type { SnackbarContextType, SnackbarOptions } from "../types/context_types";
@@ -37,6 +37,12 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
         }
 
         setVisible(false);
+    }, [])
+
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        };
     }, [])
 
     return (
