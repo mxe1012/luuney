@@ -118,7 +118,7 @@ describe("useAudioData", () => {
             act(() => result.current.handleOnEnded());
 
             expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[1].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[1]);
         });
 
         it("follows the shuffled order while shuffled", () => {
@@ -127,7 +127,7 @@ describe("useAudioData", () => {
 
             act(() => result.current.handleOnEnded());
 
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
         });
 
         it("stops at the end of the queue with repeat off", () => {
@@ -145,7 +145,7 @@ describe("useAudioData", () => {
             act(() => result.current.handleOnEnded());
 
             expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
         });
 
         it("replays a single track with repeat all", () => {
