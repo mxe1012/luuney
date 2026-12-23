@@ -82,7 +82,7 @@ export default function useAudioData(params: AudioData) {
             }
         }
         params.onSetCurrentTrackIndex(nextIndex);
-        params.onHandleFetch(currentQueue[nextIndex].track_id);
+        params.onHandleFetch(currentQueue[nextIndex]);
     }
 
     function handlePlaying() {
@@ -105,18 +105,21 @@ export default function useAudioData(params: AudioData) {
 
         failedStreamsRef.current++;
 
-        if (currentQueue.length <= 1) {
-            failedStreamsRef.current = 0;
-            params.onIsPlaying(false);
-            showSnackbar(`Couldn't play:\n${params.track.title}`, { duration: 4000 });
-            return;
-        }
-
         // once every track in the queue has failed in a row, stop, so a streaming outage can't cycle through the queue forever
-        if (failedStreamsRef.current >= currentQueue.length) {
+        if (currentQueue.length > 1 && failedStreamsRef.current >= currentQueue.length) {
             failedStreamsRef.current = 0;
             params.onIsPlaying(false);
             showSnackbar("Couldn't play any track in the queue.", { duration: 4000 });
+            return;
+        }
+
+        const isQueueOver = params.repeatMode === "off" && params.currentTrackIndex >= currentQueue.length - 1;
+
+        // with nothing left to skip to, stop, since skipping from the last track would start the queue over
+        if (currentQueue.length <= 1 || isQueueOver) {
+            failedStreamsRef.current = 0;
+            params.onIsPlaying(false);
+            showSnackbar(`Couldn't play:\n${params.track.title}`, { duration: 4000 });
             return;
         }
 
