@@ -28,8 +28,8 @@ export function useNowPlaying(onLoaded: (track: TrackObject) => void) {
 
     const { showSnackbar } = useSnackbar();
 
-    // loads the track with the given id into the player, which starts playing it once it loads
-    async function loadTrack(id: number) {
+    // loads a fresh copy of the given track into the player, which starts playing it once it loads
+    async function loadTrack(entry: TrackObject) {
 
         showSnackbar("Loading track...", { isPersist: true });
 
@@ -38,7 +38,7 @@ export function useNowPlaying(onLoaded: (track: TrackObject) => void) {
         const trackRequestId = latestTrackRequestId.current;
 
         try {
-            const result = await fetchTrackById(id);
+            const result = await fetchTrackById(entry.track_id);
 
             const newTrack = toTrackObject(result.data);
 
@@ -50,8 +50,11 @@ export function useNowPlaying(onLoaded: (track: TrackObject) => void) {
         }
         catch(e) {
             if (latestTrackRequestId.current !== trackRequestId) return;
-            showSnackbar("Error loading track!", { duration: 12000 })
             console.error(e);
+
+            // the given copy may still play; if it can't, the player's stream recovery skips it
+            setTrack(entry);
+            showSnackbar("Now playing:\n" + entry.title + "\n" + entry.handle);
         }
     }
 
