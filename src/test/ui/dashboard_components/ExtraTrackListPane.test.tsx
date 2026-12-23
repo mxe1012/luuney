@@ -46,7 +46,7 @@ describe("ExtraTrackListPane", () => {
 
         fireEvent.click(screen.getByText("Track 3").closest("button")!);
 
-        expect(props.onHandleFetch).toHaveBeenCalledWith(3);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 3 }));
         expect(props.onIsPlaying).toHaveBeenCalledWith(false);
         expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(2);
         expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
