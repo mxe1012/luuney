@@ -108,7 +108,7 @@ export default function useAudioData(params: AudioData) {
         if (currentQueue.length <= 1) {
             failedStreamsRef.current = 0;
             params.onIsPlaying(false);
-            showSnackbar(`Couldn't play:\n${params.track.title}`, 4000);
+            showSnackbar(`Couldn't play:\n${params.track.title}`, { duration: 4000 });
             return;
         }
 
@@ -116,11 +116,11 @@ export default function useAudioData(params: AudioData) {
         if (failedStreamsRef.current >= currentQueue.length) {
             failedStreamsRef.current = 0;
             params.onIsPlaying(false);
-            showSnackbar("Couldn't play any track in the queue.", 4000);
+            showSnackbar("Couldn't play any track in the queue.", { duration: 4000 });
             return;
         }
 
-        showSnackbar(`Couldn't play:\n${params.track.title}\nSkipping...`, STREAM_ERROR_SKIP_DELAY);
+        showSnackbar(`Couldn't play:\n${params.track.title}\nSkipping...`, { duration: STREAM_ERROR_SKIP_DELAY });
         skipTimerRef.current = setTimeout(params.onSkipNext, STREAM_ERROR_SKIP_DELAY);
     }
 

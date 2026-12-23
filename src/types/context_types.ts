@@ -4,12 +4,13 @@ import type { ChangeEvent } from "react";
 import type { ArtistObject, FilterState, Playlist, TrackObject } from "./object_types";
 
 export interface SnackbarOptions {
+    duration?: number;
     isPersist?: boolean;
     onUndo?: () => void;
 }
 
 export interface SnackbarContextType {
-    showSnackbar: (message: string, duration?: number, options?: SnackbarOptions) => void;
+    showSnackbar: (message: string, options?: SnackbarOptions) => void;
     hideSnackbar: () => void;
 }
 

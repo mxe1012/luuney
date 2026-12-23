@@ -12,7 +12,7 @@ export default function SnackbarProvider({ children }: ChildrenProps) {
 
     const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const showSnackbar = useCallback((message: string, duration = 2000, { isPersist = false, onUndo }: SnackbarOptions = {}) => {
+    const showSnackbar = useCallback((message: string, { duration = 2000, isPersist = false, onUndo }: SnackbarOptions = {}) => {
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
         }

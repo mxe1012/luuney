@@ -55,7 +55,7 @@ export function useLibraryState() {
         if(isInList) {
             undoFavorites.storeItem(favorites);
             setFavorites(prev => prev.filter((element) => element.track_id !== entry.track_id))
-            showSnackbar("Removed track from favorites!", UNDO_DURATION, { onUndo: undoFavorites.restoreItem })
+            showSnackbar("Removed track from favorites!", { duration: UNDO_DURATION, onUndo: undoFavorites.restoreItem })
         }
         else {
             setFavorites(prev =>
@@ -114,7 +114,7 @@ export function useLibraryState() {
         const undoList = list === recents ? undoRecents : undoFavorites;
 
         undoList.storeItem(list);
-        showSnackbar("Removed track from list.", UNDO_DURATION, { onUndo: undoList.restoreItem })
+        showSnackbar("Removed track from list.", { duration: UNDO_DURATION, onUndo: undoList.restoreItem })
         // returns an updater so the caller's setter filters the latest list, not this render's copy
         return (prev: TrackObject[]) => prev.filter((element) => element.track_id !== entry.track_id);
     }
@@ -124,28 +124,28 @@ export function useLibraryState() {
         if (source === "recents") {
             undoRecents.storeItem(recents);
             setRecents([]);
-            showSnackbar("Recents cleared!", UNDO_DURATION, { onUndo: undoRecents.restoreItem });
+            showSnackbar("Recents cleared!", { duration: UNDO_DURATION, onUndo: undoRecents.restoreItem });
         }
         else if (source === "favorites") {
             undoFavorites.storeItem(favorites);
             setFavorites([]);
-            showSnackbar("Favorites cleared!", UNDO_DURATION, { onUndo: undoFavorites.restoreItem });
+            showSnackbar("Favorites cleared!", { duration: UNDO_DURATION, onUndo: undoFavorites.restoreItem });
         }
         else if (source === "playlists") {
             undoPlaylists.storeItem(playlists);
             setPlaylists([]);
-            showSnackbar("All playlists cleared!", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem });
+            showSnackbar("All playlists cleared!", { duration: UNDO_DURATION, onUndo: undoPlaylists.restoreItem });
         }
         else {
             undoPlaylists.storeItem(playlists);
             setPlaylists(prev => prev.map(playlist => playlist.id === source ? { ...playlist, tracks: [] } : playlist));
-            showSnackbar("Playlist cleared!", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem });
+            showSnackbar("Playlist cleared!", { duration: UNDO_DURATION, onUndo: undoPlaylists.restoreItem });
         }
     }
 
     function deletePlaylist(entry: Playlist) {
         undoPlaylists.storeItem(playlists);
-        showSnackbar("Removed playlist.", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem })
+        showSnackbar("Removed playlist.", { duration: UNDO_DURATION, onUndo: undoPlaylists.restoreItem })
         // returns an updater so the caller's setter filters the latest playlists, not this render's copy
         return (prev: Playlist[]) => prev.filter((element) => element.id !== entry.id);
     }
@@ -164,7 +164,7 @@ export function useLibraryState() {
                     : playlist
                 )
             );
-        showSnackbar("Removed track from playlist.", UNDO_DURATION, { onUndo: undoPlaylists.restoreItem })
+        showSnackbar("Removed track from playlist.", { duration: UNDO_DURATION, onUndo: undoPlaylists.restoreItem })
     }
 
     return {
