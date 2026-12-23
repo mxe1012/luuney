@@ -60,7 +60,7 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
                 return;
             }
 
-            params.onHandleFetch((currentQueue[params.currentTrackIndex] ?? currentQueue[0]).track_id);
+            params.onHandleFetch(currentQueue[params.currentTrackIndex] ?? currentQueue[0]);
             return;
         }
     
@@ -106,7 +106,7 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
         const next = params.currentTrackIndex < (currentQueue.length - 1) ? params.currentTrackIndex + 1 : 0;
 
         params.onSetCurrentTrackIndex(next)
-        params.onHandleFetch(currentQueue[next].track_id)
+        params.onHandleFetch(currentQueue[next])
     }
 
     function handleSkipPrev() {
@@ -125,7 +125,7 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
         }
         else {
         params.onSetCurrentTrackIndex(prev)
-        params.onHandleFetch(currentQueue[prev].track_id)
+        params.onHandleFetch(currentQueue[prev])
         }
     }
 
@@ -200,7 +200,7 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
         if(activeQueue[newIndex] === undefined) return;
 
         params.onSetCurrentTrackIndex(newIndex);
-        params.onHandleFetch(activeQueue[newIndex].track_id);
+        params.onHandleFetch(activeQueue[newIndex]);
     }
 
     return {
