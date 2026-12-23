@@ -51,7 +51,7 @@ describe("TrackSearchList", () => {
 
         fireEvent.click(screen.getByText("Track 2").closest("button")!);
 
-        expect(props.onHandleFetch).toHaveBeenCalledWith(2);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
         expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
         expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
     });
