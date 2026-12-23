@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from "vitest";
 import { STORAGE_KEYS, clearAllData, clearQueue, clearCurrentTrack, clearRecents, clearFavorites, clearPlaylists, exportData, parseImport, importData } from "../../utils/storage";
+import { makePlaylist, makeTrack, makeTracks } from "../fixtures";
 
 // key names are written out here on purpose, so renaming one by accident fails a test
 const QUEUE_KEYS = ["track_queue", "shuffle_track_queue", "queue_source"];
@@ -8,16 +9,16 @@ const CURRENT_TRACK_KEYS = ["current_track", "current_track_index", "current_tra
 
 // fills every key Luuney saves, with the queue started from the given source
 function seed(queueSource: string | null = null) {
-    localStorage.setItem("current_track", JSON.stringify({ track_id: 1, title: "Track 1" }));
+    localStorage.setItem("current_track", JSON.stringify(makeTrack(1)));
     localStorage.setItem("current_track_index", "2");
     localStorage.setItem("current_track_time", "42");
-    localStorage.setItem("track_queue", JSON.stringify([{ track_id: 1 }, { track_id: 2 }]));
-    localStorage.setItem("shuffle_track_queue", JSON.stringify([{ track_id: 2 }, { track_id: 1 }]));
+    localStorage.setItem("track_queue", JSON.stringify(makeTracks(2)));
+    localStorage.setItem("shuffle_track_queue", JSON.stringify([makeTrack(2), makeTrack(1)]));
     localStorage.setItem("queue_source", JSON.stringify(queueSource));
     localStorage.setItem("is_shuffle", "true");
-    localStorage.setItem("recent_tracks", JSON.stringify([{ track_id: 3 }]));
-    localStorage.setItem("favorite_tracks", JSON.stringify([{ track_id: 4 }]));
-    localStorage.setItem("user_playlists", JSON.stringify([{ id: "p1", name: "Chill", tracks: [] }]));
+    localStorage.setItem("recent_tracks", JSON.stringify([makeTrack(3)]));
+    localStorage.setItem("favorite_tracks", JSON.stringify([makeTrack(4)]));
+    localStorage.setItem("user_playlists", JSON.stringify([makePlaylist("p1", [makeTrack(5)])]));
     localStorage.setItem("repeat_mode", JSON.stringify("all"));
     localStorage.setItem("user_volume", "0.5");
     localStorage.setItem("user_theme", JSON.stringify("dawn"));
@@ -207,6 +208,57 @@ describe("storage", () => {
             ["an object with none of Luuney's keys", JSON.stringify({ another_app_setting: "x" })],
         ])("throws on %s", (_, text) => {
             expect(() => parseImport(text)).toThrow();
+        });
+
+        it.each([
+            ["current_track", null],
+            ["current_track", { ...makeTrack(1), title: { text: "Track 1" } }],
+            ["current_track_index", "2"],
+            ["current_track_time", null],
+            ["track_queue", 5],
+            ["shuffle_track_queue", {}],
+            ["queue_source", 5],
+            ["is_shuffle", "yes"],
+            ["recent_tracks", [{ track_id: 3 }]],
+            ["favorite_tracks", 5],
+            ["favorite_tracks", null],
+            ["favorite_tracks", [makeTrack(4), null]],
+            ["favorite_tracks", [{ ...makeTrack(4), artwork: 5 }]],
+            ["user_playlists", {}],
+            ["user_playlists", [{ id: "p1", name: "Chill" }]],
+            ["user_playlists", [makePlaylist("p1"), null]],
+            ["repeat_mode", 1],
+            ["user_volume", 5],
+            ["user_theme", null],
+            ["equalizer_gains", [3, 2, 1]],
+            ["equalizer_gains", Array(10).fill("loud")],
+        ])("throws when %s is %j", (key, value) => {
+            seed();
+            const data = { ...JSON.parse(exportData()), [key]: JSON.stringify(value) };
+
+            expect(() => parseImport(JSON.stringify(data))).toThrow();
+        });
+
+        it("throws when a key's value isn't valid JSON", () => {
+            expect(() => parseImport(JSON.stringify({ favorite_tracks: "[{" }))).toThrow();
+        });
+
+        it("accepts tracks saved before they had a duration", () => {
+            const data = { favorite_tracks: JSON.stringify([makeTrack(4, { duration: undefined })]) };
+
+            expect(parseImport(JSON.stringify(data))).toEqual(data);
+        });
+
+        it("accepts the state after the first track is removed while playing, when the index is -1", () => {
+            const data = { current_track_index: "-1", track_queue: "[]" };
+
+            expect(parseImport(JSON.stringify(data))).toEqual(data);
+        });
+
+        it("doesn't check keys that don't belong to Luuney", () => {
+            const data = { user_volume: "0.2", another_app_setting: "{oops" };
+
+            expect(parseImport(JSON.stringify(data))).toEqual(data);
         });
     });
 
