@@ -18,7 +18,7 @@ export function useFeed<T>(key: string, load: () => Promise<T[]>, { errorMessage
     const loadItems = useEffectEvent(load);
 
     const reportError = useEffectEvent((e: unknown) => {
-        showSnackbar(errorMessage, errorDuration);
+        showSnackbar(errorMessage, { duration: errorDuration });
         console.error(e);
     });
 
