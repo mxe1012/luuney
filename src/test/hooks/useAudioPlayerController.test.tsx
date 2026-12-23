@@ -201,12 +201,42 @@ describe("useAudioPlayerController", () => {
             expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[2]);
         });
 
-        it("wraps from the last track to the first", () => {
+        it.each(["all", "one"] as const)("wraps from the last track to the first when repeat is %s", (repeatMode) => {
+            const { result, params } = setup({ currentTrackIndex: 3, repeatMode });
+
+            act(() => result.current.handleSkipNext());
+
+            expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
+        });
+
+        it("stops at the last track when repeat is off", () => {
             const { result, params } = setup({ currentTrackIndex: 3 });
 
             act(() => result.current.handleSkipNext());
 
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
+            expect(params.onSetCurrentTrackIndex).not.toHaveBeenCalled();
+            expect(params.onHandleFetch).not.toHaveBeenCalled();
+            expect(snackbarText()).toBe("End of the queue reached!");
+        });
+
+        // removing the first track while it plays leaves the index at -1, just before the tracks that remain
+        it("plays the only track left after the playing one was removed", () => {
+            const { result, params } = setup({ tracks: [TRACKS[1]], currentTrackIndex: -1 });
+
+            act(() => result.current.handleSkipNext());
+
+            expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[1]);
+        });
+
+        it("plays nothing when the playing track was removed and none are left", () => {
+            const { result, params } = setup({ tracks: [], currentTrackIndex: -1 });
+
+            act(() => result.current.handleSkipNext());
+
+            expect(params.onHandleFetch).not.toHaveBeenCalled();
+            expect(snackbarText()).toBe("No other tracks in the queue!");
         });
 
         it("follows the shuffled order while shuffled", () => {
@@ -218,13 +248,13 @@ describe("useAudioPlayerController", () => {
             expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
         });
 
-        it("does nothing with a single track", () => {
+        it.each(["handleSkipNext", "handleSkipPrev"] as const)("has nothing to skip to with a single track (%s)", (skip) => {
             const { result, params } = setup({ tracks: [TRACKS[0]] });
 
-            act(() => result.current.handleSkipNext());
-            act(() => result.current.handleSkipPrev());
+            act(() => result.current[skip]());
 
             expect(params.onHandleFetch).not.toHaveBeenCalled();
+            expect(snackbarText()).toBe("No other tracks in the queue!");
         });
 
         it("restarts the track after the first 3 seconds", () => {
@@ -246,12 +276,26 @@ describe("useAudioPlayerController", () => {
             expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[1]);
         });
 
-        it("wraps from the first track to the last", () => {
-            const { result, params } = setup({ currentTrackIndex: 0, currentTime: 1 });
+        it.each(["all", "one"] as const)("wraps from the first track to the last when repeat is %s", (repeatMode) => {
+            const { result, params } = setup({ currentTrackIndex: 0, currentTime: 1, repeatMode });
 
             act(() => result.current.handleSkipPrev());
 
+            expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(3);
             expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[3]);
+        });
+
+        it.each([
+            ["at the first track", 0],
+            ["after the first track was removed while playing", -1],
+        ])("stops %s when repeat is off", (_, currentTrackIndex) => {
+            const { result, params } = setup({ currentTrackIndex, currentTime: 1 });
+
+            act(() => result.current.handleSkipPrev());
+
+            expect(params.onSetCurrentTrackIndex).not.toHaveBeenCalled();
+            expect(params.onHandleFetch).not.toHaveBeenCalled();
+            expect(snackbarText()).toBe("Start of the queue reached!");
         });
 
         it("jumps ahead in the queue by the given number of tracks", () => {

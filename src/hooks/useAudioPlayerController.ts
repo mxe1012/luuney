@@ -10,7 +10,6 @@ const SEEK_STEP = 10;
 export default function useAudioPlayerController(params: AudioPlayerControllerParams) {
 
     const { showSnackbar } = useSnackbar();
-
     const audioRef = params.audioRef;
 
     function cycleRepeatMode() {
@@ -101,7 +100,15 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
     function handleSkipNext() {
         const currentQueue = params.isShuffle ? params.shuffleTrackQueue : params.tracks;
 
-        if (currentQueue.length  <= 1 ) return;
+        if (currentQueue.length  <= 1 && params.currentTrackIndex >= currentQueue.length - 1){
+            showSnackbar("No other tracks in the queue!");
+            return;
+        } 
+
+        if (params.currentTrackIndex === (currentQueue.length - 1) && params.repeatMode === "off") {
+            showSnackbar("End of the queue reached!");
+            return;
+        }
 
         const next = params.currentTrackIndex < (currentQueue.length - 1) ? params.currentTrackIndex + 1 : 0;
 
@@ -115,18 +122,28 @@ export default function useAudioPlayerController(params: AudioPlayerControllerPa
 
         const currentQueue = params.isShuffle ? params.shuffleTrackQueue : params.tracks;
 
-        if (currentQueue.length  <= 1 ) return;
+        if (params.currentTime > SKIP_PREV_THRESHOLD) {
+            audio.currentTime = 0;
+            params.setCurrentTime(0);
+            return;
+        }
+
+        if (currentQueue.length <= 1){
+            showSnackbar("No other tracks in the queue!");
+            return;
+        }
+
+        // removing the first track while it is playing will set the index to "-1"
+        // the check uses "<=" rather than "===" to catch this case 
+        if (params.currentTrackIndex <= 0 && params.repeatMode === "off") {
+            showSnackbar("Start of the queue reached!");
+            return;
+        }
 
         const prev = params.currentTrackIndex > 0 ? params.currentTrackIndex - 1 : (currentQueue.length - 1);
         
-        if (params.currentTime > SKIP_PREV_THRESHOLD) {
-            audio.currentTime = 0;
-            params.setCurrentTime(audio.currentTime);
-        }
-        else {
-        params.onSetCurrentTrackIndex(prev)
-        params.onHandleFetch(currentQueue[prev])
-        }
+        params.onSetCurrentTrackIndex(prev);
+        params.onHandleFetch(currentQueue[prev]);
     }
 
     function handleVolumeChange(e: ChangeEvent<HTMLInputElement>) {
