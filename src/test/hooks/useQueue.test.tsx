@@ -134,6 +134,22 @@ describe("useQueue", () => {
             expect(titles(result.current.trackQueue)).toEqual(["Track 1", "Track 2", "Track 3", "Track 4"]);
         });
 
+        // the index drops to -1 then, which must not be mistaken for a track that isn't queued
+        it.each([
+            ["next", ["Track 9", "Track 2", "Track 3", "Track 4"]],
+            ["last", ["Track 2", "Track 3", "Track 4", "Track 9"]],
+        ] as const)("%s adds a new track after the first one was removed while playing", (mode, expected) => {
+            const { result } = setupQueue();
+            act(() => result.current.removeFromQueue(TRACKS[0]));
+            expect(result.current.currentTrackIndex).toBe(-1);
+
+            act(() => result.current.playInQueue(makeTrack(9), mode));
+
+            expect(titles(result.current.trackQueue)).toEqual(expected);
+            expect(result.current.currentTrackIndex).toBe(-1);
+            expect(snackbarText()).toBe(`Playing ${mode}:\nTrack 9\nartist9`);
+        });
+
         it("starts a queue from the playing track when there is none", () => {
             const { result } = setup(makeTrack(1));
 
