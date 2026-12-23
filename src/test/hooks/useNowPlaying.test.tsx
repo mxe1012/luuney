@@ -20,7 +20,7 @@ function setup(onLoaded = vi.fn()) {
 
 async function loadTrack(result: { current: ReturnType<typeof useNowPlaying> }, id: number) {
     await act(async () => {
-        await result.current.loadTrack(id);
+        await result.current.loadTrack(makeTrack(id));
     });
 }
 
@@ -110,7 +110,7 @@ describe("useNowPlaying", () => {
             const { result } = setup();
 
             act(() => {
-                result.current.loadTrack(2);
+                result.current.loadTrack(makeTrack(2));
             });
 
             expect(snackbar().textContent).toBe("Loading track...");
@@ -132,33 +132,27 @@ describe("useNowPlaying", () => {
             expect(onLoaded).toHaveBeenCalledWith(result.current.track);
         });
 
-        it("keeps the current track and shows an error for 12 seconds when loading fails", async () => {
-            vi.useFakeTimers();
+        it("plays the given copy when the lookup fails", async () => {
             mockFetchTrackById.mockRejectedValue(new Error("404"));
             const { result, onLoaded } = setup();
 
             await loadTrack(result, 2);
 
-            expect(result.current.track.track_id).toBe(-1);
+            expect(result.current.track).toEqual(makeTrack(2));
+            expect(stored<TrackObject>("current_track").track_id).toBe(2);
+            expect(snackbar().textContent).toBe("Now playing:\nTrack 2\nartist2");
             expect(onLoaded).not.toHaveBeenCalled();
-            expect(snackbar().textContent).toBe("Error loading track!");
             expect(console.error).toHaveBeenCalledWith(new Error("404"));
-
-            act(() => vi.advanceTimersByTime(11_000));
-            expect(snackbar().className).toBe("GlassPanel show");
-            act(() => vi.advanceTimersByTime(1_500));
-            expect(snackbar().className).toBe("GlassPanel");
         });
 
-        it("treats a track without a stream as a failed load", async () => {
+        it("plays the given copy when the fresh one has no stream", async () => {
             mockFetchTrackById.mockResolvedValue({ data: makeApiTrack(2, { stream: {} }) });
             const { result, onLoaded } = setup();
 
             await loadTrack(result, 2);
 
-            expect(result.current.track.track_id).toBe(-1);
+            expect(result.current.track).toEqual(makeTrack(2));
             expect(onLoaded).not.toHaveBeenCalled();
-            expect(snackbar().textContent).toBe("Error loading track!");
         });
     });
 
@@ -168,8 +162,8 @@ describe("useNowPlaying", () => {
             const { result, onLoaded } = setup();
 
             act(() => {
-                result.current.loadTrack(1);
-                result.current.loadTrack(2);
+                result.current.loadTrack(makeTrack(1));
+                result.current.loadTrack(makeTrack(2));
             });
             await settle(2, "resolve");
             await settle(1, "resolve");
@@ -180,13 +174,13 @@ describe("useNowPlaying", () => {
             expect(onLoaded.mock.calls[0][0].track_id).toBe(2);
         });
 
-        it("shows no error when an older load fails after a newer one succeeds", async () => {
+        it("ignores an older load that fails after a newer one succeeds", async () => {
             const settle = deferFetches();
             const { result } = setup();
 
             act(() => {
-                result.current.loadTrack(1);
-                result.current.loadTrack(2);
+                result.current.loadTrack(makeTrack(1));
+                result.current.loadTrack(makeTrack(2));
             });
             await settle(2, "resolve");
             await settle(1, "reject");

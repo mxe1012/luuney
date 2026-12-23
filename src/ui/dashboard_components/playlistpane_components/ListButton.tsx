@@ -72,7 +72,7 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
     }
 
     function handlePlayAlone() {
-        onHandleFetch(track.track_id);
+        onHandleFetch(track);
         onSetTrackQueue([]);
         onSetCurrentTrackIndex(0);
         setOpenMenu(null);
@@ -103,7 +103,7 @@ export default function ListButton({list, track, playlist, index, onListDeleteEn
             <div className="ListRow">
                 <div className="ListMain">
                     <button className="CardButton" onClick={() => {
-                        onHandleFetch(track.track_id);
+                        onHandleFetch(track);
                         onIsPlaying(false);
                         onSetCurrentTrackIndex(index);
                         onSetTrackQueue(list)

@@ -182,7 +182,7 @@ export function useSearch(): SearchContextType {
                 return;
             }
 
-            onHandleFetch(tracks[0].track_id);
+            onHandleFetch(tracks[0]);
             onIsPlaying(false);
             onSetCurrentTrackIndex(0);
             onSetTrackQueue(tracks);

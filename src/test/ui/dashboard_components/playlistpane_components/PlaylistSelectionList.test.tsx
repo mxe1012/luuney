@@ -340,7 +340,7 @@ describe("PlaylistSelectionList", () => {
 
             fireEvent.click(screen.getByText("Track 2").closest("button")!);
 
-            expect(onHandleFetch).toHaveBeenCalledWith(2);
+            expect(onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
             expect(onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
             expect(onSetTrackQueue).toHaveBeenCalledWith(PLAYLISTS[0].tracks);
         });
@@ -394,7 +394,7 @@ describe("PlaylistSelectionList", () => {
 
             fireEvent.click(screen.getByText("Play All"));
 
-            expect(onHandleFetch).toHaveBeenCalledWith(1);
+            expect(onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 1 }));
             expect(onSetTrackQueue).toHaveBeenCalledWith(PLAYLISTS[0].tracks);
             expect(onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
         });
@@ -409,7 +409,7 @@ describe("PlaylistSelectionList", () => {
 
             fireEvent.click(screen.getByText("Play All"));
 
-            expect(onHandleFetch).toHaveBeenCalledWith(2);
+            expect(onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
             expect(onSetTrackQueue).toHaveBeenCalledWith(PLAYLISTS[0].tracks);
             expect(onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
         });

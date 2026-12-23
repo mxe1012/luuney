@@ -10,7 +10,7 @@ export default function TrackFeedButton({track, index, list}: TrackFeedButtonPro
     return (
         <button className="CardButton ExtraListPaneButton" 
             onClick={() => {
-                onHandleFetch(track.track_id)
+                onHandleFetch(track)
                 onIsPlaying(false)
                 onSetCurrentTrackIndex(index)
                 onSetTrackQueue([...list]);

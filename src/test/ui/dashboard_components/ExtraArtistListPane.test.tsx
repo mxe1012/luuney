@@ -72,7 +72,7 @@ describe("ExtraArtistListPane", () => {
         await clickArtist("Artist 2");
 
         expect(mockFetchUserTracksByID).toHaveBeenCalledWith(2);
-        expect(props.onHandleFetch).toHaveBeenCalledWith(11);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 11 }));
         expect(props.onIsPlaying).toHaveBeenCalledWith(false);
         expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
         expect(vi.mocked(props.onSetTrackQueue).mock.calls[0][0].map((track) => track.track_id)).toEqual([11, 12]);
@@ -84,7 +84,7 @@ describe("ExtraArtistListPane", () => {
 
         await clickArtist("Artist 1");
 
-        expect(props.onHandleFetch).toHaveBeenCalledWith(12);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 12 }));
         expect(vi.mocked(props.onSetTrackQueue).mock.calls[0][0].map((track) => track.track_id)).toEqual([12]);
     });
 

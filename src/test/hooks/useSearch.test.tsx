@@ -163,7 +163,7 @@ describe("useSearch", () => {
 
             await act(() => result.current.onHandlePlayArtist(makeArtist(9)));
 
-            expect(library.onHandleFetch).toHaveBeenCalledWith(1);
+            expect(library.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 1 }));
             expect(ids(vi.mocked(library.onSetTrackQueue).mock.calls[0][0])).toEqual([1, 2]);
             expect(ids(result.current.trackList)).toEqual([1, 2]);
         });
@@ -211,7 +211,7 @@ describe("useSearch", () => {
 
             expect(ids(result.current.trackList)).toEqual([2]);
             expect(library.onHandleFetch).toHaveBeenCalledTimes(1);
-            expect(library.onHandleFetch).toHaveBeenCalledWith(2);
+            expect(library.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
         });
 
         it("doesn't show an error for an artist that failed after a newer search started", async () => {

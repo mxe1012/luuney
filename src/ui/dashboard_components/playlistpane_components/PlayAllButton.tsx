@@ -9,7 +9,7 @@ export default function PlayAllButton({list, visible}: PlayAllButtonProps) {
         // with shuffle on, a random track plays first and the rest are shuffled after it
         const startIndex = isShuffle ? Math.floor(Math.random() * list.length) : 0;
 
-        onHandleFetch(list[startIndex].track_id);
+        onHandleFetch(list[startIndex]);
         onSetTrackQueue(list);
         onSetCurrentTrackIndex(startIndex);
     }

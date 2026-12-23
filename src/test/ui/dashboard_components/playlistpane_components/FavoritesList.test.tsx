@@ -53,7 +53,7 @@ describe("FavoritesList", () => {
 
         fireEvent.click(screen.getByText("Track 3").closest("button")!);
 
-        expect(props.onHandleFetch).toHaveBeenCalledWith(3);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 3 }));
         expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(2);
         expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
     });
@@ -111,7 +111,7 @@ describe("FavoritesList", () => {
 
             fireEvent.click(screen.getByText("Play All"));
 
-            expect(props.onHandleFetch).toHaveBeenCalledWith(1);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 1 }));
             expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
             expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
         });
@@ -122,7 +122,7 @@ describe("FavoritesList", () => {
 
             fireEvent.click(screen.getByText("Play All"));
 
-            expect(props.onHandleFetch).toHaveBeenCalledWith(3);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 3 }));
             expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
             expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(2);
         });

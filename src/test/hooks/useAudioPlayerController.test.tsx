@@ -137,7 +137,7 @@ describe("useAudioPlayerController", () => {
 
             await act(() => result.current.handleTogglePlay());
 
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[2].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[2]);
             expect(play).not.toHaveBeenCalled();
         });
 
@@ -198,7 +198,7 @@ describe("useAudioPlayerController", () => {
             act(() => result.current.handleSkipNext());
 
             expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(2);
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[2].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[2]);
         });
 
         it("wraps from the last track to the first", () => {
@@ -206,7 +206,7 @@ describe("useAudioPlayerController", () => {
 
             act(() => result.current.handleSkipNext());
 
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
         });
 
         it("follows the shuffled order while shuffled", () => {
@@ -215,7 +215,7 @@ describe("useAudioPlayerController", () => {
 
             act(() => result.current.handleSkipNext());
 
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[0]);
         });
 
         it("does nothing with a single track", () => {
@@ -243,7 +243,7 @@ describe("useAudioPlayerController", () => {
             act(() => result.current.handleSkipPrev());
 
             expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[1].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[1]);
         });
 
         it("wraps from the first track to the last", () => {
@@ -251,7 +251,7 @@ describe("useAudioPlayerController", () => {
 
             act(() => result.current.handleSkipPrev());
 
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[3].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[3]);
         });
 
         it("jumps ahead in the queue by the given number of tracks", () => {
@@ -260,7 +260,7 @@ describe("useAudioPlayerController", () => {
             act(() => result.current.handleQueueShortcut(3));
 
             expect(params.onSetCurrentTrackIndex).toHaveBeenCalledWith(3);
-            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[3].track_id);
+            expect(params.onHandleFetch).toHaveBeenCalledWith(TRACKS[3]);
         });
 
         it("ignores a jump past the end of the queue", () => {

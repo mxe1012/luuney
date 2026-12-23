@@ -61,7 +61,7 @@ describe("ListButton", () => {
 
         fireEvent.click(mainButton());
 
-        expect(props.onHandleFetch).toHaveBeenCalledWith(2);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
         expect(props.onIsPlaying).toHaveBeenCalledWith(false);
         expect(onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
         // The list itself is passed so Dashboard can tell which list the queue came from.
@@ -219,7 +219,7 @@ describe("ListButton", () => {
 
             fireEvent.click(screen.getByText("Play Alone"));
 
-            expect(props.onHandleFetch).toHaveBeenCalledWith(props.track.track_id);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(props.track);
             expect(props.onSetTrackQueue).toHaveBeenCalledWith([]);
             expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
             expect(actionMenu()).toBeNull();

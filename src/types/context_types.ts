@@ -22,7 +22,7 @@ export interface LibraryContextType {
     onHandleAddToPlaylist: (playlistId: string, entry: TrackObject) => void;
     onHandleCreatePlaylist: (name: string, entry?: TrackObject) => void;
     onHandlePlayInQueue: (entry: TrackObject, mode: "next" | "last") => void;
-    onHandleFetch: (id: number) => Promise<void>;
+    onHandleFetch: (track: TrackObject) => Promise<void>;
     onIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
     onSetTrackQueue: (list: TrackObject[]) => void;
     onSetCurrentTrackIndex: React.Dispatch<React.SetStateAction<number>>;

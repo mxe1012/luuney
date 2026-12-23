@@ -16,7 +16,7 @@ vi.mock("../../../ui/dashboard_components/audioplayer_components/Equalizer", () 
 type Spies = {
     onSetCurrentTrackIndex: ReturnType<typeof vi.fn<(i: number) => void>>;
     onIsPlaying: ReturnType<typeof vi.fn<(v: boolean) => void>>;
-    onHandleFetch: ReturnType<typeof vi.fn<(id: number) => Promise<void>>>;
+    onHandleFetch: ReturnType<typeof vi.fn<(track: TrackObject) => Promise<void>>>;
     onSetTrackQueue: ReturnType<typeof vi.fn<(queue: TrackObject[]) => void>>;
 };
 
@@ -412,7 +412,7 @@ describe("AudioPlayer", () => {
             fireEvent.ended(audio);
 
             expect(spies.onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
-            expect(spies.onHandleFetch).toHaveBeenCalledWith(2);
+            expect(spies.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
         });
 
         it("stops at the end of the queue when repeat is off", () => {
@@ -432,7 +432,7 @@ describe("AudioPlayer", () => {
             fireEvent.ended(audio);
 
             expect(spies.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
-            expect(spies.onHandleFetch).toHaveBeenCalledWith(1);
+            expect(spies.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 1 }));
         });
 
         it("replays a single-track queue when repeat is all", () => {
@@ -592,7 +592,7 @@ describe("AudioPlayer", () => {
             waitForSkip();
 
             expect(spies.onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
-            expect(spies.onHandleFetch).toHaveBeenCalledWith(2);
+            expect(spies.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
         });
 
         it("stops once every track in the queue has failed in a row", () => {
@@ -606,11 +606,34 @@ describe("AudioPlayer", () => {
             waitForSkip();
 
             expect(snackbarText()).toBe("Couldn't play any track in the queue.");
-            expect(spies.onHandleFetch.mock.calls).toEqual([[2], [3]]);
+            expect(spies.onHandleFetch.mock.calls.map(([track]) => track.track_id)).toEqual([2, 3]);
             expect(spies.onIsPlaying).toHaveBeenLastCalledWith(false);
         });
 
+        it("stops at the end of the queue when the last track fails and repeat is off", () => {
+            const { audio, spies } = setup({ tracks: makeTracks(3), initialIndex: 2 });
+
+            failTrack(audio);
+            waitForSkip();
+
+            expect(snackbarText()).toBe("Couldn't play:\nTrack 3");
+            expect(spies.onHandleFetch).not.toHaveBeenCalled();
+            expect(spies.onIsPlaying).toHaveBeenLastCalledWith(false);
+        });
+
+        it("wraps to the start when the last track fails and repeat is all", () => {
+            localStorage.setItem("repeat_mode", JSON.stringify("all"));
+            const { audio, spies } = setup({ tracks: makeTracks(3), initialIndex: 2 });
+
+            failTrack(audio);
+            waitForSkip();
+
+            expect(spies.onHandleFetch.mock.calls.map(([track]) => track.track_id)).toEqual([1]);
+        });
+
         it("counts again from zero once a track starts playing", () => {
+            // with repeat off it would stop at the last track instead
+            localStorage.setItem("repeat_mode", JSON.stringify("all"));
             const { audio, spies } = setup({ tracks: makeTracks(3), initialIndex: 0 });
 
             failTrack(audio);
@@ -621,7 +644,7 @@ describe("AudioPlayer", () => {
             failTrack(audio);
             waitForSkip();
 
-            expect(spies.onHandleFetch.mock.calls).toEqual([[2], [3], [1]]);
+            expect(spies.onHandleFetch.mock.calls.map(([track]) => track.track_id)).toEqual([2, 3, 1]);
         });
 
         it("cancels the pending skip when another track is picked while it waits", () => {
@@ -631,7 +654,7 @@ describe("AudioPlayer", () => {
             fireEvent.click(mainButton("Next"));
             waitForSkip();
 
-            expect(spies.onHandleFetch.mock.calls).toEqual([[2]]);
+            expect(spies.onHandleFetch.mock.calls.map(([track]) => track.track_id)).toEqual([2]);
         });
 
         it("only reports the error when there is nothing to skip to", () => {
@@ -670,13 +693,13 @@ describe("AudioPlayer", () => {
             const { audio, spies } = setupShuffle();
 
             fireEvent.ended(audio);
-            expect(spies.onHandleFetch).toHaveBeenLastCalledWith(4);
+            expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 4 }));
 
             fireEvent.ended(audio);
-            expect(spies.onHandleFetch).toHaveBeenLastCalledWith(3);
+            expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 3 }));
 
             fireEvent.ended(audio);
-            expect(spies.onHandleFetch).toHaveBeenLastCalledWith(1);
+            expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 1 }));
         });
 
         it("disabling restores the index of the playing track in the original order", () => {
@@ -703,7 +726,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Next"));
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(1);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(2);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
             it("wraps from the last track to the first", () => {
@@ -712,7 +735,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Next"));
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(0);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(1);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 1 }));
             });
 
             it("wraps even when repeat is off", () => {
@@ -720,7 +743,7 @@ describe("AudioPlayer", () => {
 
                 fireEvent.click(mainButton("Next"));
 
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(1);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 1 }));
             });
 
             it("advances through repeated presses", () => {
@@ -730,7 +753,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Next"));
                 fireEvent.click(mainButton("Next"));
 
-                expect(spies.onHandleFetch.mock.calls.map(([id]) => id)).toEqual([2, 3, 1]);
+                expect(spies.onHandleFetch.mock.calls.map(([track]) => track.track_id)).toEqual([2, 3, 1]);
             });
 
             it.each([
@@ -753,7 +776,7 @@ describe("AudioPlayer", () => {
 
                 fireEvent.click(mainButton("Next"));
 
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(4);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 4 }));
             });
         });
 
@@ -765,7 +788,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Previous"));
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(1);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(2);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
             it("still goes back at exactly 3 seconds", () => {
@@ -774,7 +797,7 @@ describe("AudioPlayer", () => {
 
                 fireEvent.click(mainButton("Previous"));
 
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(2);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
             it("restarts the current track after 3 seconds instead of going back", () => {
@@ -797,7 +820,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Previous"));
 
                 expect(spies.onHandleFetch).toHaveBeenCalledTimes(1);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(2);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
             it("wraps from the first track to the last", () => {
@@ -806,7 +829,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Previous"));
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(2);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(3);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 3 }));
             });
 
             it.each([
@@ -832,7 +855,7 @@ describe("AudioPlayer", () => {
                 fireEvent.click(mainButton("Previous"));
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(3);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(1);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 1 }));
             });
         });
     });
@@ -1223,7 +1246,7 @@ describe("AudioPlayer", () => {
                 await press("nexttrack");
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(1);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(2);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
             it("previoustrack plays the previous track", async () => {
@@ -1232,7 +1255,7 @@ describe("AudioPlayer", () => {
                 await press("previoustrack");
 
                 expect(spies.onSetCurrentTrackIndex).toHaveBeenLastCalledWith(1);
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(2);
+                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
             it("uses the latest queue position, not the one from the first render", async () => {
@@ -1241,7 +1264,7 @@ describe("AudioPlayer", () => {
                 await press("nexttrack");
                 await press("nexttrack");
 
-                expect(spies.onHandleFetch.mock.calls.map(([id]) => id)).toEqual([2, 3]);
+                expect(spies.onHandleFetch.mock.calls.map(([track]) => track.track_id)).toEqual([2, 3]);
             });
 
             it("seekbackward and seekforward skip 10 seconds", async () => {
