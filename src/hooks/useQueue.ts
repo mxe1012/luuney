@@ -82,7 +82,7 @@ export function useQueue(track: TrackObject) {
 
         // a track already in the queue moves instead of appearing twice; the playing track stays where it is
         const existingIndex = activeQueue.findIndex((element) => element.track_id === entry.track_id);
-        if (existingIndex === currentTrackIndex) return;
+        if (existingIndex !== -1 && existingIndex === currentTrackIndex) return;
 
         const queue = existingIndex === -1 ? activeQueue : activeQueue.filter((_, index) => index !== existingIndex);
         const playingIndex = existingIndex !== -1 && existingIndex < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex;
