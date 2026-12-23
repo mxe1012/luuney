@@ -729,7 +729,8 @@ describe("AudioPlayer", () => {
                 expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
-            it("wraps from the last track to the first", () => {
+            it("wraps from the last track to the first when repeat is on", () => {
+                localStorage.setItem("repeat_mode", JSON.stringify("all"));
                 const { spies } = setup({ tracks: makeTracks(3), initialIndex: 2 });
 
                 fireEvent.click(mainButton("Next"));
@@ -738,15 +739,18 @@ describe("AudioPlayer", () => {
                 expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 1 }));
             });
 
-            it("wraps even when repeat is off", () => {
+            it("stops at the last track when repeat is off", () => {
                 const { spies } = setup({ tracks: makeTracks(2), initialIndex: 1 });
 
                 fireEvent.click(mainButton("Next"));
 
-                expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 1 }));
+                expect(spies.onSetCurrentTrackIndex).not.toHaveBeenCalled();
+                expect(spies.onHandleFetch).not.toHaveBeenCalled();
+                expect(snackbarText()).toBe("End of the queue reached!");
             });
 
             it("advances through repeated presses", () => {
+                localStorage.setItem("repeat_mode", JSON.stringify("all"));
                 const { spies } = setup({ tracks: makeTracks(3), initialIndex: 0 });
 
                 fireEvent.click(mainButton("Next"));
@@ -823,7 +827,18 @@ describe("AudioPlayer", () => {
                 expect(spies.onHandleFetch).toHaveBeenLastCalledWith(expect.objectContaining({ track_id: 2 }));
             });
 
-            it("wraps from the first track to the last", () => {
+            it("stops at the first track when repeat is off", () => {
+                const { spies } = setup({ tracks: makeTracks(3), initialIndex: 0 });
+
+                fireEvent.click(mainButton("Previous"));
+
+                expect(spies.onSetCurrentTrackIndex).not.toHaveBeenCalled();
+                expect(spies.onHandleFetch).not.toHaveBeenCalled();
+                expect(snackbarText()).toBe("Start of the queue reached!");
+            });
+
+            it("wraps from the first track to the last when repeat is on", () => {
+                localStorage.setItem("repeat_mode", JSON.stringify("all"));
                 const { spies } = setup({ tracks: makeTracks(3), initialIndex: 0 });
 
                 fireEvent.click(mainButton("Previous"));
@@ -835,19 +850,21 @@ describe("AudioPlayer", () => {
             it.each([
                 ["empty", []],
                 ["single-track", [makeTrack(1)]],
-            ])("does nothing with an %s queue, even after 3 seconds", (_, tracks) => {
+            ])("restarts the track after 3 seconds with an %s queue", (_, tracks) => {
                 const { audio, media, spies } = setup({ tracks });
                 playFor(audio, media, 45);
 
                 fireEvent.click(mainButton("Previous"));
 
-                expect(media.state.currentTime).toBe(45);
+                expect(media.state.currentTime).toBe(0);
+                expect(snackbarText()).toBe("");
                 expect(spies.onSetCurrentTrackIndex).not.toHaveBeenCalled();
                 expect(spies.onHandleFetch).not.toHaveBeenCalled();
             });
 
             it("follows the shuffled order when shuffle is on", () => {
-                // Shuffled order [2, 4, 3, 1]; from the start, previous wraps to the end.
+                // Shuffled order [2, 4, 3, 1]; from the start, previous wraps to the end when repeat is on.
+                localStorage.setItem("repeat_mode", JSON.stringify("all"));
                 vi.spyOn(Math, "random").mockReturnValueOnce(0.9).mockReturnValueOnce(0.5).mockReturnValueOnce(0.1);
                 const { spies } = setup({ tracks: makeTracks(4), initialIndex: 1 });
                 fireEvent.click(mainButton("Shuffle Off"));
