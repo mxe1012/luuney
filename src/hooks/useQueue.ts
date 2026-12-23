@@ -72,7 +72,7 @@ export function useQueue(track: TrackObject) {
     function playInQueue(entry: TrackObject, mode: "next" | "last") {
         const activeQueue = isShuffle ? shuffleTrackQueue : trackQueue;
 
-        // with no queue, e.g. after a reload, the playing track starts one so the entry has a place after it
+        // with no queue, the playing track starts one so the entry has a place after it
         if (activeQueue.length === 0) {
             setTrackQueue([track, entry]);
             setCurrentTrackIndex(0);
