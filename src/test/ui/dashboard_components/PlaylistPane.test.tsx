@@ -147,7 +147,7 @@ describe("PlaylistPane", () => {
             expect(shown).toHaveLength(1);
 
             fireEvent.click(shown[0]);
-            expect(props.onHandleFetch).toHaveBeenCalledWith(3);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 3 }));
             expect(vi.mocked(props.onSetTrackQueue).mock.calls[0][0]).toBe(props.playlist[0].tracks);
         });
     });
