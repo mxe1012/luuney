@@ -55,7 +55,7 @@ describe("PlayAllButton", () => {
 
             fireEvent.click(playAll());
 
-            expect(props.onHandleFetch).toHaveBeenCalledWith(1);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 1 }));
             expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
             expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(0);
         });
@@ -66,7 +66,7 @@ describe("PlayAllButton", () => {
 
             fireEvent.click(playAll());
 
-            expect(props.onHandleFetch).toHaveBeenCalledWith(2);
+            expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 2 }));
             expect(props.onSetTrackQueue).toHaveBeenCalledWith(props.list);
             expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(1);
         });
