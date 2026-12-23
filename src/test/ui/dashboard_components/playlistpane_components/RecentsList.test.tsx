@@ -73,7 +73,7 @@ describe("RecentsList", () => {
         fireEvent.click(screen.getByText("Track 12").closest("button")!);
 
         expect(props.onSetCurrentTrackIndex).toHaveBeenCalledWith(11);
-        expect(props.onHandleFetch).toHaveBeenCalledWith(12);
+        expect(props.onHandleFetch).toHaveBeenCalledWith(expect.objectContaining({ track_id: 12 }));
     });
 
     it("deleting a row updates the recents list", () => {
