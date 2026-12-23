@@ -16,13 +16,14 @@ Music is streamed from [Audius](https://audius.co), a free and open music platfo
 - **Discover**: browse trending tracks, top artists, and the latest uploads on Audius. Choosing an artist plays their tracks.
 - **Search**: find tracks by title, or search for an artist and open their catalog. Results appear as you type.
 - **Full audio player**: play/pause, seek, skip ±10 seconds, volume and mute, shuffle, and repeat (off / one / all).
-- **Keyboard shortcuts**: <kbd>Space</kbd> plays and pauses, <kbd>N</kbd> / <kbd>P</kbd> skip to the next and previous track, <kbd>F</kbd> adds or removes the playing track from your favorites, <kbd>Q</kbd> shows and hides the queue, <kbd>R</kbd> cycles the repeat mode, <kbd>S</kbd> turns shuffle on and off, <kbd>E</kbd> switches between the visualizer and the equalizer, <kbd>1</kbd>–<kbd>5</kbd> play one of the next five tracks in the queue, <kbd>M</kbd> mutes, <kbd>+</kbd> / <kbd>-</kbd> change the volume, <kbd>←</kbd> / <kbd>→</kbd> skip back and forward 10 seconds, and <kbd>?</kbd> (or <kbd>/</kbd>) shows and hides a list of every shortcut, which the keyboard button under the player also opens. Shortcuts are ignored while you type in a text field.
+- **Keyboard shortcuts**: various keyboard shortcuts, complete with a help overlay by pressing / (or ?)
 - **Media keys**: your keyboard's media keys and your system's media controls play, pause, skip, and seek, and show the playing track's title, artist, and cover.
 - **Play queue**: playing a track from any list queues the rest of that list, so playback continues automatically. A track that can't be streamed is skipped.
 - **Queue panel**: see what's up next, remove tracks from the queue, or clear it.
 - **Play next / last**: choose "Play Next" on any track to have it play right after the current one, or "Play Last" to add it to the end of the queue.
 - **Mini player**: a compact player takes over when you scroll down the page.
 - **Visualizer**: animated frequency bars that move with the music.
+- **Equalizer**: customize the audio's frquency bands.
 - **Favorites**: save tracks with one click and play them back as a list.
 - **Recents**: the last 50 tracks you played, newest first.
 - **Custom playlists**: create playlists from the Playlists tab or from the player, add tracks to them from the player or a track's "⋯" menu, rename them, and remove tracks or whole playlists.
