@@ -70,7 +70,7 @@ export interface AudioPlayerControllerParams {
     repeatMode: RepeatMode;
     isShuffle: boolean;
     isMuted: boolean;
-    onHandleFetch: (id: number) => Promise<void>;
+    onHandleFetch: (track: TrackObject) => Promise<void>;
     onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
     setCurrentTime: Dispatch<SetStateAction<number>>;
     setRepeatMode: Dispatch<SetStateAction<RepeatMode>>;
@@ -88,7 +88,7 @@ export interface AudioData {
     currentTrackIndex: number;
     repeatMode: RepeatMode;
     isShuffle: boolean;
-    onHandleFetch: (id: number) => Promise<void>;
+    onHandleFetch: (track: TrackObject) => Promise<void>;
     onIsPlaying: Dispatch<SetStateAction<boolean>>;
     onSetCurrentTrackIndex: Dispatch<SetStateAction<number>>;
     onSkipNext: () => void;
